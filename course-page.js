@@ -67,8 +67,7 @@
   <div class="feature">${icon(ICON_PRICE)}<strong>Стоимость</strong>
     <ul class="fact-prices">
       <li><span>Пробное занятие</span><b>${rub(c.price_trial, 1500)}</b><s>${rub(c.price_trial_base, 3000)}</s></li>
-      <li><span>Модуль</span><b>${rub(c.price_lesson, 4500)}</b><small>блок — по цене его модулей</small></li>
-      <li class="fact-best"><span>Весь курс + набор для исследований</span><b>${rub(c.price, 29750)}</b><small>уже оплаченное вычитается</small></li>
+      <li class="fact-best"><span>Весь курс + набор для исследований</span><b>${rub(c.price, 9500)}</b><small>уже оплаченное вычитается</small></li>
     </ul></div>
 </div>
 ${available
