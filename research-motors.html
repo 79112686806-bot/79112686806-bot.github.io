@@ -40,6 +40,18 @@
     .row{padding:10px 12px !important}
     #stage.flash{animation:sf .5s ease}
   }
+
+  /* удобная сетка кнопок: 2 колонки на телефоне, гибко на компьютере */
+  .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .row { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; white-space: normal; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15; }
+  @media (max-width: 640px) {
+    .rows { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .row { font-size: 12.5px !important; padding: 8px 6px !important; min-height: 46px; }
+    .chips { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+    .chip { font-size: 12.5px !important; padding: 9px 6px !important; min-height: 42px; }
+  }
 </style></head>
 <body><div class="wrap">
 <h1>Три двигателя без мотора — 3D-опыт</h1>
