@@ -24,12 +24,21 @@
   .rows { margin-top: 8px !important; }
   .row { padding: 8px 10px !important; font-size: 13.5px !important; }
   .cap { margin-top: 8px !important; font-size: 14px !important; }
+
+  #stage { height: 300px !important; }
+  @media (max-width:640px) {
+    #stage { height: 210px !important; }
+    .row { padding: 7px 9px !important; font-size: 12.5px !important; }
+    body { padding: 6px; }
+  }
+.hint{margin:8px 0 0;font-size:12.5px;color:#6e4b2c;opacity:.85}
 </style></head>
 <body><div class="wrap">
 <h1>Надёжность крепления — 3D-опыт</h1>
 <p class="sub">Молоток бьёт по колесу: пластилин, термоклей или скотч — сколько ударов выдержит крепление.</p>
 <div id="stage"></div>
 <div class="rows" id="rows"></div>
+<p class="hint">Крутите сцену: зажмите и тяните. Ближе/дальше: колесо мыши или два пальца.</p>
 <p class="cap" id="cap">Выберите материал крепления.</p>
 </div>
 <script type="module">

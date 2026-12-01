@@ -29,13 +29,37 @@
   .rows { margin-top: 8px !important; }
   .row { padding: 8px 10px !important; font-size: 13.5px !important; }
   .cap { margin-top: 8px !important; font-size: 14px !important; }
+
+  .panel{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-end}
+  .group{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .glabel{font-size:12px;color:#6e4b2c;letter-spacing:.02em}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:8px 12px;border:1px solid rgba(74,44,20,.3);border-radius:999px;background:rgba(255,255,255,.5);cursor:pointer;font-size:13.5px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .chip:hover{border-color:#9a3a1b;color:#9a3a1b}
+  .chip.on{background:#7a2e1e;color:#f4e3c0;border-color:#7a2e1e}
+  .go{margin-left:auto}
+  #go{padding:10px 18px;border-radius:12px;border:0;background:#7a2e1e;color:#f4e3c0;font:inherit;font-size:15px;cursor:pointer;touch-action:manipulation}
+  .hint{margin:8px 0 0;font-size:12.5px;color:#6e4b2c;opacity:.85}
+  #stage{height:300px !important}
+  @media (max-width:640px){
+    #stage{height:210px !important}
+    .panel{gap:8px}
+    .chip{padding:7px 10px;font-size:12.5px}
+    .go{margin-left:0;width:100%}
+    #go{width:100%}
+    .hint{font-size:12px}
+  }
 </style></head>
 <body><div class="wrap">
 <h1>Размер колёс — 3D-опыт</h1>
 <p class="sub">Настоящая физика: гравитация на горке, торможение, столкновения с порогами.</p>
 <div id="stage"><div class="badge" id="badge">cannon-es · физика</div><div id="countdown"></div></div>
-<div class="tabs" id="tabs"></div>
-<div class="rows" id="rows"></div>
+<div class="panel">
+  <div class="group"><span class="glabel">Где машинка</span><div class="chips" id="conds"></div></div>
+  <div class="group"><span class="glabel">Колёса</span><div class="chips" id="wheels"></div></div>
+  <div class="go"><button id="go" type="button">▶ Поехали</button></div>
+</div>
+<p class="hint" id="hint">Крутите сцену: зажмите и тяните. Ближе/дальше: колесо мыши или два пальца.</p>
 <p class="cap" id="cap"></p>
 </div>
 <script type="module">
@@ -478,34 +502,63 @@ function physicsStep(now) {
 }
 renderer.setAnimationLoop((now) => { controls.update(); physicsStep(now); });
 
-const tabs = document.getElementById('tabs'), rows = document.getElementById('rows');
-Object.entries(EXPS).forEach(([key, e]) => {
-  const b = document.createElement('div'); b.className = 'tab'; b.textContent = e.name;
-  b.onclick = () => { exp = key; document.querySelectorAll('.tab').forEach((x) => x.classList.remove('on')); b.classList.add('on'); renderRows(); buildCart(0.25, 0.175); setScene(); cartG.position.set(exp === 'floor' ? 0.6 : -4.6, exp === 'floor' ? 0 : surface(-4.6) + 0.25, 0); cartG.rotation.z = 0; };
-  tabs.appendChild(b);
-});
-function renderRows() {
-  rows.innerHTML = '';
-  EXPS[exp].variants.forEach((v) => {
-    const b = document.createElement('div'); b.className = 'row'; b.textContent = v.label;
-    b.onclick = () => { rows.querySelectorAll('.row').forEach((x) => x.classList.remove('on')); b.classList.add('on'); countdown(() => startRun(v)); };
-    rows.appendChild(b);
+const CONDS = [
+  { key: 'floor', name: 'Гладкий пол' },
+  { key: 'cereal', name: 'Крупа' },
+  { key: 'hill', name: 'С горки' },
+  { key: 'threshold', name: 'Порог' },
+];
+const WHEELS = [
+  { label: 'Ø30', r: 0.15, w: 0.175 },
+  { label: 'Ø50 узкие', r: 0.25, w: 0.12 },
+  { label: 'Ø50 широкие', r: 0.25, w: 0.28 },
+  { label: 'Ø80', r: 0.4, w: 0.175 },
+];
+let cond = 'floor', wheel = 2;
+
+function variantFor(c, wr) {
+  if (c === 'floor') return { r: wr.r, w: wr.w, push: 2.0, damp: 0.14 };
+  if (c === 'cereal') return { r: wr.r, w: wr.w, damp: wr.w < 0.2 ? 0.55 : 0.28 };
+  if (c === 'hill') return { r: wr.r, w: wr.w, damp: wr.r <= 0.16 ? 0.42 : wr.r <= 0.3 ? 0.3 : 0.2 };
+  return { r: wr.r, w: wr.w, damp: 0.3 };
+}
+
+const condsEl = document.getElementById('conds'), wheelsEl = document.getElementById('wheels');
+function renderChips() {
+  condsEl.innerHTML = '';
+  CONDS.forEach((c) => {
+    const b = document.createElement('div'); b.className = 'chip' + (c.key === cond ? ' on' : ''); b.textContent = c.name;
+    b.onclick = () => { cond = c.key; exp = c.key; renderChips(); previewCart(); setScene(); };
+    condsEl.appendChild(b);
+  });
+  wheelsEl.innerHTML = '';
+  WHEELS.forEach((w, i) => {
+    const b = document.createElement('div'); b.className = 'chip' + (i === wheel ? ' on' : ''); b.textContent = w.label;
+    b.onclick = () => { wheel = i; renderChips(); previewCart(); };
+    wheelsEl.appendChild(b);
   });
 }
-const cd = document.getElementById('countdown');
-function countdown(cb) { let n = 3; cd.style.display = 'flex'; cd.textContent = n; const iv = setInterval(() => { n -= 1; if (n === 0) { clearInterval(iv); cd.style.display = 'none'; cb(); } else cd.textContent = n; }, 450); }
-
-function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h, false);
-  renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
-  camera.aspect = w / h; camera.updateProjectionMatrix();
+function previewCart() {
+  const wr = WHEELS[wheel];
+  buildCart(wr.r, wr.w);
+  const fromHill = cond !== 'floor';
+  cartG.position.set(fromHill ? -4.6 : 0.6, fromHill ? surface(-4.6) + wr.r + 0.02 : wr.r + 0.005, 0);
+  cartG.rotation.z = fromHill ? -RAMP.ang : 0;
 }
-window.addEventListener('resize', resize); resize();
+function currentVariant() { return variantFor(cond, WHEELS[wheel]); }
+document.getElementById('go').onclick = () => { const v = currentVariant(); countdown(() => startRun(v)); };
+const hintEl = document.getElementById('hint');
+stage.addEventListener('pointerdown', () => { if (hintEl) hintEl.style.opacity = '0.35'; }, { once: true });
+
+renderChips();
+setScene();
+previewCart();
 const q = location.search;
-const tabIdx = q.includes('cereal') ? 1 : q.includes('hill') ? 2 : q.includes('threshold') ? 3 : 0;
-tabs.children[tabIdx].click();
-if (q.includes('auto')) setTimeout(() => rows.firstChild && rows.firstChild.click(), 300);
+if (q.includes('cereal')) cond = 'cereal';
+else if (q.includes('hill')) cond = 'hill';
+else if (q.includes('threshold')) cond = 'threshold';
+exp = cond;
+renderChips(); setScene(); previewCart();
 
 if (location.search.includes('embed')) document.body.classList.add('embed');
 </script></body></html>
