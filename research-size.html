@@ -575,7 +575,8 @@ function previewCart() {
   flashStage();
 }
 function currentVariant() { return variantFor(cond, WHEELS[wheel]); }
-document.getElementById('go').onclick = () => { const v = currentVariant(); countdown(() => startRun(v)); };
+const cd = document.getElementById('countdown');
+function countdown(cb) { let n = 3; cd.style.display = 'flex'; cd.textContent = n; const iv = setInterval(() => { n -= 1; if (n === 0) { clearInterval(iv); cd.style.display = 'none'; cb(); } else cd.textContent = n; }, 450); }document.getElementById('go').onclick = () => { const v = currentVariant(); countdown(() => startRun(v)); };
 const hintEl = document.getElementById('hint');
 stage.addEventListener('pointerdown', () => { if (hintEl) hintEl.style.opacity = '0.35'; }, { once: true });
 
