@@ -70,7 +70,39 @@
     .chips { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
     .chip { font-size: 12.5px !important; padding: 9px 6px !important; min-height: 42px; }
   }
-</style></head>
+
+  /* кнопки в стиле сайта (.btn): 4px, рамка 1.5px, серый фон, компактные */
+  .row, .chip {
+    border-radius: 4px !important;
+    border: 1.5px solid #7a2e1e !important;
+    background: rgba(255, 252, 242, .55) !important;
+    color: #7a2e1e !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    line-height: 1.15;
+  }
+  .row:hover, .chip:hover { background: rgba(122, 46, 30, .08) !important; color: #7a2e1e !important; }
+  .row.on, .chip.on {
+    background: #7a2e1e !important;
+    color: #f2e4c4 !important;
+    border-color: #7a2e1e !important;
+  }
+  #go {
+    border-radius: 4px !important;
+    border: 1.5px solid #7a2e1e !important;
+    background: #7a2e1e !important;
+    color: #f2e4c4 !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    padding: 8px 16px !important;
+    min-height: 38px !important;
+  }
+  @media (max-width: 640px) {
+    .row, .chip { font-size: 12.5px !important; min-height: 36px !important; padding: 6px 6px !important; }
+  }
+  #stage, #stage canvas { touch-action: none; -webkit-user-select: none; user-select: none; }</style></head>
 <body><div class="wrap">
 <h1>Размер колёс — 3D-опыт</h1>
 <p class="sub">Настоящая физика: гравитация на горке, торможение, столкновения с порогами.</p>
@@ -80,7 +112,6 @@
   <div class="group"><span class="glabel">Колёса</span><div class="chips" id="wheels"></div></div>
   <div class="go"><button id="go" type="button">▶ Поехали</button></div>
 </div>
-<p class="hint" id="hint">Крутите сцену: зажмите и тяните. Ближе/дальше: колесо мыши или два пальца.</p>
 <p class="cap" id="cap"></p>
 </div>
 <script type="module">
@@ -439,14 +470,14 @@ const previewTarget = new THREE.Vector3(); let previewPitch = 0;
 
 function setScene() {
   cereal.visible = exp === 'cereal';
-  hill.visible = exp !== 'floor';
+  hill.visible = exp === 'hill' || exp === 'threshold';
   setObstacles(exp === 'threshold');
 }
 
 function startRun(v) {
   setScene();
   buildCart(v.r, v.w);
-  const fromHill = exp !== 'floor';
+  const fromHill = exp === 'hill' || exp === 'threshold';
   startX = fromHill ? -4.6 : 0.6;
   const y0 = fromHill ? surface(startX) + v.r + 0.02 : v.r + 0.005;
   makeBall(v.r, startX, y0);
@@ -544,8 +575,8 @@ const WHEELS = [
 let cond = 'floor', wheel = 2;
 
 function variantFor(c, wr) {
-  if (c === 'floor') return { r: wr.r, w: wr.w, push: 2.0, damp: 0.14 };
-  if (c === 'cereal') return { r: wr.r, w: wr.w, damp: wr.w < 0.2 ? 0.55 : 0.28 };
+  if (c === 'floor') return { r: wr.r, w: wr.w, push: 2.0, damp: 0.25 };
+  if (c === 'cereal') { const d = wr.r <= 0.16 ? 0.62 : wr.r <= 0.3 ? (wr.w < 0.2 ? 0.45 : 0.3) : 0.2; return { r: wr.r, w: wr.w, push: 2.0, damp: d }; }
   if (c === 'hill') return { r: wr.r, w: wr.w, damp: wr.r <= 0.16 ? 0.42 : wr.r <= 0.3 ? 0.3 : 0.2 };
   return { r: wr.r, w: wr.w, damp: 0.3 };
 }
@@ -569,7 +600,7 @@ function flashStage() { stage.classList.remove('flash'); void stage.offsetWidth;
 function previewCart() {
   const wr = WHEELS[wheel];
   buildCart(wr.r, wr.w);
-  const fromHill = cond !== 'floor';
+  const fromHill = cond === 'hill' || cond === 'threshold';
   previewTarget.set(fromHill ? -4.6 : 0.6, fromHill ? surface(-4.6) : 0, 0);
   previewPitch = fromHill ? -RAMP.ang : 0;
   flashStage();

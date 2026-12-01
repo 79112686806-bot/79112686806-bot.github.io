@@ -52,13 +52,44 @@
     .chips { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
     .chip { font-size: 12.5px !important; padding: 9px 6px !important; min-height: 42px; }
   }
-</style></head>
+
+  /* кнопки в стиле сайта (.btn): 4px, рамка 1.5px, серый фон, компактные */
+  .row, .chip {
+    border-radius: 4px !important;
+    border: 1.5px solid #7a2e1e !important;
+    background: rgba(255, 252, 242, .55) !important;
+    color: #7a2e1e !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    line-height: 1.15;
+  }
+  .row:hover, .chip:hover { background: rgba(122, 46, 30, .08) !important; color: #7a2e1e !important; }
+  .row.on, .chip.on {
+    background: #7a2e1e !important;
+    color: #f2e4c4 !important;
+    border-color: #7a2e1e !important;
+  }
+  #go {
+    border-radius: 4px !important;
+    border: 1.5px solid #7a2e1e !important;
+    background: #7a2e1e !important;
+    color: #f2e4c4 !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    padding: 8px 16px !important;
+    min-height: 38px !important;
+  }
+  @media (max-width: 640px) {
+    .row, .chip { font-size: 12.5px !important; min-height: 36px !important; padding: 6px 6px !important; }
+  }
+  #stage, #stage canvas { touch-action: none; -webkit-user-select: none; user-select: none; }</style></head>
 <body><div class="wrap">
 <h1>Три двигателя без мотора — 3D-опыт</h1>
 <p class="sub">Горка, резиномотор и воздушный шарик: откуда берётся энергия и кто уедет дальше.</p>
 <div id="stage"><div class="badge" id="badge">cannon-es · физика</div><div id="countdown"></div></div>
 <div class="rows" id="rows"></div>
-<p class="hint">Крутите сцену: зажмите и тяните. Ближе/дальше: колесо мыши или два пальца.</p>
 <p class="cap" id="cap"></p>
 </div>
 <script type="module">
