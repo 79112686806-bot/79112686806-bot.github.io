@@ -49,6 +49,15 @@
     #go{width:100%}
     .hint{font-size:12px}
   }
+
+  #stage.flash{animation:sf .5s ease}
+  @keyframes sf{0%{box-shadow:0 0 0 0 rgba(122,46,30,.5)}100%{box-shadow:0 0 0 14px rgba(122,46,30,0)}}
+  @media (max-width:640px){
+    .panel{flex-direction:column;align-items:stretch}
+    .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .chip{text-align:center;padding:10px 8px}
+    #go{padding:12px 16px}
+  }
 </style></head>
 <body><div class="wrap">
 <h1>Размер колёс — 3D-опыт</h1>
@@ -414,6 +423,7 @@ const EXPS = {
 };
 let exp = 'floor', running = false, startX = 0, prevX = 0, stillT = 0;
 let runDamp = 0.15, onFlat = false, passPencil = false, passBook = false, runR = 0.25, visYSmooth = 0, pitchSmooth = 0;
+const previewTarget = new THREE.Vector3(); let previewPitch = 0;
 
 function setScene() {
   cereal.visible = exp === 'cereal';
@@ -440,6 +450,7 @@ function startRun(v) {
 
 function finish() {
   running = false;
+  previewTarget.copy(cartG.position); previewPitch = cartG.rotation.z;
   const cap = document.getElementById('cap');
   if (exp === 'threshold') {
     const dist = ball.position.x - startX;
@@ -498,6 +509,10 @@ function physicsStep(now) {
     if (ball.velocity.length() < 0.05) { stillT += dt; if (stillT > 0.6) finish(); } else stillT = 0;
     if (p.x < -12 || p.x > 16) finish();
   }
+  if (!running) {
+    cartG.position.lerp(previewTarget, 0.2);
+    cartG.rotation.z += (previewPitch - cartG.rotation.z) * 0.2;
+  }
   renderer.render(scene, camera);
 }
 renderer.setAnimationLoop((now) => { controls.update(); physicsStep(now); });
@@ -538,12 +553,14 @@ function renderChips() {
     wheelsEl.appendChild(b);
   });
 }
+function flashStage() { stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash'); }
 function previewCart() {
   const wr = WHEELS[wheel];
   buildCart(wr.r, wr.w);
   const fromHill = cond !== 'floor';
-  cartG.position.set(fromHill ? -4.6 : 0.6, fromHill ? surface(-4.6) + wr.r + 0.02 : wr.r + 0.005, 0);
-  cartG.rotation.z = fromHill ? -RAMP.ang : 0;
+  previewTarget.set(fromHill ? -4.6 : 0.6, fromHill ? surface(-4.6) : 0, 0);
+  previewPitch = fromHill ? -RAMP.ang : 0;
+  flashStage();
 }
 function currentVariant() { return variantFor(cond, WHEELS[wheel]); }
 document.getElementById('go').onclick = () => { const v = currentVariant(); countdown(() => startRun(v)); };
