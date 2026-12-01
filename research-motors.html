@@ -84,7 +84,40 @@
   @media (max-width: 640px) {
     .row, .chip { font-size: 12.5px !important; min-height: 36px !important; padding: 6px 6px !important; }
   }
-  #stage, #stage canvas { touch-action: none; -webkit-user-select: none; user-select: none; }</style></head>
+  #stage, #stage canvas { touch-action: none; -webkit-user-select: none; user-select: none; }
+  /* мелкие кнопки в ряд, прозрачные внутри */
+  .rows { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; grid-template-columns: none !important; }
+  .row, .chip {
+    background: transparent !important;
+    border: 1px solid rgba(122, 46, 30, .55) !important;
+    border-radius: 4px !important;
+    color: #7a2e1e !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+    min-height: 26px !important;
+    padding: 3px 8px !important;
+    line-height: 1.1;
+  }
+  .row:hover, .chip:hover { background: rgba(122, 46, 30, .08) !important; }
+  .row.on, .chip.on { background: rgba(122, 46, 30, .16) !important; border-color: #7a2e1e !important; color: #5a2014 !important; }
+  #go {
+    background: transparent !important;
+    border: 1px solid #7a2e1e !important;
+    border-radius: 4px !important;
+    color: #7a2e1e !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    padding: 4px 12px !important;
+    min-height: 28px !important;
+  }
+  .panel { gap: 6px !important; }
+  .glabel { font-size: 11px !important; }
+  @media (max-width: 640px) {
+    .row, .chip { font-size: 11.5px !important; min-height: 26px !important; padding: 3px 6px !important; }
+    .chips { display: flex !important; grid-template-columns: none !important; gap: 5px !important; }
+    .row { min-height: 26px !important; }
+  }
+</style></head>
 <body><div class="wrap">
 <h1>Три двигателя без мотора — 3D-опыт</h1>
 <p class="sub">Горка, резиномотор и воздушный шарик: откуда берётся энергия и кто уедет дальше.</p>
@@ -280,11 +313,16 @@ function buildHill(books) {
   plank.position.set(-1.0 - (RAMP_LEN / 2) * Math.cos(rampAngle), h / 2, 0);
   plank.castShadow = true; plank.receiveShadow = true; hill.add(plank);
   const coverMats = [0x6b2a1a, 0x2f4a3a, 0x3a3a55];
+  const capH = Math.max(0.06, h - 0.07);
   for (let i = 0; i < books; i++) {
-    const cover = new THREE.Mesh(new THREE.BoxGeometry(0.95, bh, 0.9), new THREE.MeshStandardMaterial({ color: coverMats[i % 3], roughness: 0.85 }));
-    cover.position.set(rampHighX - 0.15, bh / 2 + i * bh, 0); cover.castShadow = true; hill.add(cover);
-    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.88, bh * 0.76, 0.82), new THREE.MeshStandardMaterial({ color: 0xf1e8d2, roughness: 0.95 }));
-    pages.position.set(rampHighX - 0.12, bh / 2 + i * bh, 0); hill.add(pages);
+    const y0 = i * bh;
+    const hi = Math.min(bh, capH - y0);
+    if (hi <= 0.02) break;
+    const cy = y0 + hi / 2;
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(0.95, hi, 0.9), new THREE.MeshStandardMaterial({ color: coverMats[i % 3], roughness: 0.85 }));
+    cover.position.set(rampHighX - 0.2, cy, 0); cover.castShadow = true; hill.add(cover);
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.88, hi * 0.76, 0.82), new THREE.MeshStandardMaterial({ color: 0xf1e8d2, roughness: 0.95 }));
+    pages.position.set(rampHighX - 0.17, cy, 0); hill.add(pages);
   }
   rampBody = new CANNON.Body({ mass: 0, material: fMat, shape: new CANNON.Box(new CANNON.Vec3(RAMP_LEN / 2, 0.03, 0.65)) });
   rampBody.position.set(-1.0 - (RAMP_LEN / 2) * Math.cos(rampAngle), h / 2, 0);
