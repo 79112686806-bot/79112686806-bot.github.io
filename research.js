@@ -85,6 +85,17 @@
     strength: '/research-strength.html',
     motors: '/research-motors.html',
   };
+  // сцена сообщает свою высоту — подгоняем iframe, чтобы отступ до текста был одинаковым
+  if (typeof window !== 'undefined' && !window.__sceneHeightBound) {
+    window.__sceneHeightBound = true;
+    window.addEventListener('message', (e) => {
+      const d = e.data;
+      if (!d || d.type !== 'scene-height' || typeof d.height !== 'number') return;
+      document.querySelectorAll('.r-scene iframe').forEach((fr) => {
+        if (fr.contentWindow === e.source) fr.style.height = Math.max(260, Math.min(520, Math.round(d.height))) + 'px';
+      });
+    });
+  }
   const stageBlock = (plan) => {
     if (plan && plan.scene && SCENES[plan.scene]) {
       return `<div class="r-scene" style="margin:0 0 10px;border:0;border-radius:14px;overflow:hidden;background:transparent">` +
