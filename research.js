@@ -85,6 +85,8 @@
     strength: '/research-strength.html',
     motors: '/research-motors.html',
   };
+  // высота под содержимое каждой сцены — чтобы отступ до нижнего текста был одинаковый
+  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455 };
   // сцена сообщает свою высоту — подгоняем iframe, чтобы отступ до текста был одинаковым
   if (typeof window !== 'undefined' && !window.__sceneHeightBound) {
     window.__sceneHeightBound = true;
@@ -99,7 +101,7 @@
   const stageBlock = (plan) => {
     if (plan && plan.scene && SCENES[plan.scene]) {
       return `<div class="r-scene" style="margin:0 0 10px;border:0;border-radius:14px;overflow:hidden;background:transparent">` +
-        `<iframe src="${SCENES[plan.scene]}?embed=1" title="3D-опыт" loading="lazy" allow="fullscreen" scrolling="no" style="width:100%;height:400px;border:0;display:block;background:transparent;overflow:hidden"></iframe></div>` +
+        `<iframe src="${SCENES[plan.scene]}?embed=1" title="3D-опыт" loading="lazy" allow="fullscreen" scrolling="no" style="width:100%;height:${SCENE_H[plan.scene] || 400}px;border:0;display:block;background:transparent;overflow:hidden"></iframe></div>` +
         (plan.caption ? `<p class="st-cap" style="margin:4px 0 10px;font-size:14px;line-height:1.45;color:#3a2313">${esc(plan.caption)}</p>` : '');
     }
     return (plan && plan.anim && STAGE[plan.anim])
