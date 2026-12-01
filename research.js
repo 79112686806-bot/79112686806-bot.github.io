@@ -87,8 +87,8 @@
   };
   const stageBlock = (plan) => {
     if (plan && plan.scene && SCENES[plan.scene]) {
-      return `<div class="r-scene" style="margin:0 0 12px;border:1px solid rgba(154,58,27,.22);border-radius:12px;overflow:hidden;background:#24160c">` +
-        `<iframe src="${SCENES[plan.scene]}" title="3D-опыт" loading="lazy" allow="fullscreen" style="width:100%;height:500px;border:0;display:block;background:#2b1d13"></iframe></div>` +
+      return `<div class="r-scene" style="margin:0 0 10px;border:0;border-radius:14px;overflow:hidden;background:transparent">` +
+        `<iframe src="${SCENES[plan.scene]}?embed=1" title="3D-опыт" loading="lazy" allow="fullscreen" style="width:100%;height:480px;border:0;display:block;background:transparent"></iframe></div>` +
         (plan.caption ? `<p class="st-cap" style="margin:4px 0 10px;font-size:14px;line-height:1.45;color:#3a2313">${esc(plan.caption)}</p>` : '');
     }
     return (plan && plan.anim && STAGE[plan.anim])

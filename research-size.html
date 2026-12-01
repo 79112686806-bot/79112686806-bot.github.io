@@ -19,6 +19,16 @@
   .row:hover{border-color:#9a3a1b;color:#9a3a1b}
   .row.on{border-color:#9a3a1b;background:rgba(154,58,27,.12)}
   .cap{margin-top:10px;font-size:15px;font-weight:700}
+
+  /* компактный режим под кабинет сайта */
+  html, body { background: transparent !important; }
+  body { padding: 10px; }
+  body.embed h1, body.embed .sub { display: none; }
+  #stage { height: 360px !important; box-shadow: none !important; border-radius: 14px; }
+  #stage:after { display: none !important; }
+  .rows { margin-top: 8px !important; }
+  .row { padding: 8px 10px !important; font-size: 13.5px !important; }
+  .cap { margin-top: 8px !important; font-size: 14px !important; }
 </style></head>
 <body><div class="wrap">
 <h1>Размер колёс — 3D-опыт</h1>
@@ -496,4 +506,6 @@ const q = location.search;
 const tabIdx = q.includes('cereal') ? 1 : q.includes('hill') ? 2 : q.includes('threshold') ? 3 : 0;
 tabs.children[tabIdx].click();
 if (q.includes('auto')) setTimeout(() => rows.firstChild && rows.firstChild.click(), 300);
+
+if (location.search.includes('embed')) document.body.classList.add('embed');
 </script></body></html>

@@ -14,6 +14,16 @@
   .row:hover{border-color:#9a3a1b;color:#9a3a1b}
   .row.on{border-color:#9a3a1b;background:rgba(154,58,27,.12)}
   .cap{margin-top:10px;font-size:15px;font-weight:700}
+
+  /* компактный режим под кабинет сайта */
+  html, body { background: transparent !important; }
+  body { padding: 10px; }
+  body.embed h1, body.embed .sub { display: none; }
+  #stage { height: 360px !important; box-shadow: none !important; border-radius: 14px; }
+  #stage:after { display: none !important; }
+  .rows { margin-top: 8px !important; }
+  .row { padding: 8px 10px !important; font-size: 13.5px !important; }
+  .cap { margin-top: 8px !important; font-size: 14px !important; }
 </style></head>
 <body><div class="wrap">
 <h1>Надёжность крепления — 3D-опыт</h1>
@@ -295,6 +305,7 @@ renderer.setAnimationLoop((now) => {
     pt += dt;
     if (phase === 'rest') {
       ang += (0.55 - ang) * 0.25;
+      if (pt > 0.4) { phase = 'windup'; pt = 0; }
     } else if (phase === 'windup') {
       const k = Math.min(1, pt / 0.30);
       ang = 0.55 + (0.95 - 0.55) * k;
@@ -302,12 +313,7 @@ renderer.setAnimationLoop((now) => {
     } else if (phase === 'strike') {
       const k = Math.min(1, pt / 0.26);
       ang = 0.95 + (CONTACT - 0.95) * k;
-      const hx = hammer.position.x + 0.62 * Math.sin(ang);
-      const hy = hammer.position.y - 0.62 * Math.cos(ang);
-      const d = Math.hypot(hx - wheelG.position.x, hy - wheelG.position.y);
-      if (d <= R + 0.135) {
-        ang = CONTACT; hit(); phase = 'recoil'; pt = 0;
-      } else if (k >= 1) { phase = 'recoil'; pt = 0; }
+      if (k >= 1) { ang = CONTACT; hit(); phase = 'recoil'; pt = 0; }
     } else if (phase === 'recoil') {
       const k = Math.min(1, pt / 0.32);
       ang = CONTACT + (0.65 - CONTACT) * k;
@@ -342,12 +348,6 @@ renderer.setAnimationLoop((now) => {
   renderer.render(scene, camera);
 });
 
-stage.addEventListener('click', () => {
-  if (current && !waiting && phase === 'rest') { phase = 'windup'; pt = 0; }
-});
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space') { e.preventDefault(); stage.click(); }
-});
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   renderer.setSize(w, h, false);
@@ -355,4 +355,6 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize); resize();
+
+if (location.search.includes('embed')) document.body.classList.add('embed');
 </script></body></html>
