@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-исследования — витрина</title>
+<style>
+  body{margin:0;background:#f7ebd2;color:#3a2313;font-family:"PT Serif",Georgia,serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:20px}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:4px 0 6px}
+  p.sub{color:#6e4b2c;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  a.card{display:block;text-decoration:none;color:inherit;border:1px solid rgba(74,44,20,.25);border-radius:12px;background:rgba(255,255,255,.45);padding:14px 16px}
+  a.card:hover{border-color:#9a3a1b}
+  a.card b{display:block;font-size:16px;margin-bottom:4px}
+  a.card span{font-size:13.5px;color:#6e4b2c;line-height:1.35}
+  .note{margin-top:16px;font-size:13.5px;color:#6e4b2c;line-height:1.5}
+  @media (max-width:640px){.grid{grid-template-columns:1fr}.wrap{padding:12px}h1{font-size:24px}}
+</style></head>
+<body><div class="wrap">
+<h1>3D-исследования курса «Колесо»</h1>
+<p class="sub">Витрина: откройте любую сцену и проверьте физику.</p>
+<div class="grid">
+  <a class="card" href="/research-frict.html"><b>Тащить или катить</b><span>Заблокированные колёса — скользит, свободные — катится. Стол и ковёр.</span></a>
+  <a class="card" href="/research-size.html"><b>Размер колёс</b><span>Гладкий пол, крупа, горка, порог. Выбор колёс Ø30 / Ø50 / Ø80.</span></a>
+  <a class="card" href="/research-strength.html"><b>Надёжность крепления</b><span>Молоток бьёт по колесу: пластилин, термоклей, скотч — удары до поломки.</span></a>
+  <a class="card" href="/research-motors.html"><b>Три двигателя без мотора</b><span>Горка, резиномотор, воздушный шарик, парус с листом А4.</span></a>
+</div>
+<p class="note">В кабинете эти же сцены появляются в карточке исследования (после применения SQL-миграции <code>20261201000050_four_research.sql</code>).</p>
+</div></body></html>
