@@ -171,3 +171,10 @@
 - Публикация: push в main → .github/workflows/pages.yml собирает dist/ и выкладывает
   на GitHub Pages. Сайт рассчитан на корень домена (абсолютные пути /...), поэтому
   нужен свой домен (или репозиторий <user>.github.io), а не адрес вида /Sait/.
+## Карточки МЕМО: производство новых карточек
+
+Рецепт новых карточек — `scripts/memo-cards/PIPELINE.md`. Кратко:
+- стиль задаёт обученная LoRA `memo_style` (`D:\AI\lora\output\memo_style.safetensors`, копия в `ComfyUI\models\loras\`), триггер `memo_style`;
+- сюжет генерируется в ComfyUI: `scripts/memo-cards/comfy_lora_gen.py` (SDXL + LoRA, 832×1216);
+- сборка — на вашей `Оборотная сторона.png` с отступами: `scripts/memo-cards/compose_final_lora.py`;
+- эталон — карточка «Радиация» (`media/out/memo/radiation-final-lora.png`).

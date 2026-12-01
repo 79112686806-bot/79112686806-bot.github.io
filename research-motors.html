@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Три двигателя без мотора — 3D-опыт</title>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js","cannon-es":"/vendor/cannon-es.js"}}</script>
+<style>
+  body{margin:0;background:radial-gradient(circle at 50% 0%,#f7ebd2 0%,#e3cba4 55%,#d6b98d 100%);font-family:"PT Serif",Georgia,serif;color:#3a2313;min-height:100vh}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;margin:6px 0 2px}
+  .sub{color:#6e4b2c;font-size:14px;margin:0 0 10px}
+  #stage{position:relative;width:100%;height:440px;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(74,44,20,.28)}
+  #stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.26) 100%)}
+  .badge{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.82);border:1px solid rgba(74,44,20,.25);border-radius:10px;padding:4px 10px;font-size:12px;color:#6e4b2c;z-index:2}
+  #countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:96px;color:#f4e3c0;text-shadow:0 6px 24px rgba(0,0,0,.55);pointer-events:none;z-index:3}
+  .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .row{padding:10px 12px;border:1px solid rgba(74,44,20,.28);border-radius:10px;background:rgba(255,255,255,.4);cursor:pointer;font-size:14px}
+  .row:hover{border-color:#9a3a1b;color:#9a3a1b}
+  .row.on{border-color:#9a3a1b;background:rgba(154,58,27,.12)}
+  .cap{margin-top:10px;font-size:15px;font-weight:700}
+</style></head>
+<body><div class="wrap">
+<h1>Три двигателя без мотора — 3D-опыт</h1>
+<p class="sub">Горка, резиномотор и воздушный шарик: откуда берётся энергия и кто уедет дальше.</p>
+<div id="stage"><div class="badge" id="badge">cannon-es · физика</div><div id="countdown"></div></div>
+<div class="rows" id="rows"></div>
+<p class="cap" id="cap"></p>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import * as CANNON from 'cannon-es';
+import { OrbitControls } from '/vendor/addons/OrbitControls.js';
+import { RoomEnvironment } from '/vendor/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from '/vendor/addons/loaders/GLTFLoader.js';
+import { STLLoader } from '/vendor/addons/loaders/STLLoader.js';
+
+window.addEventListener('error', (e) => { document.getElementById('cap').textContent = 'ERR: ' + e.message; });
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2b1d13);
+scene.fog = new THREE.Fog(0x2b1d13, 14, 36);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+camera.position.set(-0.6, 4.6, 11.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(-0.8, 0.7, 0);
+controls.enableDamping = true; controls.maxDistance = 24; controls.maxPolarAngle = Math.PI / 2.05;
+
+scene.add(new THREE.HemisphereLight(0xfff0d0, 0x7a5a3a, 0.45));
+const winLight = new THREE.DirectionalLight(0xfff0d0, 2.6);
+winLight.position.set(-8, 4.8, -9);
+winLight.target.position.set(-0.5, 0.4, 1.2);
+winLight.castShadow = true;
+winLight.shadow.mapSize.set(2048, 2048);
+winLight.shadow.camera.left = -12; winLight.shadow.camera.right = 12;
+winLight.shadow.camera.top = 8; winLight.shadow.camera.bottom = -8;
+winLight.shadow.camera.near = 0.5; winLight.shadow.camera.far = 40;
+winLight.shadow.bias = -0.0004;
+scene.add(winLight, winLight.target);
+
+function woodTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#a9773f'; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 64) {
+    g.fillStyle = y % 128 ? '#a06f3a' : '#b07c44'; g.fillRect(0, y, 512, 62);
+    g.strokeStyle = '#7d5426'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 1.5); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const table = new THREE.Mesh(new THREE.BoxGeometry(30, 0.5, 6.4), new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.75 }));
+table.position.set(-1, -0.25, 0); table.receiveShadow = true; scene.add(table);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(50, 12), new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 0.95 }));
+wall.position.set(-1, 4, -5.5); scene.add(wall);
+
+// окно и шторы
+const windowG = new THREE.Group();
+const frameMat = new THREE.MeshStandardMaterial({ color: 0xb08a55, roughness: 0.65 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xe2f2f7, roughness: 0.06, metalness: 0.05, transparent: true, opacity: 0.32, envMapIntensity: 1.6 });
+const W = 5.0, H = 3.0, T = 0.16, D = 0.18;
+const recess = new THREE.Mesh(new THREE.BoxGeometry(W + 2 * T, H + 2 * T, 0.34), new THREE.MeshStandardMaterial({ color: 0xc9a97b, roughness: 1 }));
+recess.position.z = -0.18; windowG.add(recess);
+for (const [w, h, x, y] of [[W + 2 * T, T, 0, H / 2 + T / 2], [W + 2 * T, T, 0, -H / 2 - T / 2]]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, D), frameMat); m.position.set(x, y, 0); m.castShadow = true; windowG.add(m);
+}
+for (const sx of [-1, 1]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(T, H, D), frameMat);
+  m.position.set(sx * (W / 2 + T / 2), 0, 0); m.castShadow = true; windowG.add(m);
+}
+const vbar = new THREE.Mesh(new THREE.BoxGeometry(0.11, H, D * 0.9), frameMat);
+const hbar = new THREE.Mesh(new THREE.BoxGeometry(W, 0.11, D * 0.9), frameMat);
+vbar.castShadow = true; hbar.castShadow = true; windowG.add(vbar, hbar);
+for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(W / 2 - 0.06, H / 2 - 0.06), glassMat);
+  g.position.set(sx * W / 4, sy * H / 4, 0.02); windowG.add(g);
+}
+const sill = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, 0.12, 0.55), frameMat);
+sill.position.set(0, -H / 2 - T - 0.05, 0.22); sill.castShadow = true; windowG.add(sill);
+windowG.position.set(-6.2, 3.5, -5.5); scene.add(windowG);
+
+function curtainTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#7a2e22'; g.fillRect(0, 0, 128, 512);
+  for (let x = 0; x < 128; x += 16) { g.fillStyle = (x / 16) % 2 ? '#6a241a' : '#8a3a2a'; g.fillRect(x, 0, 12, 512); }
+  return new THREE.CanvasTexture(c);
+}
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 6.4, 16), new THREE.MeshStandardMaterial({ color: 0x6e4b2c, roughness: 0.45, metalness: 0.45 }));
+rod.rotation.z = Math.PI / 2; rod.position.set(-6.2, 5.25, -5.28); rod.castShadow = true; scene.add(rod);
+for (const cx of [-9.25, -3.15]) {
+  const geo = new THREE.PlaneGeometry(1.15, 5.2, 28, 8);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i); pos.setZ(i, Math.sin(x * 13) * 0.075 + Math.sin(x * 5.5 + 1) * 0.045); }
+  geo.computeVertexNormals();
+  const cur = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: curtainTex(), roughness: 0.95, side: THREE.DoubleSide }));
+  cur.position.set(cx, 2.6, -5.3); cur.castShadow = true; scene.add(cur);
+}
+// постер, полка, лампа, растение
+function posterTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+  const g = c.getContext('2d');
+  g.fillStyle = '#efe0c0'; g.fillRect(0, 0, 512, 640);
+  g.strokeStyle = '#6e4b2c'; g.lineWidth = 10; g.strokeRect(20, 20, 472, 600);
+  g.fillStyle = '#5a3414'; g.font = 'bold 46px "PT Serif", Georgia, serif'; g.textAlign = 'center';
+  g.fillText('ИНЖЕНЕРНЫЙ', 256, 110); g.fillText('КЛУБ', 256, 172);
+  g.beginPath(); g.arc(256, 360, 110, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(256 + Math.cos(a) * 80, 360 + Math.sin(a) * 80); g.lineTo(256 + Math.cos(a) * 140, 360 + Math.sin(a) * 140); g.stroke(); }
+  g.font = '26px "PT Serif", Georgia, serif'; g.fillText('двигатели', 256, 560);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.44), new THREE.MeshBasicMaterial({ map: posterTex() }));
+poster.position.set(2.3, 2.9, -5.44); scene.add(poster);
+const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.07, 0.34), new THREE.MeshStandardMaterial({ color: 0xa9814f, roughness: 0.55 }));
+shelf.position.set(2.9, 2.4, -5.1); shelf.castShadow = true; scene.add(shelf);
+const lamp = new THREE.Group();
+const lbase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.05, 22), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.5, metalness: 0.4 }));
+lbase.position.y = 0.025; lamp.add(lbase);
+const larm = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.0, 12), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.5, metalness: 0.4 }));
+larm.position.y = 0.53; lamp.add(larm);
+const shade = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.32, 22, 1, true), new THREE.MeshStandardMaterial({ color: 0x2f4a3a, roughness: 0.6, side: THREE.DoubleSide }));
+shade.position.y = 1.05; lamp.add(shade);
+const bulb = new THREE.PointLight(0xffd9a0, 2.0, 6, 2); bulb.position.y = 0.98; lamp.add(bulb);
+lamp.position.set(4.2, 0, -2.2); scene.add(lamp);
+const plant = new THREE.Group();
+const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.2, 20), new THREE.MeshStandardMaterial({ color: 0x9a5a38, roughness: 0.8 }));
+pot.position.y = 0.1; plant.add(pot);
+for (let i = 0; i < 7; i++) {
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshStandardMaterial({ color: 0x4f6b3a, roughness: 0.9 }));
+  leaf.scale.set(0.45, 1.7, 0.8);
+  leaf.position.set(Math.cos(i * 1.7) * 0.09, 0.34 + (i % 3) * 0.1, Math.sin(i * 1.7) * 0.09);
+  plant.add(leaf);
+}
+plant.position.set(3.6, 0, -1.9); scene.add(plant);
+
+// машинка: Blender-модель + fallback
+const cartG = new THREE.Group(); scene.add(cartG);
+let cartTemplate = null, wheels = [];
+new GLTFLoader().load('/assets/cart_50.glb', (g) => { cartTemplate = g.scene; buildCart(); }, undefined, () => {});
+const plateMat = new THREE.MeshStandardMaterial({ color: 0xc2854a, roughness: 0.55 });
+const wheelMat = new THREE.MeshStandardMaterial({ color: 0x9c4f28, roughness: 0.62 });
+const steelMat = new THREE.MeshStandardMaterial({ color: 0x9a9c9e, roughness: 0.35, metalness: 0.85 });
+function buildCart() {
+  while (cartG.children.length) cartG.remove(cartG.children[0]);
+  wheels = [];
+  if (cartTemplate) {
+    const inst = cartTemplate.clone(true);
+    inst.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } if (/^wheel_/.test(o.name)) wheels.push(o); });
+    cartG.add(inst);
+    return;
+  }
+  const geo = new THREE.BoxGeometry(1.5, 0.04, 0.8); geo.translate(0, 0.41, 0);
+  cartG.add(new THREE.Mesh(geo, plateMat));
+  for (const ax of [-0.5, 0.5]) for (const sz of [-1, 1]) {
+    const p = new THREE.Group(); p.position.set(ax, 0.25, sz * 0.52);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.175, 30), wheelMat);
+    w.rotation.x = Math.PI / 2; p.add(w); cartG.add(p); wheels.push(p);
+  }
+}
+
+// горка (переменная высота)
+const hill = new THREE.Group(); scene.add(hill);
+const RAMP_LEN = 5.0;
+let rampBody = null, rampAngle = 0, rampHighX = -1.0, rampHighY = 0;
+const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+world.broadphase = new CANNON.SAPBroadphase(world);
+world.solver.iterations = 14; world.allowSleep = false;
+const fMat = new CANNON.Material('floor'), wMat = new CANNON.Material('wheel');
+world.addContactMaterial(new CANNON.ContactMaterial(fMat, wMat, { friction: 0.45, restitution: 0 }));
+const tableBody = new CANNON.Body({ mass: 0, material: fMat, shape: new CANNON.Box(new CANNON.Vec3(15, 0.25, 3.2)) });
+tableBody.position.set(0, -0.25, 0); world.addBody(tableBody);
+
+function buildHill(books) {
+  while (hill.children.length) hill.remove(hill.children[0]);
+  if (rampBody) { world.removeBody(rampBody); rampBody = null; }
+  hill.visible = books > 0;
+  if (books === 0) { rampAngle = 0; rampHighX = -1.0; rampHighY = 0; return; }
+  const bh = 0.18;
+  const h = books * bh;
+  rampHighY = h;
+  rampAngle = Math.atan2(h, RAMP_LEN);
+  rampHighX = -1.0 - Math.cos(rampAngle) * RAMP_LEN;
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(RAMP_LEN, 0.06, 1.3), new THREE.MeshStandardMaterial({ color: 0x9b6a3a, roughness: 0.75 }));
+  plank.rotation.z = -rampAngle;
+  plank.position.set(-1.0 - (RAMP_LEN / 2) * Math.cos(rampAngle), h / 2, 0);
+  plank.castShadow = true; plank.receiveShadow = true; hill.add(plank);
+  const coverMats = [0x6b2a1a, 0x2f4a3a, 0x3a3a55];
+  for (let i = 0; i < books; i++) {
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(0.95, bh, 0.9), new THREE.MeshStandardMaterial({ color: coverMats[i % 3], roughness: 0.85 }));
+    cover.position.set(rampHighX - 0.15, bh / 2 + i * bh, 0); cover.castShadow = true; hill.add(cover);
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.88, bh * 0.76, 0.82), new THREE.MeshStandardMaterial({ color: 0xf1e8d2, roughness: 0.95 }));
+    pages.position.set(rampHighX - 0.12, bh / 2 + i * bh, 0); hill.add(pages);
+  }
+  rampBody = new CANNON.Body({ mass: 0, material: fMat, shape: new CANNON.Box(new CANNON.Vec3(RAMP_LEN / 2, 0.03, 0.65)) });
+  rampBody.position.set(-1.0 - (RAMP_LEN / 2) * Math.cos(rampAngle), h / 2, 0);
+  rampBody.quaternion.setFromEuler(0, 0, -rampAngle);
+  world.addBody(rampBody);
+}
+function surfaceY(x) {
+  if (rampHighY <= 0 || x >= -1.0) return 0;
+  if (x <= rampHighX) return rampHighY;
+  return rampHighY * (x + 1.0) / (rampHighX + 1.0);
+}
+
+// резиномотор и шарик
+// —— шарик: держатель из набора, трубка горизонтально, сопло назад ——
+const balloon = new THREE.Group();
+const holderRing = new THREE.Group();
+const holderFallback = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.02, 10, 30), new THREE.MeshStandardMaterial({ color: 0xc2854a, roughness: 0.6 }));
+holderFallback.rotation.x = Math.PI / 2; holderFallback.position.y = 0.02; holderRing.add(holderFallback);
+new STLLoader().load('/assets/balloon_holder.stl', (geo) => {
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xc2854a, roughness: 0.6 }));
+  m.scale.setScalar(0.01); m.rotation.x = -Math.PI / 2; m.castShadow = true;
+  holderFallback.visible = false; holderRing.add(m);
+}, undefined, () => {});
+balloon.add(holderRing);
+const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 12), new THREE.MeshStandardMaterial({ color: 0xd9c08a, roughness: 0.6 }));
+tube.rotation.z = Math.PI / 2; tube.position.set(0.2, 0.2, 0); balloon.add(tube);
+const balloonBody = new THREE.Mesh(new THREE.SphereGeometry(0.16, 22, 16), new THREE.MeshPhysicalMaterial({ color: 0xc0392b, roughness: 0.3, clearcoat: 0.7 }));
+balloonBody.scale.set(1.7, 1, 1); balloonBody.position.set(0.55, 0.2, 0);
+balloon.add(balloonBody);
+const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.12, 14, 1, true), new THREE.MeshPhysicalMaterial({ color: 0x8e2a1e, roughness: 0.4 }));
+nozzle.rotation.z = -Math.PI / 2; nozzle.position.set(0.3, 0.2, 0); balloon.add(nozzle);
+balloon.position.set(0.1, 0.42, 0); balloon.visible = false; cartG.add(balloon);
+
+// —— парус: две стойки с прорезью под лист А4 у носа ——
+const sailG = new THREE.Group();
+for (const zz of [-0.3, 0.3]) {
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.03), new THREE.MeshStandardMaterial({ color: 0x8a6a44, roughness: 0.7 }));
+  post.position.set(0, 0.21, zz); post.castShadow = true; sailG.add(post);
+}
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.98), new THREE.MeshStandardMaterial({ color: 0xf5f0e0, roughness: 0.95, side: THREE.DoubleSide }));
+sheet.rotation.y = Math.PI / 2; sheet.position.set(0, 1.0, 0); sheet.castShadow = true; sailG.add(sheet);
+sailG.position.set(0.78, 0.42, 0); sailG.visible = false; cartG.add(sailG);
+
+// —— резиномотор: коллар с крючком на задней оси + резинки к носу ——
+const rubberCoil = new THREE.Group();
+const collar = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 10, 24), new THREE.MeshStandardMaterial({ color: 0x6b2a1a, roughness: 0.8 }));
+collar.position.set(-0.5, 0.25, 0); rubberCoil.add(collar);
+const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 8), steelMat);
+hook.rotation.z = Math.PI / 2; hook.position.set(-0.36, 0.28, 0); rubberCoil.add(hook);
+// скрученная петля резины: три стадии намотки
+function helixGeo(turns) {
+  const segs = 140, r = 0.032;
+  const A = new THREE.Vector3(-0.46, 0.26, 0), B = new THREE.Vector3(0.72, 0.26, 0);
+  const pts = [];
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const x = A.x + (B.x - A.x) * t;
+    const a = Math.PI * 2 * turns * t;
+    pts.push(new THREE.Vector3(x, A.y + Math.sin(a) * r, Math.cos(a) * r));
+  }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segs, 0.006, 6, false);
+}
+const rubberMat = new THREE.MeshStandardMaterial({ color: 0x2a1a12, roughness: 0.9 });
+const rubberStages = [2, 10, 20].map((n) => {
+  const m = new THREE.Mesh(helixGeo(n), rubberMat);
+  m.visible = false; rubberCoil.add(m); return m;
+});
+const frontHook = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 8), steelMat);
+frontHook.rotation.x = Math.PI / 2; frontHook.position.set(0.74, 0.26, 0); rubberCoil.add(frontHook);
+rubberCoil.visible = false; rubberCoil.userData.noXray = true; cartG.add(rubberCoil);
+// физика
+let ball = null, running = false, prevX = -3, stillT = 0, lastT = performance.now(), runStartX = -3;
+let drive = null, sailOn = false;
+const ballR = 0.25;
+
+let xraySaved = null;
+function setXray(on) {
+  if (on) {
+    if (xraySaved) setXray(false);
+    xraySaved = [];
+    cartG.traverse((o) => {
+      if (!o.isMesh || !o.material || o.userData.noXray) return;
+      const orig = o.material;
+      const m = orig.clone();
+      m.transparent = true; m.opacity = 0.32; m.depthWrite = false;
+      xraySaved.push([o, orig]);
+      o.material = m;
+    });
+  } else if (xraySaved) {
+    xraySaved.forEach(([o, m]) => { o.material = m; });
+    xraySaved = null;
+  }
+}
+function startRun(v) {
+  buildHill(v.books || 0);
+  buildCart();
+  cartG.add(rubberCoil); cartG.add(balloon); cartG.add(sailG);
+  rubberCoil.visible = v.kind === 'rubber';
+  balloon.visible = v.kind === 'balloon';
+  sailG.visible = !!v.sail;
+  sailOn = !!v.sail;
+  balloonBody.scale.set(0.25 * 1.7, 0.25, 0.25);
+  rubberStages.forEach((m, i) => { m.visible = i === 0; });
+  setXray(v.kind === 'rubber');
+  if (ball) world.removeBody(ball);
+  const startX = v.books ? rampHighX + 0.5 : -3.0;
+  const startY = v.books ? surfaceY(startX) + ballR + 0.02 : ballR;
+  ball = new CANNON.Body({ mass: 1.6, material: wMat, shape: new CANNON.Sphere(ballR) });
+  ball.position.set(startX, startY, 0);
+  ball.linearDamping = v.books ? 0.03 : 0.12;
+  ball.angularDamping = ball.linearDamping * 2;
+  world.addBody(ball);
+  runStartX = startX;
+  drive = v.kind === 'rubber' ? { kind: 'rubber', f: 3.0, until: 2.1, start: 0.8 } : v.kind === 'balloon' ? { kind: 'balloon', f: 2.6, until: 2.8, start: 0.8 } : null;
+
+  prevX = startX; stillT = 0; running = true;
+  document.getElementById('cap').textContent = v.label + (v.sail ? ' — с парусом' : '') + ' — поехали!';
+}
+
+let t0 = 0;
+function physicsStep(now) {
+  const dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
+  if (running) {
+    // сопротивление воздуха парусу (квадратичное)
+    if (sailOn) {
+      const vx = ball.velocity.x;
+      ball.applyForce(new CANNON.Vec3(-1.6 * vx * Math.abs(vx), 0, 0), new CANNON.Vec3(0, 0, 0));
+    }
+    if (drive) {
+      t0 += dt;
+      if (drive.kind === 'balloon') {
+        const inflate = Math.min(1, t0 / drive.start);
+        const k = 0.25 + 0.75 * inflate;
+        balloonBody.scale.set(1.7 * k, k, k);
+        if (t0 > drive.start) {
+          const air = Math.max(0, 1 - (t0 - drive.start) / 2.2);
+          balloonBody.scale.set(1.7 * (0.25 + 0.75 * air), 0.25 + 0.75 * air, 0.25 + 0.75 * air);
+          if (air > 0) ball.applyForce(new CANNON.Vec3(drive.f * air, 0, 0), new CANNON.Vec3(0, 0, 0));
+        }
+      } else if (drive.kind === 'rubber') {
+        const twist = t0 < drive.start ? Math.min(1, t0 / drive.start) : Math.max(0, 1 - (t0 - drive.start) / 1.6);
+        const stage = twist < 0.34 ? 0 : twist < 0.7 ? 1 : 2;
+        rubberStages.forEach((m, i) => { m.visible = i === stage; });
+        if (t0 > drive.start) {
+          const left = Math.max(0, 1 - (t0 - drive.start) / 1.6);
+          if (left > 0) ball.applyForce(new CANNON.Vec3(drive.f * left * left, 0, 0), new CANNON.Vec3(0, 0, 0));
+        }
+      }
+    }
+    world.step(1 / 120, dt, 4);
+    const p = ball.position;
+    const r = ballR;
+    cartG.position.set(p.x, Math.max(0, p.y - r), 0);
+    const onRamp = p.x < -1.0 && p.x > rampHighX && rampHighY > 0;
+    cartG.rotation.z = onRamp ? -rampAngle : 0;
+    const dx = p.x - prevX; prevX = p.x;
+    wheels.forEach((w) => { w.rotation.z -= dx / r; });
+    if (onRamp) { ball.linearDamping = 0.03; } else if (ball.linearDamping !== 0.12) { ball.linearDamping = 0.12; ball.angularDamping = 0.2; }
+    document.getElementById('badge').textContent = 'x=' + p.x.toFixed(2) + ' м · v=' + ball.velocity.length().toFixed(2) + ' м/с';
+    if (Math.abs(p.x - runStartX) > 0.04) {
+      if (ball.velocity.length() < 0.05) { stillT += dt; if (stillT > 0.6) finish(); } else stillT = 0;
+    }
+  }
+  renderer.render(scene, camera);
+}
+function finish() {
+  running = false;
+  setXray(false);
+  const cm = Math.max(0, Math.round((ball.position.x - runStartX) * 10));
+  document.getElementById('cap').textContent = 'Дальность ≈ ' + cm + ' см';
+}
+renderer.setAnimationLoop((now) => { controls.update(); physicsStep(now); });
+
+const EXPS = [
+  { label: 'Горка · 1 книга', books: 1 },
+  { label: 'Горка · 2 книги', books: 2 },
+  { label: 'Горка · 3 книги', books: 3 },
+  { label: 'Резиномотор', kind: 'rubber' },
+  { label: 'Воздушный шарик', kind: 'balloon' },
+  { label: 'Парус · без паруса', books: 2 },
+  { label: 'Парус · с парусом', books: 2, sail: true },
+];
+const rows = document.getElementById('rows');
+EXPS.forEach((v) => {
+  const b = document.createElement('div'); b.className = 'row'; b.textContent = v.label;
+  b.onclick = () => { rows.querySelectorAll('.row').forEach((x) => x.classList.remove('on')); b.classList.add('on'); countdown(() => { t0 = 0; startRun(v); }); };
+  rows.appendChild(b);
+});
+const cd = document.getElementById('countdown');
+function countdown(cb) { let n = 3; cd.style.display = 'flex'; cd.textContent = n; const iv = setInterval(() => { n -= 1; if (n === 0) { clearInterval(iv); cd.style.display = 'none'; cb(); } else cd.textContent = n; }, 450); }
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+buildCart();
+cartG.position.set(-3, 0, 0);
+</script></body></html>
