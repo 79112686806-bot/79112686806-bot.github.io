@@ -117,7 +117,19 @@
     .chips { display: flex !important; grid-template-columns: none !important; gap: 5px !important; }
     .row { min-height: 26px !important; }
   }
-</style></head>
+
+  /* в кабинете без ползунков, контент ровно по высоте */
+  body.embed { overflow: hidden !important; min-height: 0 !important; }
+  body.embed .wrap { padding: 8px !important; }
+  .row, .chip { white-space: nowrap !important; letter-spacing: .2px; padding-left: 12px !important; padding-right: 12px !important; }
+  @media (max-width: 640px) {
+    .row, .chip { padding-left: 10px !important; padding-right: 10px !important; }
+  }
+  body.embed #stage { height: 280px !important; }
+  body.embed .cap { margin-top: 4px !important; font-size: 13px !important; }
+  @media (max-width: 640px) {
+    body.embed #stage { height: 200px !important; }
+  }</style></head>
 <body><div class="wrap">
 <h1>Тащить или катить — 3D-опыт</h1>
 <p class="sub">Заблокированные колёса — машинка скользит; свободные — катится. Физика: трение, инерция.</p>
