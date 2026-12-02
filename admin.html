@@ -147,6 +147,7 @@ label.filebtn{display:inline-block;border:1px solid var(--accent);color:var(--ac
   <h4>Курсы</h4>
   <a href="#materials" data-tab="materials"><span class="ic">📚</span>Материалы курса</a>
   <h4>Сайт</h4>
+  <a href="#goods" data-tab="goods"><span class="ic">🛍</span>Товары</a>
   <a href="#reviews" data-tab="reviews"><span class="ic">💬</span>Отзывы<span class="navcount" id="rCount" hidden></span></a>
   <a href="#videos" data-tab="videos"><span class="ic">▶️</span>Видео на главной</a>
   <a href="#memo" data-tab="memo"><span class="ic">🃏</span>Игра «Мемо»<span class="navcount" id="iCount" hidden></span></a>
@@ -235,6 +236,7 @@ function route(){closeAdminChat();matView=null;const h=location.hash.slice(1)||'
   if(tab==='calls')return showCalls();
   if(tab==='leads')return showLeads();
   if(tab==='tutors')return showTutors();
+  if(tab==='goods')return showGoods();
   if(tab==='invoices')return showInvoices();
   if(tab==='shop')return showShop();
   if(tab==='support')return showSupport(arg);
@@ -718,6 +720,69 @@ async function invCancel(id){if(!confirm('Отменить счёт? Ссылк�
   const{error}=await sb.from('invoices').update({status:'canceled'}).eq('id',id).eq('status','open');if(error)return toast('Ошибка: '+error.message);showInvoices()}
 
 // ---------- Репетиторы: доступ к /tutor.html ----------
+// ---------- Товары ----------
+let goodsCache=[];
+async function showGoods(){
+  app.innerHTML='<h1>Товары</h1><p class="small muted">Наборы, детали и сувениры. Опубликованные товары видны на <a href="/tovary/" target="_blank">/tovary/</a>. Фото — ссылкой https:// (можно из хранилища Supabase).</p><div id="goodsForm"></div><div id="goodsList"><p class="muted">Загрузка…</p></div>';
+  await loadGoodsAdmin();
+}
+async function loadGoodsAdmin(){
+  const{data,error}=await sb.from('products').select('*').order('sort').order('id',{ascending:false});
+  if(error){document.getElementById('goodsList').innerHTML='<p>Ошибка: '+esc(error.message)+'</p><p class="small muted">Проверьте, что миграция 20261202000058_products.sql применена.</p>';return}
+  goodsCache=data||[];
+  renderGoodsList();
+  renderGoodsForm();
+}
+function renderGoodsList(){
+  const box=document.getElementById('goodsList');
+  if(!goodsCache.length){box.innerHTML='<p class="muted">Товаров пока нет. Добавьте первый — форма выше.</p>';return}
+  box.innerHTML='<table><thead><tr><th></th><th>Название</th><th>Категория</th><th>Цена</th><th>Показ</th><th></th></tr></thead><tbody>'+goodsCache.map(g=>'<tr>'+
+    '<td>'+(g.image_url?'<img src="'+esc(g.image_url)+'" alt="" style="width:46px;height:46px;object-fit:cover;border-radius:6px;border:1px solid var(--line)">':'<span class="muted">—</span>')+'</td>'+
+    '<td><b>'+esc(g.title)+'</b>'+(g.description?'<div class="small muted">'+esc(g.description.slice(0,90))+(g.description.length>90?'…':'')+'</div>':'')+'</td>'+
+    '<td>'+esc(g.category||'')+'</td>'+
+    '<td>'+(g.price!=null?g.price+' ₽':'—')+(g.old_price?' <s class="muted">'+g.old_price+' ₽</s>':'')+'</td>'+
+    '<td><button class="link small" data-pub="'+g.id+'">'+(g.is_published?'опубликован':'скрыт')+'</button></td>'+
+    '<td class="row"><button class="link small" data-edit="'+g.id+'">Изменить</button><button class="link small" data-del="'+g.id+'">Удалить</button></td>'+
+    '</tr>').join('')+'</tbody></table>';
+  box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>renderGoodsForm(goodsCache.find(g=>g.id===+b.dataset.edit)));
+  box.querySelectorAll('[data-pub]').forEach(b=>b.onclick=()=>toggleGoods(+b.dataset.pub));
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteGoods(+b.dataset.del));
+}
+function renderGoodsForm(g={}){
+  document.getElementById('goodsForm').innerHTML='<div class="lesson"><h2 style="margin-top:0">'+(g.id?'Товар #'+g.id:'Новый товар')+'</h2>'+
+    '<div class="grid"><label>Название<input id="gTitle" maxlength="120" value="'+esc(g.title||'')+'"></label>'+
+    '<label>Категория<input id="gCat" maxlength="60" placeholder="Набор, деталь, сувенир" value="'+esc(g.category||'')+'"></label></div>'+
+    '<div class="grid"><label>Цена, ₽<input id="gPrice" type="number" min="0" value="'+(g.price??'')+'"></label>'+
+    '<label>Старая цена, ₽<input id="gOld" type="number" min="0" value="'+(g.old_price??'')+'"></label>'+
+    '<label>Порядок<input id="gSort" type="number" value="'+(g.sort??0)+'"></label></div>'+
+    '<label>Ссылка на фото (https://)<input id="gImg" value="'+esc(g.image_url||'')+'" placeholder="https://..."></label>'+
+    '<label>Описание<textarea id="gDesc" rows="3" maxlength="2000">'+esc(g.description||'')+'</textarea></label>'+
+    '<label class="row" style="gap:8px"><input type="checkbox" id="gPub" style="width:auto" '+(g.is_published?'checked':'')+'> Показывать на сайте</label>'+
+    '<div class="row" style="margin-top:10px"><button class="primary" id="gSave">Сохранить</button><button id="gReset">'+(g.id?'Отмена':'Очистить')+'</button><span class="small" id="gMsg"></span></div></div>';
+  document.getElementById('gSave').onclick=()=>saveGoods(g.id||null);
+  document.getElementById('gReset').onclick=()=>renderGoodsForm();
+}
+async function saveGoods(id){
+  const title=document.getElementById('gTitle').value.trim();
+  const msg=document.getElementById('gMsg');
+  if(!title){msg.textContent='Нужно название';return}
+  const row={title,category:document.getElementById('gCat').value.trim()||null,
+    price:document.getElementById('gPrice').value!==''?+document.getElementById('gPrice').value:null,
+    old_price:document.getElementById('gOld').value!==''?+document.getElementById('gOld').value:null,
+    sort:+document.getElementById('gSort').value||0,
+    image_url:document.getElementById('gImg').value.trim()||null,
+    description:document.getElementById('gDesc').value.trim()||null,
+    is_published:document.getElementById('gPub').checked};
+  msg.textContent='Сохраняем…';
+  const q=id?sb.from('products').update(row).eq('id',id):sb.from('products').insert(row);
+  const{error}=await q;
+  if(error){msg.textContent='Ошибка: '+error.message;return}
+  toast(id?'Товар обновлён':'Товар добавлен');
+  await loadGoodsAdmin();
+}
+async function toggleGoods(id){const g=goodsCache.find(x=>x.id===id);if(!g)return;const{error}=await sb.from('products').update({is_published:!g.is_published}).eq('id',id);if(error)return toast('Ошибка: '+error.message);await loadGoodsAdmin()}
+async function deleteGoods(id){if(!confirm('Удалить товар?'))return;const{error}=await sb.from('products').delete().eq('id',id);if(error)return toast('Ошибка: '+error.message);toast('Удалён');await loadGoodsAdmin()}
+
 async function showTutors(){app.innerHTML='<p class="muted">Загрузка…</p>';
   const{data,error}=await sb.rpc('admin_tutors');
   if(error){app.innerHTML='<p>Ошибка: '+esc(error.message)+'</p><p class="small muted">Проверьте, что миграция 20261202000054_tutors.sql применена.</p>';return}

@@ -258,6 +258,12 @@ async function main() {
         itemListElement: (PROGRAMS.length ? PROGRAMS : courses).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, ...(abs(PROGRAMS.length ? programPath(c) : `/kursy/${c.slug}/`) ? { url: abs(PROGRAMS.length ? programPath(c) : `/kursy/${c.slug}/`) } : {}) })),
       }],
     },
+    goods: {
+      path: '/tovary/',
+      title: fitTitle('Товары клуба — наборы и детали для юных инженеров — Инженерный клуб', 'Товары клуба — наборы для юных инженеров', 'Товары инженерного клуба'),
+      description: cut('Наборы для исследований, детали и мелочи для проектов юных инженеров. Витрина инженерного клуба: что можно докупить к курсу и чем собрать свой проект.', DESC_MAX),
+      jsonld: [breadcrumbs([['Главная', '/'], ['Товары', '/tovary/']])],
+    },
     how: {
       path: '/kak-prohodyat-zanyatiya/',
       title: 'Как проходят онлайн-занятия для детей 9–14 лет — Инженерный клуб',
@@ -386,7 +392,7 @@ async function main() {
     : `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /tutor.html\nDisallow: /research-\nDisallow: /kursy/*/body.html\n${SITE_URL ? `\nSitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
   if (SITE_URL && !NOINDEX) {
     const today = new Date().toISOString().slice(0, 10);
-    const urls = [['/', '1.0', 'weekly'], ['/programmy/', '0.9', 'weekly'], ['/kak-prohodyat-zanyatiya/', '0.7', 'monthly'], ['/pomoshch/', '0.5', 'monthly'], ['/gorod/', '0.7', 'weekly'], ['/kontakty/', '0.5', 'monthly'], ...memoPaths,
+    const urls = [['/', '1.0', 'weekly'], ['/programmy/', '0.9', 'weekly'], ['/tovary/', '0.6', 'weekly'], ['/kak-prohodyat-zanyatiya/', '0.7', 'monthly'], ['/pomoshch/', '0.5', 'monthly'], ['/gorod/', '0.7', 'weekly'], ['/kontakty/', '0.5', 'monthly'], ...memoPaths,
       // у пробного канонический адрес — страница курса, поэтому в sitemap его нет
       ...PROGRAMS.filter((p) => p.slug !== 'intro').map((p) => [programPath(p), p.status === 'available' ? '0.8' : '0.6', 'monthly']),
       ...courses.filter((c) => coursePageStats(c).lessons).map((c) => [`/kursy/${c.slug}/`, c.status === 'available' ? '0.8' : '0.5', 'weekly'])];
