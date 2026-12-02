@@ -205,6 +205,7 @@
   .hero-foot .btn{width:100%;text-align:center}
   .hero-lv-scene .av-svg{max-height:140px}
   .hero-detail{grid-template-columns:1fr;gap:8px}
+  .hero-detail .hero-skills{grid-template-columns:1fr}
   .hero-detail-av .av-svg{max-height:140px}
 }
 
