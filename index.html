@@ -1359,6 +1359,11 @@ body.no-fab .ask-fab{display:none}
   #courseGrid .ptree .pproj small{grid-column:2;grid-row:3;font-size:12.5px;text-align:left;white-space:normal}
   #courseGrid .ptree .pstage-end{margin-top:20px}
 }
+
+/* запись и консультация рядом */
+.hero-cta-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.hero-consult{padding:11px 22px;font-size:14px}
+@media(max-width:600px){.hero-cta-row{flex-direction:column;align-items:stretch}.hero-consult{width:100%;text-align:center}}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -1377,7 +1382,7 @@ body.no-fab .ask-fab{display:none}
 <div class="nav-user" id="navUser" hidden><button type="button" class="btn" aria-haspopup="true" aria-expanded="false" onclick="toggleUserMenu(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg><span id="navUserName">Мой кабинет</span> ▾</button>
 <div class="nav-drop" id="navDrop"><button type="button" onclick="navGo(enterCabinet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Мои курсы</button><button type="button" onclick="navGo(()=>enterCabinet().then(()=>cabOpen('myProfileBox')))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg>Мои данные</button><button type="button" onclick="navGo(()=>Support.open({from:'меню'}))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01"/></svg>Написать нам</button><a href="/pomoshch/" onclick="navClose();return go(event,'help')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg>Помощь</a><a href="/admin.html" id="navAdmin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Админ-панель</a><a href="/tutor.html" id="navTutor" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/><path d="M21.5 8v6"/></svg>Панель репетитора</a><hr><button type="button" onclick="navGo(logout)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>Выйти</button></div></div>
 </div></nav>
-<main id="homePage"><header class="hero"><h1><span class="eyebrow">Развиваем инженерное мышление у школьников 9–14 лет</span> Исследовать. Придумывать. Создавать.</h1><p>Инженерное мышление. Генерация идей. Создание индивидуальных проектов.</p><div class="hero-actions hero-one"><a class="btn primary hero-trial" href="/programmy/" onclick="return go(event,'courses')">Записаться на пробное занятие</a><p class="hero-price"><span class="price-badge">−50%</span> <b id="heroTrial">3 000 ₽</b> <s id="heroTrialBase">6 000 ₽</s></p></div><div class="schematic"><div class="schematic-track" id="homeCarousel"></div></div><div class="founders">
+<main id="homePage"><header class="hero"><h1><span class="eyebrow">Развиваем инженерное мышление у школьников 9–14 лет</span> Исследовать. Придумывать. Создавать.</h1><p>Инженерное мышление. Генерация идей. Создание индивидуальных проектов.</p><div class="hero-actions hero-one"><div class="hero-cta-row"><a class="btn primary hero-trial" href="/programmy/" onclick="return go(event,'courses')">Записаться на пробное занятие</a><button type="button" class="btn hero-consult" onclick="openConsult()">Заявка на консультацию</button></div><p class="hero-price"><span class="price-badge">−50%</span> <b id="heroTrial">3 000 ₽</b> <s id="heroTrialBase">6 000 ₽</s></p></div><div class="schematic"><div class="schematic-track" id="homeCarousel"></div></div><div class="founders">
 <div class="founder-photo"><img src="/assets/founder-1.webp" alt="Основатель Инженерного клуба рассказывает об эскизах автомобиля" width="540" height="660" loading="lazy" decoding="async"></div>
 <div class="founder-photo"><img src="/assets/founder-2.webp" alt="Модель, напечатанная на 3D-принтере" width="540" height="660" loading="lazy" decoding="async"></div>
 </div>
@@ -1752,11 +1757,11 @@ function openProgram(e,slug){if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button==
 function startProgramSignup(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug===slug);if(!p)return;
   const i=COURSE_SLUGS.indexOf(p.slug);
   if(i<0){closeModal();Support.open({from:'программы'});return}
-  selectedCourse=i;programKind='full';programTrial=p.slug==='intro';programName=p.title;closeModal();goSignup()}
-function startCourseSignup(i){selectedCourse=i;programKind='full';programTrial=COURSE_SLUGS[i]==='intro';programName='';goSignup()}async function openCourse(i){selectedCourse=i;let c=courses[i];
+  selectedCourse=i;programKind='full';programTrial=p.slug==='intro';programName=p.title;closeModal();goPayment()}
+function startCourseSignup(i){selectedCourse=i;programKind='full';programTrial=COURSE_SLUGS[i]==='intro';programName='';goPayment()}async function openCourse(i){selectedCourse=i;let c=courses[i];
   if(!coursesLoaded){show('<p class="note">Загружаем курс…</p>');if(!await ensureCourses()){show('<h2>Нет связи с сервером</h2><p>Не получилось загрузить данные курса. Проверьте интернет (попробуйте Wi‑Fi вместо мобильной сети) и нажмите ещё раз.</p><button class="btn primary" onclick="openCourse('+i+')">Попробовать ещё раз</button>');return}
     if(selectedCourse!==i)return}
-  show(`<div class="eyebrow">Программа ${i+1}</div><h2>${c[1]}</h2><p><b>${c[2]}.</b> ${c[3]}</p><p>Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на темах с исследованиями обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.</p><div class="modal-actions"><a class="btn" href="/kursy/${COURSE_SLUGS[i]}/" onclick="return go(event,'course','${COURSE_SLUGS[i]}')">Подробнее о программе курса →</a>${isAvailable(i)?`<button class="btn primary" onclick="closeModal();programKind='full';programTrial=false;programName='';goSignup()">Выбрать этот курс</button>`:''}</div>${isAvailable(i)?'':`<p class="note">Курс в разработке — запись откроется позже.</p>`}`)}
+  show(`<div class="eyebrow">Программа ${i+1}</div><h2>${c[1]}</h2><p><b>${c[2]}.</b> ${c[3]}</p><p>Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на темах с исследованиями обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.</p><div class="modal-actions"><a class="btn" href="/kursy/${COURSE_SLUGS[i]}/" onclick="return go(event,'course','${COURSE_SLUGS[i]}')">Подробнее о программе курса →</a>${isAvailable(i)?`<button class="btn primary" onclick="closeModal();programKind='full';programTrial=false;programName='';goPayment()">Выбрать этот курс</button>`:''}</div>${isAvailable(i)?'':`<p class="note">Курс в разработке — запись откроется позже.</p>`}`)}
 // Одна цена: у пробного — цена пробного занятия, у курса — цена всего курса
 function setSignupPrice(pr){const trial=programTrial;
   signupLabel.textContent=trial?'Пробное занятие':'Весь курс';
@@ -1787,6 +1792,34 @@ let buyer={};
 async function courseState(slug){const{data:{session}}=await sb.auth.getSession();if(!session)return null;
   const{data}=await sb.from('enrollments').select('scope,courses!inner(slug)').eq('user_id',session.user.id).eq('courses.slug',slug).in('status',['active','finished']).limit(1);
   return data&&data[0]?data[0].scope:null}
+
+// ---------- Заявка на консультацию (кнопка на главной) ----------
+function openConsult(){
+  show(`<div class="eyebrow">Консультация</div><h2>Задать вопрос</h2>
+<p>Расскажите, что важно: возраст ребёнка, интересы, удобное время. Ответим в чате или по телефону — без записи и оплаты.</p>
+<div class="form pform">
+<label>Имя родителя</label><input id="consName" placeholder="Как к вам обращаться" maxlength="100">
+<label>Контакт для связи</label><input id="consContact" placeholder="Телефон или Telegram" maxlength="200">
+<label>Вопрос или комментарий</label><textarea id="consComment" rows="3" maxlength="2000" placeholder="Например: ребёнку 10 лет, любит конструкторы, удобно после 18:00"></textarea>
+<input id="consWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<label class="consent"><input type="checkbox" id="consConsent"><span>Я даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="/dokumenty/politika-konfidencialnosti/" target="_blank">политику обработки персональных данных</a></span></label>
+<p class="note" id="consMsg"></p>
+<div class="modal-actions"><button type="button" class="btn primary" onclick="submitConsult()">Отправить заявку</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div>
+</div>`);
+}
+async function submitConsult(){
+  const msg=document.getElementById('consMsg');
+  const contact=document.getElementById('consContact').value.trim();
+  const name=document.getElementById('consName').value.trim();
+  const text=document.getElementById('consComment').value.trim();
+  if(contact.length<3){msg.textContent='Укажите телефон или Telegram, чтобы мы могли ответить.';document.getElementById('consContact').focus();return}
+  if(!document.getElementById('consConsent').checked){msg.textContent='Отметьте согласие на обработку персональных данных.';return}
+  if(document.getElementById('consWebsite').value){msg.textContent='';closeModal();return}
+  msg.textContent='Отправляем…';
+  const {error}=await sb.from('leads').insert({course_id:null,parent_name:name.slice(0,100)||null,contact:contact.slice(0,200),comment:'Консультация'+(text?'\n'+text:'')});
+  if(error){msg.textContent='Не удалось отправить. Попробуйте ещё раз или напишите нам в чат.';return}
+  show(`<div class="eyebrow">Консультация</div><h2>Заявка отправлена</h2><p>Спасибо! Свяжемся с вами по указанному контакту и ответим на вопросы.</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Хорошо</button><button type="button" class="btn" onclick="closeModal();Support.open({from:'консультация'})">Написать в чат</button></div>`);
+}
 // ---------- Индивидуальный проект: форма для родителей ----------
 function openProjectForm(){show(`<div class="eyebrow">Индивидуальный проект</div><h2>Обсудим проект ребёнка</h2>
 <p>Расскажите, что ребёнок хочет сделать. Мы прикинем объём работы, предложим план и назовём точную цену.</p>

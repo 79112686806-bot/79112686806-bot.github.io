@@ -66,7 +66,7 @@ button.link{border:0;background:none;color:var(--accent);padding:0;text-decorati
 </style>
 </head>
 <body>
-<header><b>Инженерный клуб · кабинет репетитора</b><span class="me" id="me" hidden></span><button type="button" class="link" id="out" hidden>Выйти</button></header>
+<header><b>Инженерный клуб · кабинет репетитора</b><span class="me" id="me" hidden></span><a class="link" id="toSite" href="/" hidden style="margin-left:14px">На сайт</a><button type="button" class="link" id="out" hidden>Выйти</button></header>
 <main id="loginMain">
 <p class="muted" id="boot">Загрузка…</p>
 
@@ -114,7 +114,7 @@ async function start(session){
   const{data:prof,error}=await sb.from('profiles').select('role,student_name,contact').eq('id',uid).maybeSingle();
   if(error){$('#boot').textContent='Ошибка: '+error.message;return}
   if(!prof||(prof.role!=='tutor'&&prof.role!=='admin')){$('#boot').textContent='У этого аккаунта нет доступа к кабинету репетитора. Попросите администратора клуба открыть его.';return}
-  $('#loginMain').hidden=true;$('#shell').hidden=false;$('#me').hidden=false;$('#out').hidden=false;
+  $('#loginMain').hidden=true;$('#shell').hidden=false;$('#me').hidden=false;$('#out').hidden=false;$('#toSite').hidden=false;
   $('#me').textContent=session.user.email;
   document.querySelectorAll('aside a').forEach(a=>a.onclick=()=>go(a.dataset.page));
   await loadStudents();
@@ -192,6 +192,7 @@ async function openStudent(id){
       html+=`<div class="module"><h3>${esc(mt)}</h3>`;
       ls.forEach(l=>{
         const cls=l.status==='submitted'?' submitted':l.status==='approved'?' approved':'';
+        const canCall=!!l.research||l.course_slug==='intro';
         html+=`<div class="lesson${cls}" data-l="${l.lesson_id}">
 <div class="t"><b>${esc(l.lesson_title)}</b><span class="badge ${l.status==='approved'?'b-ok':l.status==='submitted'?'b-warn':''}">${STATUS[l.status]||''}</span>${l.research?`<span class="small muted">исследование: ${esc(l.research)}</span>`:''}</div>
 ${l.answers?`<details><summary>Ответы исследования</summary><div class="answers">${['hypothesis','method','result','conclusion'].filter(k=>l.answers[k]).map(k=>`<b>${({hypothesis:'Гипотеза',method:'Как измерял',result:'Результат',conclusion:'Вывод'})[k]}:</b> ${esc(l.answers[k])}`).join('\n')}</div></details>`:''}
@@ -202,7 +203,7 @@ ${l.call_url?`<p class="small">Встреча: ${esc(fmt(l.call_at))} · <a href
 <div class="grade">${KEYS.map(([k,t])=>`<label>${t}<input type="number" min="-30" max="30" step="10" value="0" data-k="${k}"></label>`).join('')}</div>
 <div class="row"><button type="button" class="primary" data-approve>Подтвердить тему</button><span class="msg" data-m></span></div>
 </details>
-<details><summary>Назначить встречу</summary>
+<details${canCall?'':' hidden'}><summary>Назначить встречу</summary>
 <div class="row" style="margin-top:8px"><input type="url" placeholder="https://ссылка на звонок" data-url style="flex:1;min-width:220px"><input type="datetime-local" data-at><input placeholder="Заметка" data-note></div>
 <div class="row" style="margin-top:8px"><button type="button" data-call>Сохранить встречу</button><span class="msg" data-m2></span></div>
 </details>

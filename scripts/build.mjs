@@ -383,7 +383,7 @@ async function main() {
   // robots.txt и sitemap.xml
   writeFileSync(`${OUT}/robots.txt`, NOINDEX
     ? 'User-agent: *\nDisallow: /\n'
-    : `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /tutor.html\n${SITE_URL ? `\nSitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
+    : `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /tutor.html\nDisallow: /research-\nDisallow: /kursy/*/body.html\n${SITE_URL ? `\nSitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
   if (SITE_URL && !NOINDEX) {
     const today = new Date().toISOString().slice(0, 10);
     const urls = [['/', '1.0', 'weekly'], ['/programmy/', '0.9', 'weekly'], ['/kak-prohodyat-zanyatiya/', '0.7', 'monthly'], ['/pomoshch/', '0.5', 'monthly'], ['/gorod/', '0.7', 'weekly'], ['/kontakty/', '0.5', 'monthly'], ...memoPaths,
