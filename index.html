@@ -1405,6 +1405,71 @@ body.no-fab .ask-fab{display:none}
 .addon b{margin-left:auto;color:var(--sanguine)}
 #deliveryBox{margin:8px 0 12px}
 #deliveryBox input{width:100%}
+
+/* ---------- Мобильная переработка страниц (≤700px) ---------- */
+@media(max-width:700px){
+  .section{padding:34px 0}
+  .section h2{font-size:29px;line-height:1.08}
+  .section-intro{font-size:16px;line-height:1.55;margin-bottom:22px}
+  .home-block{margin-top:42px}
+
+  /* карточки «Польза» / «Играй бесплатно» — компактнее */
+  .benefits .feature,.home-play .feature{padding:15px 15px 14px}
+  .bf-ico,.duo-ico,.rs-ico{width:44px;height:44px;box-shadow:0 0 0 3px rgba(242,228,196,.45)}
+  .bf-ico{margin-bottom:8px}
+  .bf-ico svg{width:23px;height:23px}
+  .bf-num{font-size:22px;top:8px;right:12px}
+  .benefits .feature h3,.home-play .feature h3,.video-card h3{font-size:19px;margin-bottom:4px}
+  .benefits .feature p,.home-play .feature p{font-size:14px;line-height:1.5}
+  .home-play{gap:12px}
+
+  /* отзывы — лентой, а не бесконечной колонкой */
+  .reviews{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+  .reviews .review{flex:0 0 84%;scroll-snap-align:start}
+  .reviews .review p{font-size:14.5px}
+
+  /* страница «Как проходят занятия»: маршрут без смещений и широких отступов */
+  .route{padding:0;margin-top:20px}
+  .route-path{display:none}
+  .route-stop,.route-stop:nth-of-type(even),.route-stop:nth-of-type(4n+3){display:block;width:100%;margin:0 0 18px}
+  .route:before{content:"";position:absolute;left:33px;top:20px;bottom:14px;border-left:2px dotted rgba(176,66,28,.55);z-index:0}
+  .route-mark{width:40px;height:40px;font-size:18px;margin:0 0 -20px 14px;box-shadow:0 0 0 4px var(--paper-light);z-index:2}
+  .route-card{width:100%;padding:30px 14px 13px}
+  .route-card h3{font-size:20px;margin-bottom:4px}
+  .route-card p{font-size:14.5px;line-height:1.55}
+  .route-kind{font-size:16px}
+  .route-legend{font-size:17px;gap:14px}
+  .route-legend .route-mark{width:24px;height:24px}
+
+  /* страница курса: карточки формата/программы/стоимости компактнее */
+  .course-facts .feature{padding:16px 15px 14px}
+  .course-facts .feature>strong{font-size:20px;margin-bottom:8px;padding-bottom:8px}
+  .fact-icon{width:42px;height:42px;margin-bottom:8px;box-shadow:0 0 0 3px rgba(242,228,196,.45)}
+  .fact-icon svg{width:22px;height:22px}
+  .fact-list li{font-size:14.5px;padding-bottom:6px}
+  .fact-note{font-size:14px;padding:9px 11px}
+  .fact-stats b{font-size:28px}
+  .how-lead{font-size:16px}
+
+  /* витрина: фильтры лентой, карточки компактнее */
+  .gfilter{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px;margin-top:14px;-webkit-overflow-scrolling:touch}
+  .gfilter button{flex:none}
+  .goods{gap:10px;margin-top:14px}
+  .gcard .gb{padding:10px 11px 12px}
+  .gcard .gt{font-size:17px}
+  .gcard .gp{font-size:17px}
+  .gempty{max-width:none;text-align:left;margin:20px 0;padding:16px 14px;border:1px dashed rgba(58,35,19,.3);border-radius:8px;font-size:14.5px}
+  .gempty p{font-size:14px;line-height:1.5}
+
+  /* оплата */
+  .payment{padding:20px 16px;border-radius:16px}
+  .pay-head h3{font-size:21px}
+  .plan-sum{padding:12px 14px}
+
+  /* кнопки не растягиваются на пол-экрана без нужды */
+  .hero-cta-row .btn{padding:13px 16px;font-size:15px}
+  .bottom .btn{padding:12px 16px}
+}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
