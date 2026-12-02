@@ -1310,6 +1310,16 @@ body.no-fab .ask-fab{display:none}
 /* окно программы */
 .pm-price{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;font-weight:700;color:var(--sanguine);margin:2px 0 14px!important;line-height:1.1}
 @media(max-width:600px){.pay-card{padding:22px 18px 20px}.pay-head h3{font-size:24px}.plan-sum .plan-price{font-size:26px}}
+
+/* кнопка «Письмо для родителей» на /programmy/ */
+.pl-reopen{margin:-14px 0 28px;text-align:center}
+.pl-open{display:inline-flex;align-items:center;gap:11px;padding:9px 18px 9px 11px;border:1px solid rgba(154,58,27,.5);border-radius:3px;background:rgba(255,250,236,.55);color:var(--sanguine);font:600 14px/1.2 Manrope,Arial,sans-serif;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;box-shadow:0 1px 0 rgba(58,35,19,.08)}
+.pl-open:hover{transform:translateY(-1px);border-color:var(--sanguine);background:rgba(255,250,236,.9);box-shadow:0 6px 14px rgba(80,40,15,.14)}
+.pl-open:focus-visible{outline:2px solid rgba(154,58,27,.55);outline-offset:2px}
+.pl-open .ic{width:28px;height:28px;border-radius:50%;border:1px solid rgba(154,58,27,.4);display:grid;place-items:center;background:rgba(154,58,27,.07);flex:none}
+.pl-open .ic svg{width:15px;height:15px}
+.pl-open small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+@media(max-width:560px){.pl-open{width:100%;justify-content:center;text-align:center}}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -1417,7 +1427,9 @@ body.no-fab .ask-fab{display:none}
 <ul class="ticks"><li>Онлайн-встречи на темах с исследованиями</li><li>Обсуждение замеров, гипотез и выводов</li><li>Работа над собственным проектом — от идеи до рисунка, чертежа, расчёта или модели</li></ul></div>
 </div>
 <div class="bottom"><a class="btn primary" href="/programmy/" onclick="return go(event,'courses')">Посмотреть программы</a> <a class="btn" href="/" onclick="return go(event,'home')">Вернуться на главную</a></div></section>
-<section class="section page" id="coursesPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Программы</span></nav><h1 class="course-title">Путь инженера: от пробного занятия до своего проекта</h1><p class="section-intro">Начните с «Кто такие инженеры» — а дальше выбирайте направление, которое заинтересует ребёнка.</p><p class="pl-reopen"><button type="button" class="cab-tour-link" onclick="window.ParentsLetter&&ParentsLetter.show(true)">Письмо для родителей</button></p><div class="courses" id="courseGrid"></div><div class="bottom"><a class="btn primary" href="/" onclick="return go(event,'home')">Вернуться на главную</a></div></section>
+<section class="section page" id="coursesPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Программы</span></nav><h1 class="course-title">Путь инженера: от пробного занятия до своего проекта</h1><p class="section-intro">Начните с «Кто такие инженеры» — а дальше выбирайте направление, которое заинтересует ребёнка.</p><p class="pl-reopen"><button type="button" class="pl-open" onclick="window.ParentsLetter&&ParentsLetter.show(true)">
+<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></span>
+<span>Письмо для родителей<small>три формата и цены</small></span></button></p><div class="courses" id="courseGrid"></div><div class="bottom"><a class="btn primary" href="/" onclick="return go(event,'home')">Вернуться на главную</a></div></section>
 <section class="section page" id="helpPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Помощь</span></nav><h1 class="course-title">Помощь родителям</h1><p class="help-lead">Короткие ответы: как записаться, войти в кабинет и как проходит учёба. Не нашли ответ — <a href="#" onclick="Support.open({from:'помощь'});return false">напишите нам</a>, ответим в чате.</p>
 <nav class="help-jump" aria-label="Разделы помощи"><a href="#h-start">Запись и оплата</a><a href="#h-login">Вход в кабинет</a><a href="#h-study">Как проходит учёба</a><a href="#h-money">Возврат</a></nav>
 <h2 class="help-h" id="h-start">Запись и оплата</h2><div class="faq">

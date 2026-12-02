@@ -3,9 +3,18 @@
 (function (root) {
   const KEY = 'parentsLetter';
   const CSS = `
-.pl-reopen{margin:-18px 0 26px;text-align:center}
+.pl-reopen{margin:-14px 0 28px;text-align:center}
+.pl-open{display:inline-flex;align-items:center;gap:11px;padding:9px 18px 9px 11px;border:1px solid rgba(154,58,27,.5);border-radius:3px;background:rgba(255,250,236,.55);color:var(--sanguine);font:600 14px/1.2 Manrope,Arial,sans-serif;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;box-shadow:0 1px 0 rgba(58,35,19,.08)}
+.pl-open:hover{transform:translateY(-1px);border-color:var(--sanguine);background:rgba(255,250,236,.9);box-shadow:0 6px 14px rgba(80,40,15,.14)}
+.pl-open:focus-visible{outline:2px solid rgba(154,58,27,.55);outline-offset:2px}
+.pl-open .ic{width:28px;height:28px;border-radius:50%;border:1px solid rgba(154,58,27,.4);display:grid;place-items:center;background:rgba(154,58,27,.07);flex:none}
+.pl-open .ic svg{width:15px;height:15px}
+.pl-open small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+@media(max-width:560px){.pl-open{width:100%;justify-content:center;text-align:center}}
 .pl-ov{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,8,4,.55);backdrop-filter:blur(2px)}
-.pl-letter{width:min(760px,100%);max-height:calc(100vh - 36px);overflow:auto;position:relative;padding:36px 40px 28px!important}
+.pl-letter{width:min(760px,100%);max-height:calc(100vh - 36px);overflow:auto;position:relative;padding:36px 40px 28px!important;scrollbar-width:thin;scrollbar-color:rgba(154,58,27,.45) transparent}
+.pl-letter::-webkit-scrollbar{width:8px}
+.pl-letter::-webkit-scrollbar-thumb{background:rgba(154,58,27,.35);border-radius:8px}
 .pl-letter .eyebrow{margin-bottom:8px}
 .pl-letter h2{font-size:clamp(26px,3.6vw,36px);margin:0 0 10px}
 .pl-lead{font-size:15.5px;line-height:1.6;margin:0 0 18px;color:var(--ink-soft);max-width:540px}
