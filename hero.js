@@ -266,7 +266,7 @@
       + `<div class="hero-foot"><span>Очки дают серии, задания, исследования и оценки преподавателя.</span><button type="button" class="btn">Мой герой →</button></div></div>`;
     el.querySelector('.hero-foot .btn').onclick = () => details({ sb, userId, hero });
     const { data: ev } = await sb.from('hero_events').select('source,deltas,gears,note,created_at').eq('user_id', userId).is('seen_at', null).neq('source', 'onboarding').order('created_at').limit(200);
-    if (ev && ev.length) celebrate({ sb, hero, events: ev, name });
+    if (ev && ev.length) { celebrate({ sb, hero, events: ev, name }); sb.rpc('hero_seen'); } // очки отмечаем сразу — иначе окно всплывает при каждом входе
     else if (ev) sb.rpc('hero_seen');
   }
 

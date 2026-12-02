@@ -165,10 +165,11 @@
   // ---------- Раскладка и украшения ----------
   const STEP = 165, TAIL = 160, PAD = 90; let HEAD = 180;
   const XS = [150, 330, 350, 190, 120, 300, 360, 200, 130, 280];
-  function layout(modules) {
+  function layout(modules, biomeShift = 0) {
     let y = 64, k = 0; const regions = [], pts = [{ x: W / 2, y: 40, kind: 'start' }];
     modules.forEach((m, bi) => {
-      const y0 = y, r = { m, bi, y0, stations: [], biome: BIOMES[bi % BIOMES.length] };
+      const lb = (bi + biomeShift) % BIOMES.length;
+      const y0 = y, r = { m, bi, lb, y0, stations: [], biome: BIOMES[lb] };
       y += HEAD;
       m.lessons.forEach((l) => { const p = { x: Math.round((XS[k++ % XS.length] * W) / 480), y, kind: 'st', l, bi }; r.stations.push(p); pts.push(p); y += STEP; });
       y += TAIL - STEP + 30;
@@ -219,10 +220,10 @@
     + `<linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe0bf" stop-opacity="0"/><stop offset=".14" stop-color="#efe0bf" stop-opacity=".9"/><stop offset="1" stop-color="#efe0bf" stop-opacity=".93"/></linearGradient></defs>`;
   function regionSvg(lay, road, rivers, r, doneLen, fog, first) {
     const y0 = r.y0 - PAD, h = r.y1 - r.y0 + PAD * 2;
-    let g = LDEF(r.bi, r.biome.wash);
+    let g = LDEF(r.lb == null ? r.bi : r.lb, r.biome.wash);
     g += `<rect x="0" y="${r.y0}" width="${W}" height="${r.y1 - r.y0}" fill="#f1e2c0"/>`;
     if (first) g += `<rect x="0" y="0" width="${W}" height="${r.y0}" fill="#f1e2c0"/>`;
-    g += `<ellipse cx="${W / 2}" cy="${(r.y0 + r.y1) / 2}" rx="${W * 0.75}" ry="${(r.y1 - r.y0) * 0.6}" fill="url(#w${r.bi})"/>`;
+    g += `<ellipse cx="${W / 2}" cy="${(r.y0 + r.y1) / 2}" rx="${W * 0.75}" ry="${(r.y1 - r.y0) * 0.6}" fill="url(#w${r.lb == null ? r.bi : r.lb})"/>`;
     if (!first) g += `<path d="M0 ${r.y0} C${W * 0.3} ${r.y0 - 14} ${W * 0.6} ${r.y0 + 14} ${W} ${r.y0}" fill="none" stroke="rgba(110,75,44,.45)" stroke-width="1.2" stroke-dasharray="6 5"/>`;
     g += rivers.map((rv) => `<path d="${rv.d}" fill="none" stroke="#7fa6bf" stroke-opacity=".55" stroke-width="26" stroke-linecap="round"/><path d="${rv.d}" fill="none" stroke="#a9c8d8" stroke-width="16" stroke-linecap="round"/><path d="${rv.d}" fill="none" stroke="#e8f2f6" stroke-width="1.4" stroke-dasharray="8 20"/>`).join('');
     // дорога: тень, полотно, штриховка; пройденная часть — золотом; разметка
@@ -329,7 +330,7 @@
   function build(modules, slug, fogFrom, doneKey, doneLenOf) {
     const key = [slug, W, fogFrom, doneKey, modules.map((m) => m.id + ':' + m.lessons.map((l) => l.id).join('.')).join('|')].join('/');
     if (cache.has(key)) return cache.get(key);
-    const lay = layout(modules), road = spline(lay.pts.map((p) => ({ x: p.x, y: p.y })));
+    const lay = layout(modules, slug === 'wheel' ? 1 : 0), road = spline(lay.pts.map((p) => ({ x: p.x, y: p.y })));
     if (lay.regions.length) lay.regions[lay.regions.length - 1].last = true;
     const seed = [...String(slug || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
     const rivers = decorate(lay, road, seed), doneLen = doneLenOf(lay, road);
