@@ -1470,6 +1470,50 @@ body.no-fab .ask-fab{display:none}
   .hero-cta-row .btn{padding:13px 16px;font-size:15px}
   .bottom .btn{padding:12px 16px}
 }
+
+/* легенда «самостоятельно / с преподавателем» — точки ровно по центру строки */
+@media(max-width:700px){
+  .route-legend{gap:8px 20px;margin-top:10px;align-items:center}
+  .route-legend span{align-items:center;gap:8px;line-height:1.25}
+  .route-legend .route-mark{margin:0;width:22px;height:22px;box-shadow:none;font-size:0}
+  .route-stop .route-mark{margin:0 0 -20px 14px}
+}
+
+/* ---------- Мобильные анимации: только transform/opacity ---------- */
+@media(max-width:700px){
+  .m-reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1);will-change:opacity,transform}
+  .m-reveal.m-in{opacity:1;transform:none}
+  .m-js .route.m-line:before{transform:scaleY(1)}
+  .m-js .route:before{transform:scaleY(0);transform-origin:top;transition:transform 1s ease}
+  .m-tap:active{transform:scale(.985)!important;transition:transform .1s ease}
+  .hero .eyebrow,.hero h1,.hero p,.hero-actions{animation:mHeroIn .7s cubic-bezier(.2,.8,.2,1) both}
+  .hero h1{animation-delay:.06s}.hero p{animation-delay:.12s}.hero-actions{animation-delay:.18s}
+  @keyframes mHeroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){
+  .m-reveal,.route:before,.hero .eyebrow,.hero h1,.hero p,.hero-actions{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+}
+
+/* ---------- Кабинет на телефоне ---------- */
+@media(max-width:600px){
+  .cab-courses{grid-template-columns:1fr;gap:12px}
+  .cab-course{padding:15px 14px 14px}
+  .cab-course .fact-icon{width:38px;height:38px;margin-bottom:8px}
+  .cab-course .fact-icon svg{width:22px;height:22px}
+  .cab-course h3{font-size:21px}
+  .cab-go{width:100%;text-align:center;margin-top:12px}
+  .cab-row{font-size:18px;padding:11px 14px;gap:10px}
+  .cab-row .fact-icon{width:30px;height:30px}
+  .cab-more summary{font-size:19px;padding:11px 14px}
+  .cab-more>div{padding:4px 14px 14px}
+  .cab-nav{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:14px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .cab-nav .btn{flex:none;white-space:nowrap;font-size:13px;padding:8px 12px}
+  .cab-tile{padding:12px}
+  .cab-tile b{font-size:18px}
+  .cab-hint{display:block}
+  .cab-foot{font-size:12.5px;line-height:1.7}
+  #cabHero:not(:empty){margin-top:14px}
+}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -2775,4 +2819,30 @@ if(new URLSearchParams(location.search).has('kabinet')){history.replaceState({},
   else if(inv&&/^[0-9a-f-]{36}$/i.test(inv)){history.replaceState({},'',location.pathname);invoiceOpen(inv)}}
 function speak(text){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=.95;speechSynthesis.speak(u)}}
 function speakWelcome(){speak(document.getElementById('welcomeText').textContent)}
+
+// ---------- Мобильные анимации появления ----------
+(function(){
+  const mq=window.matchMedia('(max-width:700px)');
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(!mq.matches||reduce.matches)return;
+  document.documentElement.classList.add('m-js');
+  const SEL='.section h2,.section-intro,.benefits .feature,.home-play .feature,.course-facts .feature,.route-stop,.video-card,.review,.gcard,.p-page>*,.cab-course,.cab-more,.cab-tile';
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('m-in');io.unobserve(e.target)})},{rootMargin:'0px 0px -6% 0px',threshold:.08});
+  let n=0;
+  function scan(){
+    document.querySelectorAll(SEL).forEach(el=>{
+      if(el.dataset.m)return;el.dataset.m='1';
+      el.classList.add('m-reveal','m-tap');
+      el.style.transitionDelay=((n++%6)*45)+'ms';
+      io.observe(el);
+    });
+    document.querySelectorAll('.route').forEach(r=>{if(r.dataset.ml)return;r.dataset.ml='1';
+      const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){r.classList.add('m-line');ob.disconnect()}})},{threshold:.1});
+      ob.observe(r);
+    });
+  }
+  scan();
+  const mo=new MutationObserver(()=>{clearTimeout(window.__mScan);window.__mScan=setTimeout(scan,120)});
+  mo.observe(document.body,{childList:true,subtree:true});
+})();
 </script></body></html>
