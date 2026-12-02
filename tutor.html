@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Кабинет репетитора — Инженерный клуб</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#2a2118;--muted:#776b5d;--line:#e4ddd1;--accent:#9a3a1b;--accent-soft:#f6e6de;--ok:#2f7a3d;--ok-soft:#e3f1e5;--warn:#a76a00;--warn-soft:#fbefd6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header b{font-size:16px}header .me{margin-left:auto;color:var(--muted);font-size:13px}
+main{max-width:1120px;margin:0 auto;padding:22px;width:100%}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:19px;margin:18px 0 8px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(154,58,27,.35);outline-offset:0}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.link{border:0;background:none;color:var(--accent);padding:0;text-decoration:underline;text-underline-offset:3px}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;background:#f1ece3;color:var(--muted)}
+.b-ok{background:var(--ok-soft);color:var(--ok)}.b-warn{background:var(--warn-soft);color:var(--warn)}
+.students{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.student{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;display:block;width:100%}
+.student:hover,.student.on{border-color:var(--accent)}
+.student b{display:block}
+.course{margin:0 0 14px}
+.module{margin:8px 0 0}
+.module h3{font-size:14px;color:var(--muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 8px}
+.lesson.submitted{border-left:4px solid var(--warn)}
+.lesson.approved{border-left:4px solid var(--ok)}
+.lesson .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lesson .t b{font-size:15px}
+.lesson details{margin-top:8px}
+.lesson summary{cursor:pointer;color:var(--accent);font-size:13px}
+.answers{margin:8px 0 0;font-size:13.5px;color:var(--muted);white-space:pre-wrap}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0}
+.grade label{font-size:12px;color:var(--muted);display:block}
+.grade input{width:100%}
+.msg{color:var(--accent);font-size:13px}
+.login{max-width:380px;margin:10vh auto}
+.login label{display:block;font-size:13px;margin:10px 0 4px}
+.login input{width:100%}
+@media(max-width:640px){main{padding:14px}.students{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>Инженерный клуб · кабинет репетитора</b><span class="me" id="me" hidden></span><button type="button" class="link" id="out" hidden>Выйти</button></header>
+<main>
+<p class="muted" id="boot">Загрузка…</p>
+
+<form class="card login" id="login" hidden>
+  <h1>Вход для репетитора</h1>
+  <p class="muted small">Доступ выдаёт администратор клуба. Войдите почтой, на которую он его открыл.</p>
+  <label for="email">Почта</label><input id="email" type="email" autocomplete="username" required>
+  <label for="pass">Пароль</label><input id="pass" type="password" autocomplete="current-password" required>
+  <p class="msg" id="loginMsg"></p>
+  <button class="primary" type="submit">Войти</button>
+</form>
+
+<div id="app" hidden>
+  <h1>Мои ученики</h1>
+  <p class="muted small">Добавляйте ученика по почте, на которую он регистрировался на сайте. Дальше видно его темы, исследования и работы.</p>
+  <div class="card">
+    <div class="row"><input id="addEmail" type="email" placeholder="Почта ученика" style="flex:1;min-width:220px"><button class="primary" type="button" id="addBtn">Добавить</button></div>
+    <p class="msg" id="addMsg"></p>
+  </div>
+  <div class="students" id="students"></div>
+  <div id="studentBox"></div>
+</div>
+</main>
+<script src="/config.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script src="/sb-client.js"></script>
+<script>
+const sb=makeSupabase();
+const $=(id)=>document.getElementById(id);
+const esc=(t)=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS={open:'не сдана',submitted:'на проверке',approved:'подтверждена'};
+const KEYS=[['obs','Наблюдательность'],['cur','Любопытство'],['fan','Фантазия'],['craft','Мастерство'],['res','Исследование'],['grit','Упорство']];
+let current=null,uid=null;
+const fmt=(d)=>d?new Date(d).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+
+async function boot(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session)return showLogin();
+  await start(session);
+}
+function showLogin(){ $('boot').hidden=true; $('login').hidden=false; $('app').hidden=true; $('loginMsg').textContent='';
+  document.querySelectorAll('.hero-ov').forEach(x=>x.remove()); }
+async function start(session){
+  uid=session.user.id;
+  const{data:prof,error}=await sb.from('profiles').select('role,student_name,contact').eq('id',uid).maybeSingle();
+  if(error){$('boot').textContent='Ошибка: '+error.message;return}
+  if(!prof||(prof.role!=='tutor'&&prof.role!=='admin')){$('boot').textContent='У этого аккаунта нет доступа к кабинету репетитора. Попросите администратора клуба открыть его.';return}
+  $('boot').hidden=true;$('login').hidden=true;$('app').hidden=false;$('me').hidden=false;$('out').hidden=false;
+  $('me').textContent=session.user.email;
+  await loadStudents();
+}
+$('login').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+  if(error){$('loginMsg').textContent='Не получилось войти: '+error.message;return}
+  await start(data.session);
+});
+$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+async function loadStudents(){
+  $('students').innerHTML='<p class="muted">Загружаем…</p>';
+  const{data,error}=await sb.rpc('tutor_students');
+  if(error){$('students').innerHTML='<p class="msg">Ошибка: '+esc(error.message)+'</p>';return}
+  if(!data||!data.length){$('students').innerHTML='<p class="muted">Пока никого. Добавьте ученика по почте выше.</p>';$('studentBox').innerHTML='';return}
+  $('students').innerHTML=data.map(s=>`<button type="button" class="student${current===s.student_id?' on':''}" data-id="${s.student_id}"><b>${esc(s.name||s.email)}</b><span class="small muted">${esc(s.email)}</span><br><span class="small">на проверке: ${s.submitted} · подтверждено: ${s.approved}</span></button>`).join('');
+  $('students').querySelectorAll('.student').forEach(b=>b.onclick=()=>openStudent(b.dataset.id));
+  if(current&&data.some(s=>s.student_id===current))return openStudent(current);
+  current=null;$('studentBox').innerHTML='';
+}
+$('addBtn').onclick=async()=>{
+  const email=$('addEmail').value.trim();
+  if(!email)return;
+  $('addMsg').textContent='Добавляем…';
+  const{data,error}=await sb.rpc('tutor_add_student',{p_email:email});
+  if(error){$('addMsg').textContent='Ошибка: '+error.message;return}
+  $('addMsg').textContent='Ученик добавлен';
+  $('addEmail').value='';
+  await loadStudents();
+  if(data&&data[0])openStudent(data[0].student_id);
+};
+
+async function openStudent(id){
+  current=id;
+  document.querySelectorAll('.student').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  $('studentBox').innerHTML='<p class="muted">Загружаем темы…</p>';
+  const[{data:info,error:e1},{data:rows,error:e2}]=await Promise.all([
+    sb.rpc('tutor_student_info',{p_student:id}),
+    sb.rpc('tutor_lessons',{p_student:id}),
+  ]);
+  if(e1||e2){$('studentBox').innerHTML='<p class="msg">Ошибка: '+esc((e1||e2).message)+'</p>';return}
+  const p=info&&info[0]?info[0]:{};
+  const byCourse=new Map();
+  (rows||[]).forEach(r=>{
+    if(!byCourse.has(r.course_id))byCourse.set(r.course_id,{title:r.course_title,mods:new Map()});
+    const c=byCourse.get(r.course_id);
+    const key=r.module_title;
+    if(!c.mods.has(key))c.mods.set(key,[]);
+    c.mods.get(key).push(r);
+  });
+  let html=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(p.name||p.email)}</h2><span class="small muted">${esc(p.email||'')}${p.contact?' · '+esc(p.contact):''}</span></div><button type="button" class="link" id="rm">Убрать из моих учеников</button></div></div>`;
+  if(!byCourse.size)html+='<p class="muted">У ученика пока нет курсов.</p>';
+  for(const [cid,c] of byCourse){
+    html+=`<div class="course"><h2>${esc(c.title)}</h2>`;
+    for(const [mt,ls] of c.mods){
+      html+=`<div class="module"><h3>${esc(mt)}</h3>`;
+      ls.forEach(l=>{
+        const cls=l.status==='submitted'?' submitted':l.status==='approved'?' approved':'';
+        html+=`<div class="lesson${cls}" data-l="${l.lesson_id}">
+<div class="t"><b>${esc(l.lesson_title)}</b><span class="badge ${l.status==='approved'?'b-ok':l.status==='submitted'?'b-warn':''}">${STATUS[l.status]||''}</span>${l.research?`<span class="small muted">исследование: ${esc(l.research)}</span>`:''}</div>
+${l.answers?`<details><summary>Ответы исследования</summary><div class="answers">${['hypothesis','method','result','conclusion'].filter(k=>l.answers[k]).map(k=>`<b>${({hypothesis:'Гипотеза',method:'Как измерял',result:'Результат',conclusion:'Вывод'})[k]}:</b> ${esc(l.answers[k])}`).join('\n')}</div></details>`:''}
+${l.comment?`<p class="small">Комментарий ученику: ${esc(l.comment)}</p>`:''}
+${l.call_url?`<p class="small">Встреча: ${esc(fmt(l.call_at))} · <a href="${esc(l.call_url)}" target="_blank" rel="noopener">ссылка</a>${l.call_note?' · '+esc(l.call_note):''}</p>`:''}
+<details><summary>Проверить тему, комментарий и оценка</summary>
+<textarea rows="2" placeholder="Комментарий ученику (необязательно)" data-cm style="width:100%;margin:8px 0"></textarea>
+<div class="grade">${KEYS.map(([k,t])=>`<label>${t}<input type="number" min="-30" max="30" step="10" value="0" data-k="${k}"></label>`).join('')}</div>
+<div class="row"><button type="button" class="primary" data-approve>Подтвердить тему</button><span class="msg" data-m></span></div>
+</details>
+<details><summary>Назначить встречу</summary>
+<div class="row" style="margin-top:8px"><input type="url" placeholder="https://ссылка на звонок" data-url style="flex:1;min-width:220px"><input type="datetime-local" data-at><input placeholder="Заметка" data-note></div>
+<div class="row" style="margin-top:8px"><button type="button" data-call>Сохранить встречу</button><span class="msg" data-m2></span></div>
+</details>
+</div>`;
+      });
+      html+='</div>';
+    }
+    html+='</div>';
+  }
+  $('studentBox').innerHTML=html;
+  $('rm').onclick=async()=>{
+    if(!confirm('Убрать ученика из списка? Доступ к кабинету репетитора у него не появится, ваша привязка удалится.'))return;
+    const{error}=await sb.rpc('tutor_remove_student',{p_student:id});
+    if(error)return alert(error.message);
+    current=null;await loadStudents();
+  };
+  $('studentBox').querySelectorAll('[data-approve]').forEach(btn=>{
+    btn.onclick=async()=>{
+      const box=btn.closest('.lesson'),lid=+box.dataset.l;
+      const comment=box.querySelector('[data-cm]').value.trim();
+      const deltas={};
+      box.querySelectorAll('[data-k]').forEach(i=>{const v=+i.value||0;if(v)deltas[i.dataset.k]=v});
+      const msg=box.querySelector('[data-m]');msg.textContent='Сохраняем…';btn.disabled=true;
+      const{error}=await sb.rpc('tutor_approve',{p_student:id,p_lesson:lid,p_comment:comment,p_deltas:deltas});
+      btn.disabled=false;
+      if(error){msg.textContent='Ошибка: '+error.message;return}
+      await loadStudents();
+    };
+  });
+  $('studentBox').querySelectorAll('[data-call]').forEach(btn=>{
+    btn.onclick=async()=>{
+      const box=btn.closest('.lesson'),lid=+box.dataset.l;
+      const url=box.querySelector('[data-url]').value.trim();
+      const at=box.querySelector('[data-at]').value;
+      const note=box.querySelector('[data-note]').value.trim();
+      const msg=box.querySelector('[data-m2]');msg.textContent='Сохраняем…';
+      const{error}=await sb.rpc('tutor_call',{p_student:id,p_lesson:lid,p_url:url,p_starts_at:at?new Date(at).toISOString():null,p_note:note});
+      if(error){msg.textContent='Ошибка: '+error.message;return}
+      await loadStudents();
+    };
+  });
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -138,6 +138,7 @@ label.filebtn{display:inline-block;border:1px solid var(--accent);color:var(--ac
   <a href="#queue" data-tab="queue"><span class="ic">🏠</span>Главная<span class="navcount" id="qCount" hidden></span></a>
   <a href="#calls" data-tab="calls"><span class="ic">📞</span>Занятия<span class="navcount" id="cCount" hidden></span></a>
   <a href="#students" data-tab="students"><span class="ic">👦</span>Ученики</a>
+  <a href="#tutors" data-tab="tutors"><span class="ic">🧑‍🏫</span>Репетиторы</a>
   <a href="#episodes" data-tab="episodes"><span class="ic">🎬</span>Ответы в сериях<span class="navcount" id="eCount" hidden></span></a>
   <a href="#support" data-tab="support"><span class="ic">❓</span>Вопросы с сайта<span class="navcount" id="sCount" hidden></span></a>
   <a href="#leads" data-tab="leads"><span class="ic">📝</span>Заявки<span class="navcount" id="lCount" hidden></span></a>
@@ -219,6 +220,7 @@ const HINTS={
   episodes:'Что ученики ответили в интерактивных мультфильмах: 🎤 голосом, ⌨️ текстом или 👆 кнопкой. Новые просмотры отмечены и считаются просмотренными, когда вы открыли этот раздел.',
   support:'Вопросы из чата «Вопрос нам» на сайте — от гостей и учеников. Ответ сразу появится у человека в окне чата.',
   notify:'Пуш-уведомления на этом телефоне или компьютере обо всём, что видно в админ-панели.',
+  tutors:'Доступ к кабинету репетитора. Выдайте его по почте аккаунта — репетитор войдёт на /tutor.html и добавит учеников по их почте.',
   leads:'Заявки с сайта: консультация по курсу и индивидуальный проект. Свяжитесь с человеком и отметьте, что заявка обработана.',
   materials:'Программа курсов: файлы и ссылки, которые видят все ученики в открытых темах.',
   shop:'Ученики тратят шестерёнки в «Лавке мастера» в курсе. Купленные призы — здесь: вручите и отметьте «Вручён» или отмените (шестерёнки вернутся). Ниже — товары и цены.'};
@@ -232,6 +234,7 @@ function route(){closeAdminChat();matView=null;const h=location.hash.slice(1)||'
   if(tab==='materials')return showMaterials(arg?+arg:undefined);
   if(tab==='calls')return showCalls();
   if(tab==='leads')return showLeads();
+  if(tab==='tutors')return showTutors();
   if(tab==='invoices')return showInvoices();
   if(tab==='shop')return showShop();
   if(tab==='support')return showSupport(arg);
@@ -712,6 +715,27 @@ async function invCreate(){const s=invSel(),email=ivEmail.value.trim().toLowerCa
 async function invCopy(id){try{await navigator.clipboard.writeText(invLink(id));toast('Ссылка скопирована')}catch(e){prompt('Скопируйте ссылку:',invLink(id))}}
 async function invCancel(id){if(!confirm('Отменить счёт? Ссылка перестанет работать.'))return;
   const{error}=await sb.from('invoices').update({status:'canceled'}).eq('id',id).eq('status','open');if(error)return toast('Ошибка: '+error.message);showInvoices()}
+
+// ---------- Репетиторы: доступ к /tutor.html ----------
+async function showTutors(){app.innerHTML='<p class="muted">Загрузка…</p>';
+  const{data,error}=await sb.rpc('admin_tutors');
+  if(error){app.innerHTML='<p>Ошибка: '+esc(error.message)+'</p><p class="small muted">Проверьте, что миграция 20261202000054_tutors.sql применена.</p>';return}
+  const rows=(data||[]).map(t=>`<tr><td>${esc(t.email)}</td><td>${t.name?esc(t.name):'<span class="muted">—</span>'}</td><td>${t.students}</td><td><button class="link" onclick="removeTutor('${esc(t.email)}')">Снять доступ</button></td></tr>`).join('');
+  app.innerHTML=`<h1>Репетиторы</h1>
+  <p class="small muted">Кабинет репетитора — <a href="/tutor.html" target="_blank">/tutor.html</a>. Выдайте доступ по почте аккаунта: репетитор войдёт тем же паролем и добавит учеников по их почте.</p>
+  <div class="lesson"><div class="row"><input id="tutorEmail" type="email" placeholder="Почта репетитора" style="flex:1;min-width:240px"><button class="primary" type="button" id="tutorAdd">Выдать доступ</button><span class="small" id="tutorMsg"></span></div></div>
+  ${rows?`<table><thead><tr><th>Почта</th><th>Имя</th><th>Учеников</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="muted">Репетиторов пока нет.</p>'}`;
+  document.getElementById('tutorAdd').onclick=()=>setTutor(true);
+}
+async function setTutor(on,email){
+  const mail=(email||document.getElementById('tutorEmail')?.value||'').trim();
+  if(!mail)return;
+  const msg=document.getElementById('tutorMsg');if(msg)msg.textContent='Сохраняем…';
+  const{data,error}=await sb.rpc('admin_set_tutor',{p_email:mail,p_on:on});
+  if(error){if(msg)msg.textContent='Ошибка: '+error.message;else toast('Ошибка: '+error.message);return}
+  toast(typeof data==='string'?data:'Готово');showTutors();
+}
+function removeTutor(email){if(!confirm('Снять доступ репетитора у '+email+'?'))return;setTutor(false,email)}
 
 async function showLeads(){app.innerHTML='<p class="muted">Загрузка заявок…</p>';
   const[{data:leads,error},{data:courses}]=await Promise.all([sb.from('leads').select('*').order('created_at',{ascending:false}).limit(300),sb.from('courses').select('id,title')]);
