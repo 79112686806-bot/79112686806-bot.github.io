@@ -248,6 +248,7 @@
   }
 
   // ---------- Кабинет ----------
+  let heroShownThisPage = false;
   async function mountCabinet(el, { sb, userId, name }) {
     style();
     const { data: hero, error } = await sb.from('hero').select('*').eq('user_id', userId).maybeSingle();
@@ -265,9 +266,19 @@
       + `<div class="hero-stats">${KEYS.map((k) => statRow(k, hero[k])).join('')}</div>`
       + `<div class="hero-foot"><span>Очки дают серии, задания, исследования и оценки преподавателя.</span><button type="button" class="btn">Мой герой →</button></div></div>`;
     el.querySelector('.hero-foot .btn').onclick = () => details({ sb, userId, hero });
-    const { data: ev } = await sb.from('hero_events').select('source,deltas,gears,note,created_at').eq('user_id', userId).is('seen_at', null).neq('source', 'onboarding').order('created_at').limit(200);
-    if (ev && ev.length) { celebrate({ sb, hero, events: ev, name }); sb.rpc('hero_seen'); } // очки отмечаем сразу — иначе окно всплывает при каждом входе
-    else if (ev) sb.rpc('hero_seen');
+    const { data: ev } = await sb.from('hero_events').select('id,source,deltas,gears,note,created_at').eq('user_id', userId).is('seen_at', null).neq('source', 'onboarding').order('created_at').limit(200);
+    if (ev && ev.length) {
+      // страховка, если hero_seen не отработал: помним показанные события в браузере
+      let shown = [];
+      try { shown = JSON.parse(localStorage.getItem('heroSeen:' + userId) || '[]'); } catch (e) {}
+      const fresh = ev.filter((e) => !shown.includes(e.id));
+      if (fresh.length && !heroShownThisPage) {
+        heroShownThisPage = true;
+        celebrate({ sb, hero, events: fresh, name });
+        try { localStorage.setItem('heroSeen:' + userId, JSON.stringify(shown.concat(fresh.map((e) => e.id)).slice(-400))); } catch (e) {}
+      }
+      sb.rpc('hero_seen');
+    } else if (ev) sb.rpc('hero_seen');
   }
 
   // ---------- Всплывающие очки (плеер серии) ----------
