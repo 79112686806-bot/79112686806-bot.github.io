@@ -15,9 +15,10 @@ const require = createRequire(import.meta.url);
 require('../course-page.js'); // шаблоны кладут функции в globalThis (общие файлы для браузера и сборки)
 require('../home-blocks.js');
 require('../memo.js');
-const { coursePageHtml, coursePageStats, HomeBlocks, Memo } = globalThis;
+require('../programs.js');
+const { coursePageHtml, coursePageStats, HomeBlocks, Memo, programsTreeHtml, topicBodyHtml, programPath } = globalThis;
 
-const FILES = ['admin.html', 'research-demo.html', 'research-frict.html', 'research-size.html', 'research-strength.html', 'research-motors.html', 'sb-client.js', 'chat.js', 'support.js', 'hero.js', 'path.js', 'world.js', 'shop.js', 'garage.js', 'paper.css', 'city.js', 'brain.js', 'sw.js', 'admin.webmanifest', 'course-page.js', 'episode.js', 'home-blocks.js', 'memo.js', 'research.js', 'favicon.svg', 'lab-car.js'];
+const FILES = ['admin.html', 'research-demo.html', 'research-frict.html', 'research-size.html', 'research-strength.html', 'research-motors.html', 'sb-client.js', 'chat.js', 'support.js', 'hero.js', 'path.js', 'world.js', 'shop.js', 'garage.js', 'paper.css', 'city.js', 'brain.js', 'sw.js', 'admin.webmanifest', 'course-page.js', 'programs.js', 'episode.js', 'home-blocks.js', 'memo.js', 'research.js', 'favicon.svg', 'lab-car.js'];
 
 // Данные продавца — индивидуального предпринимателя (site-info.json) — для документов и подвала. Пустое поле → заметная пометка.
 const INFO = JSON.parse(readFileSync('site-info.json', 'utf8'));
@@ -140,8 +141,21 @@ const breadcrumbs = (items) => ({
   itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, ...(abs(path) ? { item: abs(path) } : {}) })),
 });
 
+// ---------- Программы «Путь инженера» (content/programs.json) ----------
+// Один источник данных: дерево на /programmy/ и отдельные страницы тем /temy/<адрес>/.
+// Цены здесь только для показа — оплату считает сервер (courses.price* в базе).
+const PROGRAMS = (() => {
+  try {
+    return JSON.parse(readFileSync('content/programs.json', 'utf8'));
+  } catch (e) {
+    console.warn('⚠ content/programs.json не прочитан — каталог программ останется прежним:', e.message);
+    return [];
+  }
+})();
+const money = (s) => Number(String(s || '').replace(/[^\d]/g, '')) || 0;
+
 // ---------- Страницы ----------
-function pageHtml(template, { head, show, courseBody, courseSlug, docBody, docPath }) {
+function pageHtml(template, { head, show, courseBody, courseSlug, docBody, docPath, topicBody, topicPath }) {
   let h = template.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, head);
   if (show !== 'home') {
     h = h.replace('<main id="homePage">', '<main id="homePage" style="display:none">');
@@ -149,6 +163,7 @@ function pageHtml(template, { head, show, courseBody, courseSlug, docBody, docPa
   }
   if (courseBody) h = h.replace('<div id="coursePageBody"></div>', `<div id="coursePageBody" data-slug="${esc(courseSlug)}">${courseBody}</div>`);
   if (docBody) h = h.replace('<div id="docBody" class="doc"></div>', `<div id="docBody" class="doc" data-path="${esc(docPath)}">${docBody}</div>`);
+  if (topicBody) h = h.replace('<div id="topicBody" data-path=""></div>', `<div id="topicBody" data-path="${esc(topicPath)}">${topicBody}</div>`);
   // один H1 на страницу: заголовки скрытых разделов становятся H2 (стили у них те же)
   h = h.replace(/<h1([\s>][\s\S]*?)<\/h1>/g, (m, rest, off, all) => {
     const before = all.slice(0, off);
@@ -200,7 +215,10 @@ async function main() {
     loadPublic('memo_videos?select=slug,url'),
   ]);
   let template = fillInfo(readFileSync('index.html', 'utf8')); // реквизиты в подвале
-  if (courses.length) template = template.replace('<div class="courses" id="courseGrid"></div>', `<div class="courses" id="courseGrid">${catalogGrid(courses)}</div>`);
+  // каталог на /programmy/ — дерево «Путь инженера» в готовом HTML (видят поисковики и телефоны без JS);
+  // без content/programs.json остаётся прежний список курсов из базы
+  template = template.replace('<div class="courses" id="courseGrid"></div>',
+    PROGRAMS.length ? `<div class="courses" id="courseGrid">${programsTreeHtml(PROGRAMS)}</div>` : courses.length ? `<div class="courses" id="courseGrid">${catalogGrid(courses)}</div>` : '<div class="courses" id="courseGrid"></div>');
   // видео и отзывы — в готовый HTML главной (видят поисковики); пустые блоки остаются скрытыми
   const videosHtml = HomeBlocks.videosHtml(videos), reviewsHtml = HomeBlocks.reviewsHtml(reviews);
   if (videosHtml) template = template.replace('<section class="home-block" id="homeVideos" hidden>', '<section class="home-block" id="homeVideos">').replace('<div class="video-grid" id="homeVideoList"></div>', `<div class="video-grid" id="homeVideoList">${videosHtml}</div>`);
@@ -220,11 +238,11 @@ async function main() {
     },
     courses: {
       path: '/programmy/',
-      title: '10 инженерных программ для детей 9–14 лет — Инженерный клуб',
-      description: 'Колесо, телефон, корабли, оптика, автомобиль, самолёт, интернет, роботы, биоинженерия и мозг человека — программы инженерного клуба для детей 9–14 лет.',
+      title: fitTitle('Путь инженера: программы для детей 9–14 лет — Инженерный клуб', 'Программы инженерного клуба для детей 9–14 лет', 'Программы инженерного клуба — путь инженера'),
+      description: cut('Путь инженера: пробный курс «Кто такие инженеры», пять направлений — от колеса до роботов — и индивидуальный проект. Для детей 9–14 лет, онлайн.', DESC_MAX),
       jsonld: [breadcrumbs([['Главная', '/'], ['Программы', '/programmy/']]), {
         '@context': 'https://schema.org', '@type': 'ItemList', name: 'Программы инженерного клуба',
-        itemListElement: courses.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, ...(abs(`/kursy/${c.slug}/`) ? { url: abs(`/kursy/${c.slug}/`) } : {}) })),
+        itemListElement: (PROGRAMS.length ? PROGRAMS : courses).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, ...(abs(PROGRAMS.length ? programPath(c) : `/kursy/${c.slug}/`) ? { url: abs(PROGRAMS.length ? programPath(c) : `/kursy/${c.slug}/`) } : {}) })),
       }],
     },
     how: {
@@ -269,13 +287,13 @@ async function main() {
     const thin = !st.lessons;
     const path = `/kursy/${c.slug}/`;
     const title = fitTitle(`Курс «${c.title}» для детей 9–14 лет онлайн — ${SITE_NAME}`, `Курс «${c.title}» для детей 9–14 лет — ${SITE_NAME}`, `Курс «${c.title}» для детей 9–14 лет онлайн`);
-    const description = cut(`${c.description} Онлайн-курс для школьников 9–14 лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Пробное занятие — ${Number(c.price_trial || 1500).toLocaleString('ru-RU')} ₽, весь курс с набором для исследований — ${Number(c.price || 29750).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
+    const description = cut(`${c.description} Онлайн-курс для школьников 9–14 лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Пробное занятие — ${Number(c.price_trial || 3000).toLocaleString('ru-RU')} ₽, весь курс с набором для исследований — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
     const course = {
       '@context': 'https://schema.org', '@type': 'Course', name: `Курс «${c.title}»`, description: `${c.subtitle}. ${c.description}`,
       inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
       audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
       hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
-      offers: { '@type': 'AggregateOffer', category: 'Paid', lowPrice: c.price_trial || 1500, highPrice: c.price || 29750, offerCount: 3, priceCurrency: 'RUB', availability: c.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', ...(abs(path) ? { url: abs(path) } : {}) },
+      offers: { '@type': 'AggregateOffer', category: 'Paid', lowPrice: c.price_trial || 3000, highPrice: c.price || 9500, offerCount: 3, priceCurrency: 'RUB', availability: c.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', ...(abs(path) ? { url: abs(path) } : {}) },
     };
     seoPages['course:' + c.slug] = { title, description };
     write(path, pageHtml(template, {
@@ -285,9 +303,39 @@ async function main() {
     // та же программа отдельным файлом: сайт берёт её с GitHub Pages, а не из базы (быстро и без замедления Cloudflare)
     writeFileSync(`${OUT}${path}body.html`, coursePageHtml(c, i));
   }
+
+  // Страницы тем «Пути инженера»: /temy/<адрес>/ — про каждую программу из content/programs.json
+  for (const p of PROGRAMS) {
+    const path = programPath(p);
+    const soon = p.status === 'soon';
+    // «Летательные аппараты. Полёты на метле…» → в заголовке выдачи оставляем первую часть названия
+    const short = p.title.split(/\.\s/)[0];
+    const title = fitTitle(
+      `${p.title} — программа для детей 9–14 лет`,
+      `${short} — программа для детей 9–14 лет — ${SITE_NAME}`,
+      `${short} — программа для детей 9–14 лет`,
+    );
+    const description = cut(`${p.description} ${soon ? 'Программа в разработке.' : 'Занятия онлайн, с преподавателем и своим проектом.'}`, DESC_MAX);
+    const price = money(p.price), old = money(p.old);
+    seoPages['topic:' + p.slug] = { title, description };
+    write(path, pageHtml(template, {
+      head: seoHead({
+        title, description, path,
+        jsonld: [breadcrumbs([['Главная', '/'], ['Программы', '/programmy/'], [p.title, path]]), {
+          '@context': 'https://schema.org', '@type': 'Course', name: p.title, description: p.description,
+          inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
+          audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
+          hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
+          offers: { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'RUB', ...(old > price ? { priceValidUntil: '2027-01-01' } : {}), availability: soon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
+        }],
+      }),
+      show: 'topic', topicBody: topicBodyHtml(p), topicPath: path,
+    }));
+  }
+
   // статусы и цены курсов на момент сборки: сайт открывает курс сразу, не дожидаясь базы (свежие данные подгрузит сам)
   const pre = courses.map(({ id, sort, status, slug, price, price_trial, price_trial_base, price_block, price_lesson }) => ({ id, sort, status, slug, price, price_trial, price_trial_base, price_block, price_lesson }));
-  writeFileSync(`${OUT}/seo.js`, `window.SEO_PAGES=${JSON.stringify(seoPages)};\nwindow.COURSES_PRE=${JSON.stringify(pre)};\n`);
+  writeFileSync(`${OUT}/seo.js`, `window.SEO_PAGES=${JSON.stringify(seoPages)};\nwindow.COURSES_PRE=${JSON.stringify(pre)};\nwindow.PROGRAMS=${JSON.stringify(PROGRAMS)};\n`);
 
   // Документы и контакты
   for (const d of DOCS) {
@@ -311,6 +359,7 @@ async function main() {
   if (SITE_URL && !NOINDEX) {
     const today = new Date().toISOString().slice(0, 10);
     const urls = [['/', '1.0', 'weekly'], ['/programmy/', '0.9', 'weekly'], ['/kak-prohodyat-zanyatiya/', '0.7', 'monthly'], ['/pomoshch/', '0.5', 'monthly'], ['/gorod/', '0.7', 'weekly'], ['/kontakty/', '0.5', 'monthly'], ...memoPaths,
+      ...PROGRAMS.map((p) => [programPath(p), p.status === 'available' ? '0.8' : '0.6', 'monthly']),
       ...courses.filter((c) => coursePageStats(c).lessons).map((c) => [`/kursy/${c.slug}/`, c.status === 'available' ? '0.8' : '0.5', 'weekly'])];
     writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([p, pr, cf]) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
   }
@@ -318,7 +367,7 @@ async function main() {
   stampVersions();
 
   if (NOINDEX) console.log('Режим NOINDEX: сайт закрыт от поисковиков (тестовая копия).');
-  console.log(`Готово: ${OUT}/ — главная, программы, «как проходят занятия», курсов: ${courses.length}` +
+  console.log(`Готово: ${OUT}/ — главная, программы (${PROGRAMS.length ? `тем: ${PROGRAMS.length}` : 'каталог курсов'}), «как проходят занятия», курсов: ${courses.length}` +
     `${SITE_URL ? `, sitemap.xml (${SITE_URL})` : ' (SITE_URL не задан — sitemap.xml и канонические адреса появятся после его указания)'}`);
 }
 

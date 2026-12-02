@@ -66,7 +66,7 @@
     <p class="fact-small">Хотите больше встреч? Напишите нам — согласуем дополнительные занятия под вашего ребёнка.</p></div>
   <div class="feature">${icon(ICON_PRICE)}<strong>Стоимость</strong>
     <ul class="fact-prices">
-      <li><span>Пробное занятие</span><b>${rub(c.price_trial, 1500)}</b><s>${rub(c.price_trial_base, 3000)}</s></li>
+      <li><span>Пробное занятие</span><b>${rub(c.price_trial, 3000)}</b><s>${rub(c.price_trial_base, 6000)}</s></li>
       <li class="fact-best"><span>Весь курс + набор для исследований</span><b>${rub(c.price, 9500)}</b><small>уже оплаченное вычитается</small></li>
     </ul></div>
 </div>
