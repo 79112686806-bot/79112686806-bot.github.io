@@ -106,6 +106,22 @@ async function loadPublic(path) {
   }
 }
 
+
+// ---------- Страница товара /tovary/<slug>/ ----------
+function productPageHtml(p) {
+  const img = p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy">` : '<div class="pnoimg">Фото скоро появится</div>';
+  const price = p.price != null ? Number(p.price).toLocaleString('ru-RU') + ' ₽' : 'Цена по запросу';
+  const old = p.old_price ? ` <s>${Number(p.old_price).toLocaleString('ru-RU')} ₽</s>` : '';
+  const stock = p.stock > 0 ? 'Есть в наличии' : 'Нет в наличии — спросите, когда будет';
+  return `<nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a> › <a href="/tovary/">Товары</a> › <span>${esc(p.title)}</span></nav>
+<div class="p-page"><div class="p-media">${img}</div><div class="p-info">
+${p.category ? `<span class="gcat">${esc(p.category)}</span>` : ''}<h1 class="course-title">${esc(p.title)}</h1>
+${p.description ? `<p class="pdesc">${esc(p.description)}</p>` : ''}
+<div class="pprice">${price}${old}</div><p class="pstock">${stock}</p>
+<div class="p-actions"><button type="button" class="btn primary" onclick="orderProduct(${p.id},${JSON.stringify(p.title).replace(/"/g, '&quot;')})">Заказать</button><a class="btn" href="/tovary/">Все товары</a></div>
+<p class="note">Оставите заявку — свяжемся, подтвердим наличие и удобный способ получения.</p>
+</div></div>`;
+}
 // ---------- SEO-блок <head> ----------
 // hide=true — страница закрыта от индексации (малоценная: черновой курс без программы, документы)
 function seoHead({ title, description, path, jsonld, hide }) {
@@ -168,7 +184,7 @@ function programSvg(slug) {
 PROGRAMS.forEach((p) => { p.svg = programSvg(p.slug); });
 
 // ---------- Страницы ----------
-function pageHtml(template, { head, show, courseBody, courseSlug, docBody, docPath, topicBody, topicPath }) {
+function pageHtml(template, { head, show, courseBody, courseSlug, docBody, docPath, topicBody, topicPath, productBody, productPath }) {
   let h = template.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, head);
   if (show !== 'home') {
     h = h.replace('<main id="homePage">', '<main id="homePage" style="display:none">');
@@ -177,6 +193,7 @@ function pageHtml(template, { head, show, courseBody, courseSlug, docBody, docPa
   if (courseBody) h = h.replace('<div id="coursePageBody"></div>', `<div id="coursePageBody" data-slug="${esc(courseSlug)}">${courseBody}</div>`);
   if (docBody) h = h.replace('<div id="docBody" class="doc"></div>', `<div id="docBody" class="doc" data-path="${esc(docPath)}">${docBody}</div>`);
   if (topicBody) h = h.replace('<div id="topicBody" data-path=""></div>', `<div id="topicBody" data-path="${esc(topicPath)}">${topicBody}</div>`);
+  if (productBody) h = h.replace('<div id="productBody" data-path=""></div>', `<div id="productBody" data-path="${esc(productPath)}">${productBody}</div>`);
   // один H1 на страницу: заголовки скрытых разделов становятся H2 (стили у них те же)
   h = h.replace(/<h1([\s>][\s\S]*?)<\/h1>/g, (m, rest, off, all) => {
     const before = all.slice(0, off);
@@ -221,11 +238,12 @@ async function main() {
   cpSync('vendor', `${OUT}/vendor`, { recursive: true });   // supabase-js со своего сайта, без внешнего CDN
   writeFileSync(`${OUT}/config.js`, `window.APP_CONFIG=${JSON.stringify({ supabaseUrl: url, supabaseKey: key, siteEmail: INFO.email || '' })};\n`);
 
-  const [courses, videos, reviews, memoVideoList] = await Promise.all([
+  const [courses, videos, reviews, memoVideoList, products] = await Promise.all([
     loadCourses(),
     loadPublic('site_videos?select=title,description,url,thumbnail_url,created_at&published=eq.true&order=sort,id'),
     loadPublic('reviews?select=author_name,author_role,text,courses(title)&status=eq.approved&order=approved_at.desc&limit=12'),
     loadPublic('memo_videos?select=slug,url'),
+    loadPublic('products?select=id,slug,title,description,price,old_price,image_url,category,stock,is_published&is_published=eq.true&order=sort,id'),
   ]);
   let template = fillInfo(readFileSync('index.html', 'utf8')); // реквизиты в подвале
   // каталог на /programmy/ — дерево «Путь инженера» в готовом HTML (видят поисковики и телефоны без JS);
@@ -323,6 +341,24 @@ async function main() {
     writeFileSync(`${OUT}${path}body.html`, coursePageHtml(c, i));
   }
 
+
+  // Товары: у каждого своя страница /tovary/<slug>/ с SEO и Schema.org Product
+  for (const p of (products || [])) {
+    const slug = p.slug || 'tovar-' + p.id;
+    const path = '/tovary/' + slug + '/';
+    const title = fitTitle(p.title + ' — купить в Инженерном клубе', p.title + ' — Инженерный клуб', p.title);
+    const description = cut((p.description || p.title) + (p.category ? ' · ' + p.category : '') + '. Доставка по России, наличие и цена на сайте.', DESC_MAX);
+    const product = {
+      '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.description || p.title,
+      ...(p.image_url ? { image: [p.image_url] } : {}), ...(p.category ? { category: p.category } : {}),
+      brand: { '@type': 'Brand', name: SITE_NAME },
+      offers: { '@type': 'Offer', price: p.price ?? 0, priceCurrency: 'RUB', availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', ...(abs(path) ? { url: abs(path) } : {}) },
+    };
+    write(path, pageHtml(template, {
+      head: seoHead({ title, description, path, jsonld: [product, breadcrumbs([['Главная', '/'], ['Товары', '/tovary/'], [p.title, path]])] }),
+      show: 'product', productBody: productPageHtml(p), productPath: path,
+    }));
+  }
   // Страницы тем «Пути инженера»: /temy/<адрес>/ — про каждую программу из content/programs.json
   for (const p of PROGRAMS) {
     const path = programPath(p);
@@ -392,7 +428,7 @@ async function main() {
     : `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /tutor.html\nDisallow: /research-\nDisallow: /kursy/*/body.html\n${SITE_URL ? `\nSitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
   if (SITE_URL && !NOINDEX) {
     const today = new Date().toISOString().slice(0, 10);
-    const urls = [['/', '1.0', 'weekly'], ['/programmy/', '0.9', 'weekly'], ['/tovary/', '0.6', 'weekly'], ['/kak-prohodyat-zanyatiya/', '0.7', 'monthly'], ['/pomoshch/', '0.5', 'monthly'], ['/gorod/', '0.7', 'weekly'], ['/kontakty/', '0.5', 'monthly'], ...memoPaths,
+    const urls = [['/', '1.0', 'weekly'], ...(products || []).map(p => ['/tovary/' + (p.slug || 'tovar-' + p.id) + '/', '0.6', 'weekly']), ['/programmy/', '0.9', 'weekly'], ['/tovary/', '0.6', 'weekly'], ['/kak-prohodyat-zanyatiya/', '0.7', 'monthly'], ['/pomoshch/', '0.5', 'monthly'], ['/gorod/', '0.7', 'weekly'], ['/kontakty/', '0.5', 'monthly'], ...memoPaths,
       // у пробного канонический адрес — страница курса, поэтому в sitemap его нет
       ...PROGRAMS.filter((p) => p.slug !== 'intro').map((p) => [programPath(p), p.status === 'available' ? '0.8' : '0.6', 'monthly']),
       ...courses.filter((c) => coursePageStats(c).lessons).map((c) => [`/kursy/${c.slug}/`, c.status === 'available' ? '0.8' : '0.5', 'weekly'])];

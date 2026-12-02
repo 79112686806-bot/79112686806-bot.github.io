@@ -136,11 +136,33 @@ Deno.serve(async (req) => {
   const q = await quote(userId);
   if (q.error) return quoteFail(q.error);
 
+  // Доп. товары к курсу: цену и наличие берём из базы, не из браузера.
+  const addonIds = ids(body.addons);
+  const addons: { id: number; title: string; price: number; qty: number }[] = [];
+  let addonsTotal = 0;
+  if (addonIds.length) {
+    const { data: list, error } = await admin.from('products').select('id,title,price,stock,is_published,course_id').in('id', addonIds);
+    if (error) {
+      console.error('addons', error);
+      return fail('server', 'Не удалось проверить товары в заказе', 500);
+    }
+    for (const p of list ?? []) {
+      if (!p.is_published || p.course_id !== course.id) continue;
+      if ((p.stock ?? 0) < 1) return fail('out_of_stock', `Товара «${p.title}» нет в наличии`, 409);
+      addons.push({ id: p.id, title: p.title, price: p.price ?? 0, qty: 1 });
+    }
+    addonsTotal = addons.reduce((n, a) => n + a.price * a.qty, 0);
+  }
+  const address = clean(body.address, 300);
+  if (addons.length && address.length < 10) return fail('address_required', 'Укажите адрес доставки — в заказе есть товары', 400);
+  const total = (q.amount ?? 0) + addonsTotal;
+
   const { data: order, error: orderError } = await admin
     .from('orders')
     .insert({
-      user_id: userId, course_id: course.id, amount: q.amount ?? 0, provider: DEMO ? 'demo' : 'yookassa',
-      kind, items: { module_ids: moduleIds, lesson_ids: q.lesson_ids ?? [] },
+      user_id: userId, course_id: course.id, amount: total, provider: DEMO ? 'demo' : 'yookassa',
+      kind, items: { module_ids: moduleIds, lesson_ids: q.lesson_ids ?? [], addons, ...(addons.length ? { address } : {}) },
+      address: addons.length ? address : null,
       offer_accepted_at: new Date().toISOString(),
     })
     .select('id')
@@ -154,7 +176,7 @@ Deno.serve(async (req) => {
   // Заказ откроется функцией yookassa — по уведомлению ЮKassa или когда покупатель вернётся на сайт.
   if (!DEMO) {
     const shop = Deno.env.get('YOOKASSA_SHOP_ID'), key = Deno.env.get('YOOKASSA_SECRET_KEY');
-    const amount = q.amount ?? 0;
+    const amount = total;
     if (!shop || !key || amount <= 0) {
       console.error('yookassa: нет ключей или сумма 0', amount);
       return fail('payments_disabled', 'Оплата временно недоступна — напишите нам', 503);
@@ -162,6 +184,18 @@ Deno.serve(async (req) => {
     const what = kind === 'trial' ? 'пробное занятие' : kind === 'custom' ? `модули (${(q.lesson_ids ?? []).length})` : 'весь курс';
     const desc = `Онлайн-курс «${course.title}»: ${what}`.slice(0, 128);
     const value = amount.toFixed(2);
+    const courseAmount = (q.amount ?? 0);
+    const receiptItems = [
+      ...(courseAmount > 0 ? [{
+        description: desc, quantity: '1.00', amount: { value: courseAmount.toFixed(2), currency: 'RUB' },
+        vat_code: 1, payment_mode: 'full_payment', payment_subject: 'service',
+      }] : []),
+      ...addons.map((a) => ({
+        description: a.title.slice(0, 128), quantity: a.qty.toFixed(2),
+        amount: { value: (a.price * a.qty).toFixed(2), currency: 'RUB' },
+        vat_code: 1, payment_mode: 'full_payment', payment_subject: 'commodity',
+      })),
+    ];
     const res = await fetch('https://api.yookassa.ru/v3/payments', {
       method: 'POST',
       headers: { Authorization: 'Basic ' + btoa(shop + ':' + key), 'Idempotence-Key': order.id, 'Content-Type': 'application/json' },
@@ -174,11 +208,7 @@ Deno.serve(async (req) => {
         receipt: {
           customer: { email },
           tax_system_code: 3, // УСН «доходы минус расходы»
-          items: [{
-            description: desc, quantity: '1.00', amount: { value, currency: 'RUB' },
-            vat_code: 1, // без НДС
-            payment_mode: 'full_payment', payment_subject: 'service',
-          }],
+          items: receiptItems,
         },
       }),
     });

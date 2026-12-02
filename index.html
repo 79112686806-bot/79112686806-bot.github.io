@@ -1378,6 +1378,33 @@ body.no-fab .ask-fab{display:none}
 .gcard .gbtn{margin-top:4px;align-self:flex-start}
 .gempty{max-width:560px;margin:26px auto;text-align:center;color:var(--ink-soft)}
 @media(max-width:560px){.goods{grid-template-columns:1fr 1fr;gap:10px}.gcard h3{font-size:17px}.gcard .gb{padding:10px 11px 12px}.gcard p{display:none}}
+
+/* страница товара */
+.gfilter{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.gfilter button{border:1px solid rgba(58,35,19,.3);background:transparent;color:var(--ink);font:600 12.5px/1.2 Manrope,Arial,sans-serif;padding:7px 12px;border-radius:3px;cursor:pointer}
+.gfilter button.on{background:var(--sanguine);border-color:var(--sanguine);color:#fdf3e2}
+.gcard .gimg{display:block}
+.gcard .gt{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;line-height:1.15;color:var(--ink);text-decoration:none}
+.gcard .gt:hover{color:var(--sanguine)}
+.gcard .gstock{font-size:12px;color:var(--ink-soft)}
+.p-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start;margin:26px 0 10px}
+.p-media img{width:100%;border-radius:8px;border:1px solid rgba(58,35,19,.28);display:block}
+.pnoimg{aspect-ratio:4/3;display:grid;place-items:center;border:1px dashed rgba(58,35,19,.3);border-radius:8px;color:var(--ink-soft);font-size:14px}
+.p-info .gcat{display:block;margin-bottom:6px}
+.p-info h1{margin:0 0 10px}
+.pdesc{font-size:15px;line-height:1.6;color:var(--ink-soft)}
+.pprice{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;color:var(--sanguine);margin:12px 0 2px}
+.pprice s{font-size:17px;color:var(--ink-soft)}
+.pstock{font-size:13px;color:var(--ok);margin:0 0 14px}
+.p-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+@media(max-width:760px){.p-page{grid-template-columns:1fr;gap:18px}.pprice{font-size:26px}}
+
+.addons{display:grid;gap:8px;margin:4px 0 8px}
+.addon{display:flex;gap:10px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:rgba(255,252,242,.4);cursor:pointer;font-size:14px}
+.addon input{width:auto;margin:0}
+.addon b{margin-left:auto;color:var(--sanguine)}
+#deliveryBox{margin:8px 0 12px}
+#deliveryBox input{width:100%}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -1537,10 +1564,11 @@ body.no-fab .ask-fab{display:none}
 <section class="section page" id="docPage" style="display:none"><div id="docBody" class="doc"></div><div class="bottom"><a class="btn" href="/" onclick="return go(event,'home')">На главную</a></div></section>
 <section class="section page" id="coursePage" style="display:none"><div id="coursePageBody"></div><div class="bottom"><a class="btn" href="/programmy/" onclick="return go(event,'courses')">Все программы</a></div></section>
 <section class="section page" id="topicPage" style="display:none"><div id="topicBody" data-path=""></div></section>
-<section class="section page" id="goodsPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Товары</span></nav><div class="eyebrow">Товары клуба</div><h1 class="course-title">Наборы и вещи для юных инженеров</h1><p class="section-intro">Наборы для исследований, детали и мелочи для проектов. Если чего-то не нашли — напишите, подскажем, что подойдёт.</p><div class="goods" id="goodsGrid"><p class="note">Загружаем товары…</p></div></section>
+<section class="section page" id="productPage" style="display:none"><div id="productBody" data-path=""></div></section>
+<section class="section page" id="goodsPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Товары</span></nav><div class="eyebrow">Товары клуба</div><h1 class="course-title">Наборы и вещи для юных инженеров</h1><p class="section-intro">Наборы для исследований, детали и мелочи для проектов. Если чего-то не нашли — напишите, подскажем, что подойдёт.</p><div class="gfilter" id="goodsFilter"></div><div class="goods" id="goodsGrid"><p class="note">Загружаем товары…</p></div></section>
 <section class="section page" id="signupPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <a id="signupCrumb" href="/programmy/" onclick="return go(event,'course',this.dataset.slug)"></a> › <span>Заявка</span></nav><div class="eyebrow" id="signupEyebrow">Заявка на курс</div><h2 class="course-title"><span id="signupTitlePrefix">Курс</span> «<span id="signupCourseName"></span>»</h2><p class="section-intro">Онлайн-формат: часть тем школьник проходит самостоятельно — видеоуроки, материалы и задания в личном кабинете, а на темах с исследованиями занимается с преподавателем. На протяжении всего курса мы на связи в чате.</p><div class="features course-facts su-grid"><div class="feature su-form-box"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/><path d="M12 20h8"/></svg></span><strong id="suFormTitle">Оставьте контакт</strong><div id="chosenForm"></div></div><div class="feature"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5V4h8.5L20 12.5 12.5 20z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span><strong>Стоимость</strong><ul class="fact-prices"><li class="fact-best"><span id="signupLabel">Весь курс</span><b id="signupPrice">9 500 ₽</b><small id="signupNote">уже оплаченное вычитается</small></li></ul><p class="fact-small su-ask">Есть вопрос? <a href="#" onclick="Support.open({from:'заявка на курс'});return false">Напишите нам в чат →</a></p></div></div><div class="bottom"><a class="btn" href="/programmy/" onclick="return go(event,'courses')">Назад к программам</a></div></section>
 <section class="section page" id="requestSentPage" style="display:none"><div class="eyebrow">Заявка на курс</div><h2 class="course-title">Заявка отправлена</h2><div class="features course-facts su-sent"><div class="feature"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16.2 9.3"/></svg></span><strong>Спасибо!</strong><p>Мы получили вашу заявку на курс «<span id="reqCourseName"></span>» и свяжемся с вами по указанному контакту в ближайшее время, чтобы ответить на вопросы и подобрать удобное время занятий.</p><div class="su-actions"><a class="btn primary" href="/" onclick="return go(event,'home')">На главную</a></div></div></div></section>
-<section class="section page" id="paymentPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <span>Оплата</span></nav><div class="eyebrow">Оплата</div><h2 class="course-title" id="paymentH">Оплата курса</h2><div class="pay-wrap"><div class="payment pay-card" id="paymentForm"><div class="pay-head"><h3 id="paymentTitle"></h3><p id="paymentText"></p></div><div id="planBox"></div><h4 class="pay-sub">Данные для входа в кабинет</h4><div id="accountFields"></div><label class="consent"><input type="checkbox" id="payConsent"><span>Я принимаю условия <a href="/dokumenty/oferta/" target="_blank">публичной оферты</a> и даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> — своих и ребёнка</span></label><p class="note" id="payMsg"></p><button class="btn primary pay-btn" id="payBtn" onclick="completePayment()">Оплатить</button><p class="note pay-secure">Оплата — на защищённой странице ЮKassa: банковская карта, СБП или SberPay. Кассовый чек придёт на почту.</p></div></div><div class="payment pay-card" id="paymentSuccess" style="display:none"><div class="pay-head"><h3>Оплата прошла успешно</h3><p>Доступ открыт в личном кабинете. Письмо с логином для входа отправлено вам на почту.</p></div><p class="note">Если письмо не пришло в течение нескольких минут — проверьте папку «Спам» или напишите нам.</p><button class="btn primary pay-btn" onclick="enterDashboard()">Войти в личный кабинет</button></div></section>
+<section class="section page" id="paymentPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <span>Оплата</span></nav><div class="eyebrow">Оплата</div><h2 class="course-title" id="paymentH">Оплата курса</h2><div class="pay-wrap"><div class="payment pay-card" id="paymentForm"><div class="pay-head"><h3 id="paymentTitle"></h3><p id="paymentText"></p></div><div id="planBox"></div><div id="addonBox"></div><h4 class="pay-sub">Данные для входа в кабинет</h4><div id="accountFields"></div><div id="deliveryBox" hidden><label>Адрес доставки товаров</label><input id="payAddress" maxlength="300" placeholder="Город, улица, дом, квартира, индекс"><p class="note">Товары из заказа отправим по этому адресу. Стоимость доставки уточним перед отправкой.</p></div><label class="consent"><input type="checkbox" id="payConsent"><span>Я принимаю условия <a href="/dokumenty/oferta/" target="_blank">публичной оферты</a> и даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> — своих и ребёнка</span></label><p class="note" id="payMsg"></p><button class="btn primary pay-btn" id="payBtn" onclick="completePayment()">Оплатить</button><p class="note pay-secure">Оплата — на защищённой странице ЮKassa: банковская карта, СБП или SberPay. Кассовый чек придёт на почту.</p></div></div><div class="payment pay-card" id="paymentSuccess" style="display:none"><div class="pay-head"><h3>Оплата прошла успешно</h3><p>Доступ открыт в личном кабинете. Письмо с логином для входа отправлено вам на почту.</p></div><p class="note">Если письмо не пришло в течение нескольких минут — проверьте папку «Спам» или напишите нам.</p><button class="btn primary pay-btn" onclick="enterDashboard()">Войти в личный кабинет</button></div></section>
 <section class="section page" id="myCoursesPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Мои курсы</span></nav><h2 class="course-title" id="myHello">Мои курсы</h2><p class="section-intro cab-intro">Выберите курс — продолжим с того места, где остановились.</p><div id="cabHero"></div><div class="features course-facts cab-courses" id="myCourseGrid"></div><details class="feature cab-more" id="myMatsBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg></span>Мои материалы<small class="cab-hint" id="cabMatsHint">все курсы</small></summary><div id="myMats"><p class="note">Загружаем…</p></div></details><details class="feature cab-more" id="myProfileBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg></span>Мои данные<small class="cab-hint" id="cabProfHint">имя и контакт</small></summary><div id="myProfile"></div></details><button type="button" class="feature cab-more cab-row" onclick="Support.open({from:'cabinet'})"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01"/></svg></span>Написать нам<small class="cab-hint">ответим в чате</small><i class="cab-dot" id="cabSupDot" hidden></i></button><details class="feature cab-more" id="myReviewBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>Отзыв о курсе</summary><div id="myReview"></div></details><p class="cab-foot"><a href="/programmy/" onclick="return go(event,'courses')">Посмотреть другие программы</a> · <a href="/pomoshch/" onclick="return go(event,'help')">Помощь</a> · <button type="button" class="cab-tour-link" onclick="window.CabTour&&CabTour.show(true)">Как всё устроено</button></p></section>
 <section class="section page" id="dashboardPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="#" onclick="enterCabinet();return false">← Мои курсы</a></nav><h2 id="dashH">Личный кабинет</h2><p class="section-intro" id="dashIntro"></p><div id="dashCheer"></div><div class="dashboard game"><aside class="sidebar" id="dashSide"><h3 id="dashCourse"></h3><p class="side-prog-label">Прогресс</p><div class="progress"><span id="dashProgressBar" style="width:0"></span></div><p class="note" id="dashProgressText">0% пройдено</p><button class="side-toggle" id="sideToggle" type="button" onclick="toggleProgram()" aria-expanded="false" aria-controls="sideBody"><span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg></span><span class="st-text"><b>Программа курса</b><small id="sideNow"></small></span><span class="st-pct" id="sidePct">0%</span><i class="chev" aria-hidden="true">▾</i></button><div class="side-body" id="sideBody"><hr style="border-color:var(--line)"><div id="sideAccordion"></div></div><div class="side-pins"><span class="side-pin" data-id="map" onclick="openMap();phoneJump()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>Карта курса</span><span class="side-pin" data-id="materials" onclick="openMaterials();phoneJump()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg>Материалы</span><span class="side-pin" data-id="chat" onclick="openChat()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01"/></svg>Чат с преподавателем</span></div></aside><div><div class="lesson" id="lessonArea"></div><div class="timeline" id="dashTimeline"><div class="step"><div class="dot">1</div><small>Введение</small></div><div class="step"><div class="dot">2</div><small>Исследование</small></div><div class="step"><div class="dot">3</div><small>Модель</small></div><div class="step"><div class="dot">4</div><small>Проект</small></div></div></div><aside class="dash-rail" id="dashRail"><div class="rail-prog"><b id="railPct">0%</b><span>курса пройдено</span></div><div id="dashBar"></div><div class="rail-btns"><button type="button" class="btn rail-btn" data-id="map" onclick="openMap()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>Карта<span class="rb-long"> курса</span></span></button><button type="button" class="btn rail-btn" data-id="lab" id="railLab" hidden onclick="openLab()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/></svg><span><span class="rb-long">Лаборатория</span><span class="rb-short">Опыты</span></span><i class="rb-badge" id="rbLab"></i></button><button type="button" class="btn rail-btn" data-id="city" onclick="openCity()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h18"/><path d="M5 20.5v-8l4-3 4 3v8"/><path d="M13 20.5V8.5l3.5-3 3.5 3v12"/><path d="M8 20.5v-3h2v3M16 11h1M16 14h1"/></svg><span><span class="rb-long">Мой город</span><span class="rb-short">Город</span></span><i class="rb-badge" id="rbCity"></i></button><button type="button" class="btn rail-btn" data-id="shop" onclick="openShop()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Лавка<span class="rb-long"> мастера</span></span></button><button type="button" class="btn rail-btn" data-id="chat" onclick="openChat()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01"/></svg><span>Чат<span class="rb-long"> с преподавателем</span></span></button></div></aside></div></section>
 <footer>Инженерный клуб — занятия и проекты для школьников. Учимся сейчас, готовимся к будущему.<nav class="footer-links" aria-label="Разделы сайта"><a href="/programmy/" onclick="return go(event,'courses')">Программы</a><a href="/kak-prohodyat-zanyatiya/" onclick="return go(event,'how')">Как проходят занятия</a><a href="/kursy/wheel/" onclick="return go(event,'course','wheel')">Курс «Колесо»</a><a href="/igra/">Игра «Мемо»</a><a href="/gorod/" onclick="return go(event,'gorod')">Город изобретателя</a><a href="/kontakty/">Контакты</a><a href="/pomoshch/" onclick="return go(event,'help')">Помощь</a><a href="#" onclick="Support.open({from:'подвал'});return false">Написать нам</a><a href="#" onclick="enterCabinet();return false">Войти в кабинет</a></nav><nav class="footer-docs" aria-label="Документы"><a href="/dokumenty/oferta/">Публичная оферта</a><a href="/dokumenty/polzovatelskoe-soglashenie/">Пользовательское соглашение</a><a href="/dokumenty/politika-konfidencialnosti/">Политика обработки персональных данных</a><a href="/dokumenty/oplata-i-vozvrat/">Оплата и возврат</a><a href="/kontakty/">Контакты и реквизиты</a></nav><p class="footer-legal">ИП {{legalShort}} · ИНН {{inn}} · ОГРНИП {{ogrnip}}</p></footer></div>
@@ -1689,10 +1717,10 @@ if(grid&&!grid.querySelector('.ptree')&&PROGRAMS.length&&typeof programsTreeHtml
 
 // Публичные разделы имеют свои адреса — их индексируют поисковики (готовые HTML-страницы собирает scripts/build.mjs)
 const ROUTES={home:'/',courses:'/programmy/',goods:'/tovary/',how:'/kak-prohodyat-zanyatiya/',help:'/pomoshch/',gorod:'/gorod/'};
-function showPage(p,push=true){['home','how','courses','goods','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
+function showPage(p,push=true){['home','how','courses','goods','product','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
   if(ROUTES[p]){if(push&&location.pathname!==ROUTES[p])history.pushState({},'',ROUTES[p]);setMeta(p)}
   if(p==='courses')need('parents-letter').then(()=>window.ParentsLetter&&ParentsLetter.maybe()).catch(()=>{});
-  if(p==='goods')loadGoods();if(p==='how')requestAnimationFrame(drawRoutes);if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p)}
+  if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='how')requestAnimationFrame(drawRoutes);if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p)}
 // ---------- меню сайта ----------
 // отмечает текущий раздел; в курсе (там свой чат) кнопка «Есть вопрос?» не нужна; на странице курса — кнопка записи внизу
 function navMark(p){document.querySelectorAll('#navMenu [data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===p||(p==='course'&&a.dataset.nav==='courses')));
@@ -1754,7 +1782,8 @@ async function showCoursePage(slug,push=true){const i=COURSE_SLUGS.indexOf(slug)
       if(data)put(coursePageHtml(data,i));else if(!pre)put(coursePageHtml({slug,title:courses[i][1],subtitle:courses[i][2],description:courses[i][3],status:'draft',modules:[]},i))})();
     if(!pre)await fresh}
   showPage('course',false);requestAnimationFrame(updateRoadDraw);ensureCourses().then(()=>stickyUpdate(document.getElementById('coursePage').style.display==='block'?'course':''));const path='/kursy/'+slug+'/';if(push&&location.pathname!==path)history.pushState({},'',path);setMeta('course:'+slug)}
-function routePath(path){const db=document.getElementById('docBody');if(db&&db.dataset.path===path)return showPage('doc',false);
+function routePath(path){const pb=document.getElementById('productBody');if(pb&&pb.dataset.path&&pb.dataset.path===path)return showPage('product',false);
+  const db=document.getElementById('docBody');if(db&&db.dataset.path===path)return showPage('doc',false);
   const tb=document.getElementById('topicBody');if(tb&&tb.dataset.path===path)return showPage('topic',false);
   const m=path.match(/^\/kursy\/([a-z0-9-]+)\/?$/);if(m)return showCoursePage(m[1],false);
   if(/^\/programmy\/?$/.test(path))return showPage('courses',false);
@@ -1811,19 +1840,71 @@ async function courseState(slug){const{data:{session}}=await sb.auth.getSession(
 
 
 // ---------- Товары на сайте ----------
-let goodsLoaded=false;
+let goodsLoaded=false, goodsAll=[], goodsCat='', goodsInStock=false;
 async function loadGoods(){
   const box=document.getElementById('goodsGrid'); if(!box)return;
   if(goodsLoaded)return;
-  const{data,error}=await sb.from('products').select('id,title,category,description,price,old_price,image_url').eq('is_published',true).order('sort').order('id',{ascending:false});
+  let {data,error}=await sb.from('products').select('id,slug,title,category,description,price,old_price,image_url,stock').eq('is_published',true).order('sort').order('id',{ascending:false});
+  if(error){const r2=await sb.from('products').select('id,title,category,description,price,old_price,image_url').eq('is_published',true).order('sort').order('id',{ascending:false});data=r2.data;error=r2.error}
   if(error){box.innerHTML='<p class="gempty">Не получилось загрузить товары. Обновите страницу или напишите нам в чат.</p>';return}
-  goodsLoaded=true;
-  if(!data||!data.length){box.innerHTML='<div class="gempty"><b>Витрина пока собирается.</b><p>Скоро здесь появятся наборы для исследований и детали для проектов. Если нужно что-то сейчас — напишите нам.</p></div>';return}
-  box.innerHTML=data.map(g=>`<article class="gcard">${g.image_url?`<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.title)}" loading="lazy">`:''}
-<div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<h3>${escapeHtml(g.title)}</h3>${g.description?`<p>${escapeHtml(g.description)}</p>`:''}
-<div class="gp">${g.price!=null?g.price.toLocaleString('ru-RU')+' ₽':'Цена по запросу'}${g.old_price?`<s>${g.old_price.toLocaleString('ru-RU')} ₽</s>`:''}</div>
-<button type="button" class="btn gbtn" onclick="Support.open({from:'товар: ${escapeHtml(g.title).replace(/'/g,'')}'})">Спросить</button></div></article>`).join('');
+  goodsLoaded=true;goodsAll=data||[];
+  renderGoodsFilter();
+  renderGoods();
 }
+function renderGoodsFilter(){
+  const f=document.getElementById('goodsFilter'); if(!f)return;
+  const cats=[...new Set(goodsAll.map(g=>g.category).filter(Boolean))];
+  if(!cats.length){f.innerHTML='';return}
+  f.innerHTML='<button type="button" data-cat="" class="on">Все</button>'+cats.map(c=>'<button type="button" data-cat="'+escapeHtml(c)+'">'+escapeHtml(c)+'</button>').join('')+'<button type="button" data-stock="1">В наличии</button>';
+  f.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.stock){goodsInStock=!goodsInStock;b.classList.toggle('on',goodsInStock);}
+    else{goodsCat=b.dataset.cat;f.querySelectorAll('button[data-cat]').forEach(x=>x.classList.toggle('on',x===b));}
+    renderGoods();
+  });
+}
+function renderGoods(){
+  const box=document.getElementById('goodsGrid'); if(!box)return;
+  let list=goodsAll.filter(g=>(!goodsCat||g.category===goodsCat)&&(!goodsInStock||g.stock>0));
+  if(!goodsAll.length){box.innerHTML='<div class="gempty"><b>Витрина пока собирается.</b><p>Скоро здесь появятся наборы для исследований и детали для проектов. Если нужно что-то сейчас — напишите нам.</p></div>';return}
+  if(!list.length){box.innerHTML='<p class="gempty">В этой категории пока пусто. <button type="button" class="link" onclick="goodsCat=\'\';goodsInStock=false;renderGoodsFilter();renderGoods()">Показать всё</button></p>';return}
+  box.innerHTML=list.map(g=>{
+    const href='/tovary/'+(g.slug||'')+'/';
+    return `<article class="gcard">${g.image_url?`<a class="gimg" href="${href}"><img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.title)}" loading="lazy"></a>`:''}
+<div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<a class="gt" href="${href}">${escapeHtml(g.title)}</a>${g.description?`<p>${escapeHtml(g.description)}</p>`:''}
+<div class="gp">${g.price!=null?g.price.toLocaleString('ru-RU')+' ₽':'Цена по запросу'}${g.old_price?`<s>${g.old_price.toLocaleString('ru-RU')} ₽</s>`:''}</div>
+${g.stock===0?'<span class="gstock">нет в наличии</span>':''}
+<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="Support.open({from:'товар: ${escapeHtml(g.title).replace(/'/g,'')}'})">Спросить</button></div></div></article>`;
+  }).join('');
+}
+// Заказ товара со страницы товара: заявка в админку
+function orderProduct(id,title){
+  show(`<div class="eyebrow">Заказ товара</div><h2>${escapeHtml(title)}</h2>
+<p>Оставьте контакт — подтвердим наличие, стоимость доставки и удобный способ получения.</p>
+<div class="form pform">
+<label>Имя</label><input id="ordName" maxlength="100" placeholder="Как к вам обращаться">
+<label>Телефон или Telegram</label><input id="ordContact" maxlength="200" placeholder="+7 ... или @ник">
+<label>Город и адрес доставки</label><input id="ordAddress" maxlength="300" placeholder="Город, улица, дом, индекс">
+<label>Комментарий</label><textarea id="ordComment" rows="2" maxlength="1000" placeholder="Количество, удобное время"></textarea>
+<input id="ordSite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<label class="consent"><input type="checkbox" id="ordConsent"><span>Я даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="/dokumenty/politika-konfidencialnosti/" target="_blank">политику</a></span></label>
+<p class="note" id="ordMsg"></p>
+<div class="modal-actions"><button type="button" class="btn primary" onclick="submitOrder(${id},${JSON.stringify(title).replace(/"/g,'&quot;')})">Отправить заказ</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div>
+</div>`);
+}
+async function submitOrder(id,title){
+  const msg=document.getElementById('ordMsg');
+  const contact=document.getElementById('ordContact').value.trim();
+  if(contact.length<3){msg.textContent='Укажите телефон или Telegram.';return}
+  if(!document.getElementById('ordConsent').checked){msg.textContent='Отметьте согласие на обработку данных.';return}
+  if(document.getElementById('ordSite').value){closeModal();return}
+  const address=document.getElementById('ordAddress').value.trim();
+  const comment=document.getElementById('ordComment').value.trim();
+  msg.textContent='Отправляем…';
+  const{error}=await sb.from('leads').insert({course_id:null,parent_name:document.getElementById('ordName').value.trim().slice(0,100)||null,contact:contact.slice(0,200),comment:('Заказ товара: '+title+(address?'\nАдрес: '+address:'')+(comment?'\n'+comment:'')).slice(0,2000)});
+  if(error){msg.textContent='Не удалось отправить. Попробуйте ещё раз или напишите в чат.';return}
+  show('<div class="eyebrow">Заказ</div><h2>Заявка отправлена</h2><p>Спасибо! Свяжемся с вами, подтвердим наличие и доставку.</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Хорошо</button></div>');
+}
+
 // ---------- Заявка на консультацию (кнопка на главной) ----------
 function openConsult(){
   show(`<div class="eyebrow">Консультация</div><h2>Задать вопрос</h2>
@@ -1909,7 +1990,20 @@ async function loadPayCourse(){await ensureCourses();const slug=courseSlug[selec
       sb.from('lesson_access').select('lesson_id').eq('user_id',uid),
       sb.from('orders').select('amount').eq('user_id',uid).eq('course_id',c.id).eq('status','paid')]);
     scope=e?e.scope:null;(a||[]).forEach(x=>owned.add(x.lesson_id));paid=(o||[]).reduce((n,x)=>n+x.amount,0)}
-  payCourse={c,mods,owned,paid,scope,kind:'full',trialUsed:false,trialOk:!scope&&!paid}}
+  payCourse={c,mods,owned,paid,scope,kind:'full',trialUsed:false,trialOk:!scope&&!paid}
+  try{const{data:ad}=await sb.from('products').select('id,title,price,stock,image_url').eq('course_id',c.id).eq('is_published',true).gt('stock',0).order('sort');
+    payAddons=ad||[]}catch(e){payAddons=[]}
+  renderAddons()}
+
+// ---------- Доп. покупки к курсу ----------
+let payAddons=[];
+function addonSum(){return [...document.querySelectorAll('[data-addon]:checked')].reduce((n,i)=>n+(+i.dataset.price||0),0)}
+function renderAddons(){
+  const box=document.getElementById('addonBox'); if(!box)return;
+  if(!payAddons.length){box.innerHTML='';return}
+  box.innerHTML='<h4 class="pay-sub">Добавить к заказу</h4><div class="addons">'+payAddons.map(a=>'<label class="addon"><input type="checkbox" data-addon="'+a.id+'" data-price="'+(a.price||0)+'"> <span>'+escapeHtml(a.title)+'</span> <b>'+(a.price!=null?RUB(a.price):'')+'</b></label>').join('')+'</div><p class="note">Товары добавятся в этот же заказ. Нужен адрес доставки.</p>';
+  box.querySelectorAll('[data-addon]').forEach(i=>i.onchange=()=>{const d=document.getElementById('deliveryBox');if(d)d.hidden=!addonSum();updatePlan()});
+}
 // Один товар: карточка заказа без выбора вариантов
 function renderSinglePlan(){const p=payCourse,c=p.c,trial=programTrial;
   const total=p.mods.reduce((n,m)=>n+m.lessons.length,0),amount=Math.max(c.price-p.paid,0);
@@ -1948,18 +2042,22 @@ function updatePlan(e){
   // блок целиком включает все свои темы
   if(e&&e.target.dataset.mod){const id=e.target.dataset.mod;planBox.querySelectorAll('[data-mod-of="'+id+'"]').forEach(i=>{i.checked=e.target.checked;i.disabled=e.target.checked})}
   const sel=planSelection();planBox.querySelectorAll('.plan').forEach(l=>l.classList.toggle('plan-on',l.querySelector('input').checked));
-  planPicker.hidden=!sel||sel.kind!=='custom';
-  planTotal.textContent=sel&&sel.amount?RUB(sel.amount):'—';
+  if(planPicker)planPicker.hidden=!sel||sel.kind!=='custom';
+  const total=sel&&sel.amount?sel.amount+addonSum():0;
+  if(planTotal)planTotal.textContent=total?RUB(total):'—';
   const full=Math.max(payCourse.c.price-payCourse.paid,0);
-  planHint.textContent=sel&&sel.kind==='custom'?(!sel.amount?'Отметьте модули или блоки.':sel.amount>=full?'Выгоднее купить весь курс — '+RUB(full)+'.':''):'';
-  payBtn.textContent=sel&&sel.amount?'Оплатить '+RUB(sel.amount):'Оплатить'}
+  if(planHint)planHint.textContent=sel&&sel.kind==='custom'?(!sel.amount?'Отметьте модули или блоки.':sel.amount>=full?'Выгоднее купить весь курс — '+RUB(full)+'.':''):'';
+  payBtn.textContent=total?'Оплатить '+RUB(total):'Оплатить'}
 async function completePayment(){
   const btn=document.querySelector('#paymentForm .btn.primary');payMsg.textContent='';
   const{data:{session}}=await sb.auth.getSession();
   if(!payConsent.checked){payMsg.textContent='Чтобы продолжить, примите условия оферты и дайте согласие на обработку персональных данных.';return}
   const sel=payCourse&&planSelection();if(!sel)return payMsg.textContent='Выберите вариант оплаты.';
   if(sel.kind==='custom'&&!sel.module_ids.length&&!sel.lesson_ids.length)return payMsg.textContent='Отметьте модули или блоки.';
-  const body={course_slug:courseSlug[selectedCourse],...buyer,offer_accepted:true,kind:sel.kind,module_ids:sel.module_ids,lesson_ids:sel.lesson_ids};
+  const addons=[...document.querySelectorAll('[data-addon]:checked')].map(i=>+i.dataset.addon);
+  const address=document.getElementById('payAddress')?.value.trim()||'';
+  if(addons.length&&address.length<10)return payMsg.textContent='Укажите адрес доставки — в заказе есть товары.';
+  const body={course_slug:courseSlug[selectedCourse],...buyer,offer_accepted:true,kind:sel.kind,module_ids:sel.module_ids,lesson_ids:sel.lesson_ids,addons,address};
   if(!session){const email=payEmail.value.trim(),password=payPassword.value;
     if(!email)return payMsg.textContent='Укажите email.';
     if(password.length<8)return payMsg.textContent='Пароль должен быть не короче 8 символов.';
