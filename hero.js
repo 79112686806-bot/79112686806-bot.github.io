@@ -211,6 +211,15 @@
 
 .hero-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 10px}
 .hero-chips .hero-chip{font-size:13px;padding:4px 10px}
+
+/* 2.5D: наклон рисунка и параллакс слоёв */
+.hero-scene .av-stage,.hero-detail-av,.hero-lv-scene{perspective:760px}
+.hero-scene .av-svg,.hero-detail-av .av-svg,.hero-lv-scene .av-svg{transform-style:preserve-3d;transition:transform .18s ease-out;will-change:transform}
+.av-svg [data-depth]{transition:transform .2s ease-out}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+  .hero-scene .av-svg,.hero-detail-av .av-svg,.hero-lv-scene .av-svg{animation:avSway 8s ease-in-out infinite}
+  @keyframes avSway{0%,100%{transform:rotateX(2.4deg) rotateY(-3.4deg)}50%{transform:rotateX(-1.2deg) rotateY(3.4deg)}}
+}
 @media(prefers-reduced-motion:reduce){.hero-card,.hero-box,.hero-big,.hero-lvup,.hero-bits i,.hero-pop{animation:none}.hero-bar i{transition:none}}
 `;
   function style() { if (document.getElementById('hero-css')) return; const s = document.createElement('style'); s.id = 'hero-css'; s.textContent = CSS; document.head.append(s); }
@@ -343,6 +352,7 @@
       + `<div class="hero-gear"><span class="hero-gear-label">Снаряжение</span>${gearHtml(hl)}</div>`
       + `<p class="hero-hint" style="margin-top:2px"><b>Как растут характеристики:</b> ${[['obs', 'замечаешь проблемы в сериях'], ['cur', 'задаёшь вопросы'], ['fan', 'придумываешь идеи'], ['craft', 'сдаёшь задания'], ['res', 'заполняешь исследования'], ['grit', 'исправляешь и доводишь до конца']].map(([k, t]) => `<span style="color:${S[k].color};vertical-align:-3px">${svg(S[k].icon, 15)}</span> ${t}`).join(' · ')}.</p>`
       + `<h3 style="font-size:22px;margin-top:16px">История</h3>${histHtml(data || [])}`;
+    tiltify(o.box);
     o.box.querySelector('.hero-x').onclick = o.close;
   }
 
@@ -409,17 +419,46 @@
   ${medal ? '<g class="av-item"><circle cx="130" cy="172" r="8" fill="#e8a33d" stroke="#5a3414" stroke-width="2"/><path d="M126 178l-3 10 7-4 7 4-3-10" fill="#9a3a1b" stroke="#5a3414" stroke-width="1.6"/></g>' : ''}
   ${magnifier ? '<g class="av-item"><circle cx="180" cy="186" r="11" fill="rgba(207,230,245,.55)" stroke="#5a3414" stroke-width="3"/><path d="M188 194l10 10" stroke="#5a3414" stroke-width="4" stroke-linecap="round"/></g>' : ''}
 </g>
-${flask ? '<g class="av-item"><path d="M34 212h8v9l11 16H23l11-16z" fill="rgba(154,58,27,.22)" stroke="#5a3414" stroke-width="2.2"/><path d="M33 212h10" stroke="#5a3414" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="232" r="2" fill="#9a3a1b"/><circle cx="44" cy="236" r="1.5" fill="#9a3a1b"/></g>' : ''}
-${bulb ? '<g class="av-bulb"><circle cx="130" cy="46" r="12" fill="#f6dc9a" stroke="#5a3414" stroke-width="2.4"/><path d="M126 57h8M127 62h6" stroke="#5a3414" stroke-width="2.4" stroke-linecap="round"/><path d="M130 28v-6M116 34l-4-4M144 34l4-4" stroke="#e8a33d" stroke-width="2.4" stroke-linecap="round"/></g>' : ''}
-${plane ? '<g class="av-plane"><path d="M36 76l38-12-18 30-6-14z" fill="#f4ead6" stroke="#5a3414" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 64l-6 16" stroke="#5a3414" stroke-width="2"/></g>' : ''}
-${lamp ? '<g class="av-item"><rect x="192" y="62" width="52" height="36" rx="2" fill="#f4ead6" stroke="#5a3414" stroke-width="2.2"/><path d="M200 74h26M200 82h34M200 90h20" stroke="#8a6a44" stroke-width="1.6" stroke-linecap="round"/><path d="M208 92l8-8 6 6" fill="none" stroke="#9a3a1b" stroke-width="1.4"/><path d="M199 62l4-5M237 62l-4-5" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/></g>' : ''}
-${robot ? '<g class="av-robot"><rect x="190" y="224" width="24" height="20" rx="6" fill="#e9eef1" stroke="#5a3414" stroke-width="2.4"/><circle cx="197" cy="233" r="2.3" fill="#3a2313"/><circle cx="206" cy="233" r="2.3" fill="#3a2313"/><path d="M194 240h15" stroke="#5a3414" stroke-width="2"/><path d="M202 224v-6" stroke="#5a3414" stroke-width="2.4"/><circle cx="202" cy="215" r="3" fill="#9a3a1b"/></g>' : ''}
-${strong ? '<g class="av-spark"><path d="M64 132l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#e8a33d"/><path d="M186 120l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z" fill="#e8a33d"/></g>' : ''}
+${flask ? '<g class="av-item" data-depth="0.4"><path d="M34 212h8v9l11 16H23l11-16z" fill="rgba(154,58,27,.22)" stroke="#5a3414" stroke-width="2.2"/><path d="M33 212h10" stroke="#5a3414" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="232" r="2" fill="#9a3a1b"/><circle cx="44" cy="236" r="1.5" fill="#9a3a1b"/></g>' : ''}
+${bulb ? '<g class="av-bulb" data-depth="0.7"><circle cx="130" cy="46" r="12" fill="#f6dc9a" stroke="#5a3414" stroke-width="2.4"/><path d="M126 57h8M127 62h6" stroke="#5a3414" stroke-width="2.4" stroke-linecap="round"/><path d="M130 28v-6M116 34l-4-4M144 34l4-4" stroke="#e8a33d" stroke-width="2.4" stroke-linecap="round"/></g>' : ''}
+${plane ? '<g class="av-plane" data-depth="0.9"><path d="M36 76l38-12-18 30-6-14z" fill="#f4ead6" stroke="#5a3414" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 64l-6 16" stroke="#5a3414" stroke-width="2"/></g>' : ''}
+${lamp ? '<g class="av-item" data-depth="0.8"><rect x="192" y="62" width="52" height="36" rx="2" fill="#f4ead6" stroke="#5a3414" stroke-width="2.2"/><path d="M200 74h26M200 82h34M200 90h20" stroke="#8a6a44" stroke-width="1.6" stroke-linecap="round"/><path d="M208 92l8-8 6 6" fill="none" stroke="#9a3a1b" stroke-width="1.4"/><path d="M199 62l4-5M237 62l-4-5" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/></g>' : ''}
+${robot ? '<g class="av-robot" data-depth="0.5"><rect x="190" y="224" width="24" height="20" rx="6" fill="#e9eef1" stroke="#5a3414" stroke-width="2.4"/><circle cx="197" cy="233" r="2.3" fill="#3a2313"/><circle cx="206" cy="233" r="2.3" fill="#3a2313"/><path d="M194 240h15" stroke="#5a3414" stroke-width="2"/><path d="M202 224v-6" stroke="#5a3414" stroke-width="2.4"/><circle cx="202" cy="215" r="3" fill="#9a3a1b"/></g>' : ''}
+${strong ? '<g class="av-spark" data-depth="0.85"><path d="M64 132l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#e8a33d"/><path d="M186 120l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z" fill="#e8a33d"/></g>' : ''}
 </svg>`;
   }
   function nextMilestone(hl) {
     const m = MILESTONES.find(([lv]) => lv > hl);
     return m ? `Следующая деталь на уровне ${m[0]} — <b>${m[1]}</b>.` : 'Мастерская открыта: герой добрался до вершины.';
+  }
+
+
+  function tiltify(root) {
+    const fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    root.querySelectorAll('.av-svg').forEach((svg) => {
+      if (svg.dataset.tilt) return;
+      svg.dataset.tilt = '1';
+      if (!fine) return;
+      const host = svg.closest('.hero-scene,.hero-detail-av,.hero-lv-scene') || svg.parentElement;
+      const layers = [...svg.querySelectorAll('[data-depth]')];
+      const move = (e) => {
+        const r = host.getBoundingClientRect();
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+        svg.style.transform = 'rotateX(' + (-ny * 7).toFixed(2) + 'deg) rotateY(' + (nx * 9).toFixed(2) + 'deg)';
+        layers.forEach((g) => {
+          const d = +g.dataset.depth || 0.5;
+          g.style.transform = 'translate(' + (nx * d * 9).toFixed(2) + 'px,' + (ny * d * 7).toFixed(2) + 'px)';
+        });
+      };
+      const reset = () => {
+        svg.style.transform = '';
+        layers.forEach((g) => { g.style.transform = ''; });
+      };
+      host.addEventListener('pointermove', move);
+      host.addEventListener('pointerleave', reset);
+      host.addEventListener('pointercancel', reset);
+    });
   }
 
   let heroShownThisPage = false;
@@ -451,6 +490,7 @@ ${strong ? '<g class="av-spark"><path d="M64 132l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" f
       mountCabinet(el, { sb, userId, name });
     });
     el.querySelector('.hero-foot .btn').onclick = () => details({ sb, userId, hero });
+    tiltify(el);
     const { data: ev } = await sb.from('hero_events').select('id,source,deltas,gears,note,created_at').eq('user_id', userId).is('seen_at', null).neq('source', 'onboarding').order('created_at').limit(200);
     if (ev && ev.length) {
       // страховка, если hero_seen не отработал: помним показанные события в браузере
