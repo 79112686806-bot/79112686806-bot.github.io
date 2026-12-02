@@ -18,7 +18,7 @@ require('../memo.js');
 require('../programs.js');
 const { coursePageHtml, coursePageStats, HomeBlocks, Memo, programsTreeHtml, programPageHtml, programPath, projectFaq } = globalThis;
 
-const FILES = ['admin.html', 'tutor.html', 'research-demo.html', 'research-frict.html', 'research-size.html', 'research-strength.html', 'research-motors.html', 'sb-client.js', 'chat.js', 'support.js', 'hero.js', 'path.js', 'world.js', 'shop.js', 'garage.js', 'paper.css', 'city.js', 'brain.js', 'sw.js', 'admin.webmanifest', 'course-page.js', 'programs.js', 'episode.js', 'home-blocks.js', 'memo.js', 'research.js', 'favicon.svg', 'lab-car.js', 'cabinet-tour.js', 'parents-letter.js'];
+const FILES = ['admin.html', 'tutor.html', 'avatar3d.html', 'research-demo.html', 'research-frict.html', 'research-size.html', 'research-strength.html', 'research-motors.html', 'sb-client.js', 'chat.js', 'support.js', 'hero.js', 'path.js', 'world.js', 'shop.js', 'garage.js', 'paper.css', 'city.js', 'brain.js', 'sw.js', 'admin.webmanifest', 'course-page.js', 'programs.js', 'episode.js', 'home-blocks.js', 'memo.js', 'research.js', 'favicon.svg', 'lab-car.js', 'cabinet-tour.js', 'parents-letter.js'];
 
 // Данные продавца — индивидуального предпринимателя (site-info.json) — для документов и подвала. Пустое поле → заметная пометка.
 const INFO = JSON.parse(readFileSync('site-info.json', 'utf8'));

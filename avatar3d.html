@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>3D-прототип героя — Инженерный клуб</title>
+<style>
+:root{--paper:#f2e4c6;--ink:#3a2313;--soft:#6d5233;--sang:#9a3a1b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:
+radial-gradient(120% 90% at 50% 0%,#f7ecd4 0%,#efdcb8 45%,#e3c99b 100%);min-height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px}
+header b{font-size:15px}
+header a{margin-left:auto;color:var(--sang);text-decoration:none;font-weight:700;font-size:13px;border:1px solid rgba(154,58,27,.4);padding:7px 12px;border-radius:20px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 16px 18px;min-height:0}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clamp(24px,4vw,34px);margin:2px 0 2px;text-align:center}
+.sub{margin:0 0 10px;color:var(--soft);font-size:13px;text-align:center;max-width:520px}
+.stage{position:relative;width:min(520px,100%);aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+background:radial-gradient(80% 70% at 50% 35%,rgba(255,250,236,.9),rgba(239,220,184,.55) 65%,rgba(214,184,140,.6));
+box-shadow:inset 0 0 60px rgba(110,58,16,.22),0 18px 40px rgba(70,35,10,.18);touch-action:none;cursor:grab}
+.stage:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;color:var(--soft);background:rgba(255,250,236,.65);padding:3px 10px;border-radius:20px;white-space:nowrap}
+.controls{width:min(520px,100%);margin-top:12px;display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row label{font-size:12px;color:var(--soft);min-width:58px}
+input[type=range]{flex:1;accent-color:var(--sang)}
+.seg{display:flex;gap:6px}
+.seg button{font:600 12px/1 inherit;padding:7px 12px;border-radius:20px;border:1px solid rgba(90,52,20,.25);background:rgba(255,252,242,.6);color:var(--soft);cursor:pointer}
+.seg button.on{background:var(--sang);border-color:var(--sang);color:#fdf3e2}
+.gearline{font-size:12px;color:var(--soft);text-align:center;min-height:18px}
+.gearline b{color:var(--sang)}
+.note{font-size:11.5px;color:var(--soft);text-align:center;margin:2px 0 0}
+@media(max-width:420px){h1{font-size:24px}.stage{aspect-ratio:1/1.05}.row label{min-width:0}}
+</style>
+</head>
+<body>
+<header><b>Инженерный клуб · 3D-прототип</b><a href="/">← На сайт</a></header>
+<main>
+<h1>Герой-инженер в 3D</h1>
+<p class="sub">Покрутите персонажа, подвигайте уровень. Это отдельный прототип — на сайте пока живёт нарисованный герой.</p>
+<div class="stage" id="stage"><div class="hint">потяните, чтобы повернуть · нажмите на героя</div></div>
+<div class="controls">
+  <div class="row"><label for="lvl">Уровень</label><input id="lvl" type="range" min="1" max="8" value="6" step="1"><b id="lvlv">6</b></div>
+  <div class="row"><label>Герой</label><div class="seg"><button data-look="boy" class="on">Мальчик</button><button data-look="girl">Девочка</button></div></div>
+  <div class="gearline" id="gearline"></div>
+  <p class="note">2 — пояс, 3 — очки, 4 — рюкзак, 5 — чертёж, 6 — робот, 7 — плащ, 8 — мастерская</p>
+</div>
+</main>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xefdcb8, 7, 14);
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+camera.position.set(0, 1.75, 5.2);
+camera.lookAt(0, 1.05, 0);
+
+const hemi = new THREE.HemisphereLight(0xfff6df, 0x8a6a44, 1.1);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff1d6, 2.1);
+key.position.set(2.5, 4, 3);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.near = 1; key.shadow.camera.far = 12;
+key.shadow.camera.left = -3; key.shadow.camera.right = 3;
+key.shadow.camera.top = 4; key.shadow.camera.bottom = -1;
+key.shadow.radius = 4;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffd9a0, 0.8);
+rim.position.set(-3, 2.5, -2);
+scene.add(rim);
+
+const MAT = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.88, metalness: 0, flatShading: true, ...extra });
+const SKIN = MAT(0xf3c9a4), HAIR = MAT(0x5a3414), APRON = MAT(0x8a3b1f), SHIRT = MAT(0xf0dcb4);
+const BOOT = MAT(0x3a2313), METAL = MAT(0xb9c0cb, { metalness: 0.5, roughness: 0.4 }), GOLD = MAT(0xc9a227, { metalness: 0.4, roughness: 0.5 });
+const GLASS = new THREE.MeshStandardMaterial({ color: 0xcfe6f5, transparent: true, opacity: 0.55, roughness: 0.2, metalness: 0.1 });
+const CAPE = MAT(0x9a3a1b, { side: THREE.DoubleSide });
+
+function mesh(geo, mat, p = {}, parent) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(p.x || 0, p.y || 0, p.z || 0);
+  m.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0);
+  m.scale.set(p.sx || 1, p.sy || 1, p.sz || 1);
+  m.castShadow = true; m.receiveShadow = true;
+  (parent || scene).add(m);
+  return m;
+}
+
+// подиум
+const podium = mesh(new THREE.CylinderGeometry(1.12, 1.2, 0.18, 40), MAT(0xe6cfa4), { y: 0.09 });
+const rimP = mesh(new THREE.TorusGeometry(1.16, 0.035, 8, 48), MAT(0xb08a5a), { y: 0.18, rx: Math.PI / 2 });
+const shadowPlane = mesh(new THREE.CircleGeometry(1.55, 48), new THREE.ShadowMaterial({ opacity: 0.22 }), { y: 0.19, rx: -Math.PI / 2 });
+shadowPlane.receiveShadow = true; shadowPlane.castShadow = false;
+
+const G = new THREE.Group();
+G.position.y = 0.18;
+scene.add(G);
+
+// ноги и обувь
+const legL = mesh(new THREE.CapsuleGeometry(0.085, 0.42, 4, 8), BOOT, { x: -0.15, y: 0.42 }, G);
+const legR = mesh(new THREE.CapsuleGeometry(0.085, 0.42, 4, 8), BOOT, { x: 0.15, y: 0.42 }, G);
+mesh(new THREE.BoxGeometry(0.22, 0.12, 0.32), BOOT, { x: -0.15, y: 0.07, z: 0.04 }, G);
+mesh(new THREE.BoxGeometry(0.22, 0.12, 0.32), BOOT, { x: 0.15, y: 0.07, z: 0.04 }, G);
+
+// туловище
+const body = mesh(new THREE.CapsuleGeometry(0.33, 0.46, 6, 12), APRON, { y: 1.02 }, G);
+mesh(new THREE.CapsuleGeometry(0.30, 0.10, 4, 10), SHIRT, { y: 1.34 }, G);
+// воротник
+mesh(new THREE.TorusGeometry(0.15, 0.035, 6, 16), SHIRT, { y: 1.40, rx: Math.PI / 2 }, G);
+
+// руки
+function arm(side) {
+  const grp = new THREE.Group();
+  grp.position.set(0.33 * side, 1.30, 0);
+  G.add(grp);
+  const up = mesh(new THREE.CapsuleGeometry(0.075, 0.30, 4, 8), APRON, { y: -0.18, rz: 0.18 * side }, grp);
+  const hand = mesh(new THREE.SphereGeometry(0.095, 10, 8), SKIN, { y: -0.42 }, grp);
+  return { grp, up, hand };
+}
+const armL = arm(-1), armR = arm(1);
+
+// голова
+const head = mesh(new THREE.SphereGeometry(0.32, 24, 18), SKIN, { y: 1.70 }, G);
+const hairCap = mesh(new THREE.SphereGeometry(0.325, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), HAIR, { y: 1.72, z: -0.02 }, G);
+const hairBack = mesh(new THREE.SphereGeometry(0.30, 20, 14, 0, Math.PI, Math.PI * 0.35, Math.PI * 0.45), HAIR, { y: 1.63, z: -0.13, ry: Math.PI }, G);
+const girlHairL = mesh(new THREE.CapsuleGeometry(0.07, 0.34, 4, 8), HAIR, { x: -0.29, y: 1.52, z: -0.02, rz: 0.12 }, G);
+const girlHairR = mesh(new THREE.CapsuleGeometry(0.07, 0.34, 4, 8), HAIR, { x: 0.29, y: 1.52, z: -0.02, rz: -0.12 }, G);
+const bow = mesh(new THREE.SphereGeometry(0.06, 10, 8), MAT(0x9a3a1b), { x: 0.31, y: 1.60, z: 0.10 }, G);
+girlHairL.visible = girlHairR.visible = bow.visible = false;
+
+// лицо
+const eyeL = mesh(new THREE.SphereGeometry(0.035, 10, 8), MAT(0x3a2313), { x: -0.11, y: 1.72, z: 0.295 }, G);
+const eyeR = mesh(new THREE.SphereGeometry(0.035, 10, 8), MAT(0x3a2313), { x: 0.11, y: 1.72, z: 0.295 }, G);
+mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 12, Math.PI), MAT(0x3a2313), { y: 1.61, z: 0.30, rx: Math.PI }, G); // улыбка
+
+// очки
+const goggles = new THREE.Group();
+goggles.visible = false; G.add(goggles);
+mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), HAIR, { x: -0.115, y: 1.72, z: 0.30 }, goggles);
+mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), HAIR, { x: 0.115, y: 1.72, z: 0.30 }, goggles);
+mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 18), GLASS, { x: -0.115, y: 1.72, z: 0.305 }, goggles);
+mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 18), GLASS, { x: 0.115, y: 1.72, z: 0.305 }, goggles);
+mesh(new THREE.BoxGeometry(0.06, 0.02, 0.02), HAIR, { y: 1.72, z: 0.30 }, goggles);
+mesh(new THREE.BoxGeometry(0.26, 0.02, 0.02), HAIR, { y: 1.74, z: 0.16, ry: 0.1 }, goggles);
+
+// пояс
+const belt = new THREE.Group(); belt.visible = false; G.add(belt);
+mesh(new THREE.TorusGeometry(0.335, 0.045, 8, 24), HAIR, { y: 0.94, rx: Math.PI / 2 }, belt);
+mesh(new THREE.BoxGeometry(0.12, 0.10, 0.06), GOLD, { z: 0.335, y: 0.94 }, belt);
+mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.22, 8), METAL, { x: 0.22, y: 0.86, z: 0.30, rz: 0.7 }, belt);
+
+// медаль
+const medal = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 16), GOLD, { z: 0.335, y: 1.20, rx: Math.PI / 2 }, G);
+medal.visible = false;
+
+// рюкзак
+const backpack = new THREE.Group(); backpack.visible = false; G.add(backpack);
+mesh(new THREE.BoxGeometry(0.28, 0.42, 0.20), MAT(0x7d5a2e), { z: -0.36, y: 1.05 }, backpack);
+mesh(new THREE.BoxGeometry(0.24, 0.10, 0.02), SHIRT, { z: -0.47, y: 1.15 }, backpack);
+
+// плащ
+const cape = new THREE.Group(); cape.visible = false; G.add(cape);
+const capeGeo = new THREE.PlaneGeometry(0.85, 1.05, 6, 6);
+const cp = capeGeo.attributes.position;
+for (let i = 0; i < cp.count; i++) {
+  const x = cp.getX(i), y = cp.getY(i);
+  cp.setZ(i, Math.abs(x) * 0.18 + (0.5 - y) * 0.06);
+}
+capeGeo.computeVertexNormals();
+mesh(capeGeo, CAPE, { y: 1.05, z: -0.34, rx: 0.06 }, cape);
+
+// лупа в руке
+const magnifier = new THREE.Group(); magnifier.visible = false; armR.grp.add(magnifier);
+mesh(new THREE.TorusGeometry(0.10, 0.018, 8, 18), METAL, { y: -0.48, z: 0.10 }, magnifier);
+mesh(new THREE.CircleGeometry(0.085, 18), GLASS, { y: -0.48, z: 0.10 }, magnifier);
+mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.16, 8), HAIR, { y: -0.62, z: 0.10 }, magnifier);
+
+// робот
+const robot = new THREE.Group(); robot.visible = false; scene.add(robot);
+robot.position.set(0.78, 0.30, 0.42);
+mesh(new THREE.BoxGeometry(0.26, 0.22, 0.20), MAT(0xe9eef1), { y: 0.1 }, robot);
+mesh(new THREE.SphereGeometry(0.028, 10, 8), MAT(0x3a2313), { x: -0.06, y: 0.12, z: 0.11 }, robot);
+mesh(new THREE.SphereGeometry(0.028, 10, 8), MAT(0x3a2313), { x: 0.06, y: 0.12, z: 0.11 }, robot);
+mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 6), METAL, { y: 0.25 }, robot);
+mesh(new THREE.SphereGeometry(0.03, 10, 8), MAT(0x9a3a1b), { y: 0.30 }, robot);
+
+// колба
+const flask = new THREE.Group(); flask.visible = false; scene.add(flask);
+flask.position.set(-0.76, 0.28, 0.36);
+mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.10, 12), GLASS, { y: 0.16 }, flask);
+mesh(new THREE.ConeGeometry(0.11, 0.18, 12), GLASS, { y: 0.02, rx: Math.PI }, flask);
+mesh(new THREE.SphereGeometry(0.035, 10, 8), MAT(0x9a3a1b), { y: 0.05 }, flask);
+
+// лампочка
+const bulb = new THREE.Group(); bulb.visible = false; scene.add(bulb);
+bulb.position.set(0, 2.42, 0);
+mesh(new THREE.SphereGeometry(0.12, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf6dc9a, emissive: 0xe8a33d, emissiveIntensity: 0.8, roughness: 0.5 }), {}, bulb);
+mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 10), METAL, { y: -0.14 }, bulb);
+const bulbLight = new THREE.PointLight(0xffd58a, 0.6, 2.2, 2);
+bulb.add(bulbLight);
+
+// бумажный самолётик
+const plane = new THREE.Group(); plane.visible = false; scene.add(plane);
+plane.position.set(-0.95, 2.0, 0.15);
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.Float32BufferAttribute([0,0,0, 0.38,0.05,-0.08, 0.10,0.16,0.10, 0,0,0, 0.10,0.16,0.10, 0.38,0.05,-0.08], 3));
+pGeo.computeVertexNormals();
+mesh(pGeo, new THREE.MeshStandardMaterial({ color: 0xf4ead6, side: THREE.DoubleSide, roughness: 0.9, flatShading: true }), {}, plane);
+
+// чертёж на стене
+const blueprint = new THREE.Group(); blueprint.visible = false; scene.add(blueprint);
+blueprint.position.set(0.95, 1.95, -0.55);
+blueprint.rotation.set(0.1, -0.35, -0.04);
+mesh(new THREE.PlaneGeometry(0.72, 0.50), MAT(0xf4ead6), {}, blueprint);
+const bLines = new THREE.Group(); blueprint.add(bLines);
+for (let i = 0; i < 4; i++) mesh(new THREE.BoxGeometry(0.42 - i * 0.05, 0.008, 0.002), MAT(0x8a6a44), { x: -0.08, y: 0.14 - i * 0.08, z: 0.003 }, bLines);
+mesh(new THREE.BoxGeometry(0.001, 0.001, 0.001), MAT(0x8a6a44), {}, bLines);
+for (const dx of [-0.28, 0.28]) mesh(new THREE.BoxGeometry(0.06, 0.02, 0.01), GOLD, { x: dx, y: 0.25, z: 0.01 }, blueprint);
+
+// мастерская на стене (уровень 8)
+const workshop = new THREE.Group(); workshop.visible = false; scene.add(workshop);
+workshop.position.set(-1.02, 2.15, -0.55);
+workshop.rotation.set(0.06, 0.32, 0.02);
+mesh(new THREE.BoxGeometry(0.78, 0.05, 0.20), MAT(0x7d5a2e), {}, workshop);
+mesh(new THREE.BoxGeometry(0.05, 0.16, 0.16), MAT(0x7d5a2e), { x: -0.34, y: -0.08 }, workshop);
+mesh(new THREE.BoxGeometry(0.05, 0.16, 0.16), MAT(0x7d5a2e), { x: 0.34, y: -0.08 }, workshop);
+mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 8), METAL, { x: -0.22, y: 0.12, z: 0.02 }, workshop);
+mesh(new THREE.BoxGeometry(0.10, 0.07, 0.03), METAL, { x: -0.22, y: 0.24, z: 0.02 }, workshop);
+mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 10), MAT(0x9a3a1b), { x: 0.06, y: 0.10, z: 0.02 }, workshop);
+mesh(new THREE.BoxGeometry(0.12, 0.10, 0.06), MAT(0xe9eef1), { x: 0.26, y: 0.10, z: 0.02 }, workshop);
+
+// искры
+const sparks = [];
+for (let i = 0; i < 7; i++) {
+  const s = mesh(new THREE.TetrahedronGeometry(0.035), MAT(0xe8a33d), { x: (Math.random() - 0.5) * 1.6, y: 0.4 + Math.random() * 1.6, z: (Math.random() - 0.5) * 0.9 });
+  s.visible = false; sparks.push(s);
+}
+
+// --- состояние и уровни ---
+const state = { level: 6, look: 'boy', yaw: 0, targetYaw: 0, wave: 0, blink: 0, last: performance.now() / 1000 };
+const GEAR = [
+  [2, 'пояс с инструментами', belt],
+  [3, 'защитные очки', goggles],
+  [4, 'рюкзак инженера', backpack],
+  [5, 'чертёж на стене', blueprint],
+  [6, 'робот-помощник', robot],
+  [7, 'плащ изобретателя', cape],
+  [8, 'своя мастерская', workshop],
+];
+const popMap = new Map();
+
+function setGear(obj, on, t) {
+  if (!obj) return;
+  if (obj.visible === on) return;
+  obj.visible = on;
+  if (on) { obj.scale.setScalar(0.01); popMap.set(obj, t); }
+}
+function apply() {
+  const t = performance.now() / 1000;
+  const lvl = state.level;
+  setGear(belt, lvl >= 2, t);
+  setGear(goggles, lvl >= 3, t);
+  setGear(backpack, lvl >= 4, t);
+  setGear(blueprint, lvl >= 5, t);
+  setGear(robot, lvl >= 6, t);
+  setGear(cape, lvl >= 7, t);
+  setGear(workshop, lvl >= 8, t);
+  setGear(medal, lvl >= 2, t);
+  setGear(magnifier, true, t);
+  setGear(flask, true, t);
+  setGear(bulb, true, t);
+  setGear(plane, true, t);
+  sparks.forEach((s) => setGear(s, lvl >= 5, t));
+  girlHairL.visible = girlHairR.visible = bow.visible = state.look === 'girl';
+  document.getElementById('lvlv').textContent = String(lvl);
+  const next = GEAR.find(([n]) => n > lvl);
+  document.getElementById('gearline').innerHTML = next ? `Следующая деталь на уровне ${next[0]} — <b>${next[1]}</b>` : 'Мастерская открыта: герой на вершине';
+}
+apply();
+
+// управление
+const lvl = document.getElementById('lvl');
+lvl.addEventListener('input', () => { state.level = +lvl.value; apply(); });
+document.querySelectorAll('[data-look]').forEach((b) => b.onclick = () => {
+  state.look = b.dataset.look;
+  document.querySelectorAll('[data-look]').forEach((x) => x.classList.toggle('on', x === b));
+  apply();
+});
+
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, yaw: state.targetYaw }; renderer.domElement.setPointerCapture(e.pointerId); });
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  state.targetYaw = drag.yaw + (e.clientX - drag.x) * 0.01;
+});
+renderer.domElement.addEventListener('pointerup', () => { drag = null; });
+renderer.domElement.addEventListener('pointercancel', () => { drag = null; });
+renderer.domElement.addEventListener('click', () => { state.wave = performance.now() / 1000; });
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height;
+  camera.fov = r.width < 430 ? 38 : 34;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+function animate(now) {
+  requestAnimationFrame(animate);
+  const t = now / 1000;
+  const dt = Math.min(0.05, t - state.last); state.last = t;
+
+  state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 8);
+  G.rotation.y = state.yaw + Math.sin(t * 0.35) * 0.03;
+
+  const bob = Math.sin(t * 1.6) * 0.018;
+  G.position.y = 0.18 + bob;
+  head.position.y = 1.70 + bob * 0.4;
+  armL.grp.rotation.z = Math.sin(t * 1.4) * 0.05;
+  armR.grp.rotation.z = -Math.sin(t * 1.4) * 0.05;
+
+  // взмах
+  if (state.wave) {
+    const k = Math.min(1, (t - state.wave) / 0.9);
+    if (k < 1) armR.grp.rotation.z = -0.9 - Math.sin(k * Math.PI * 4) * 0.5;
+    else state.wave = 0;
+  }
+  // моргание
+  const blinkPhase = t % 3.6;
+  const closed = blinkPhase > 3.4 && blinkPhase < 3.5 ? 0.12 : 1;
+  eyeL.scale.y = eyeR.scale.y = closed;
+
+  // новые детали «выпрыгивают»
+  for (const [obj, at] of popMap) {
+    const k = Math.min(1, (t - at) / 0.55);
+    obj.scale.setScalar(Math.max(0.01, easeOutBack(k)));
+    if (k >= 1) popMap.delete(obj);
+  }
+
+  cape.rotation.x = 0.06 + Math.sin(t * 1.2) * 0.03;
+  plane.position.y = 2.0 + Math.sin(t * 1.1) * 0.06;
+  plane.rotation.z = -0.08 + Math.sin(t * 0.9) * 0.05;
+  bulb.rotation.y = t * 0.6;
+  bulbLight.intensity = 0.5 + Math.sin(t * 2) * 0.15;
+  sparks.forEach((s, i) => { s.rotation.y = t * (1 + i * 0.2); s.position.y += Math.sin(t * 2 + i) * 0.0006; });
+
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) state.last = performance.now() / 1000; });
+</script>
+</body>
+</html>
