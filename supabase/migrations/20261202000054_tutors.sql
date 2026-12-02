@@ -27,9 +27,9 @@ alter table public.tutor_students enable row level security;
 create or replace function public.tutor_students()
 returns table (student_id uuid, name text, email text, contact text, submitted int, approved int)
 language sql stable security definer set search_path = '' as $$
-  select s.id, p.student_name, u.email, p.contact,
-    (select count(*) from public.lesson_progress lp where lp.user_id = s.id and lp.status = 'submitted')::int,
-    (select count(*) from public.lesson_progress lp where lp.user_id = s.id and lp.status = 'approved')::int
+  select p.id, p.student_name, u.email, p.contact,
+    (select count(*) from public.lesson_progress lp where lp.user_id = p.id and lp.status = 'submitted')::int,
+    (select count(*) from public.lesson_progress lp where lp.user_id = p.id and lp.status = 'approved')::int
   from public.tutor_students ts
   join public.profiles p on p.id = ts.student_id
   join auth.users u on u.id = ts.student_id
