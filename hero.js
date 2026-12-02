@@ -159,6 +159,57 @@
 }
 @media(min-width:701px) and (max-width:1000px){.hero-skills{grid-template-columns:1fr 1fr}}
 
+/* ---------- Снаряжение, выбор героя, компактная карточка ---------- */
+.hero-skills{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hero-look{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.hero-look button{font:600 11.5px/1 Manrope,Arial,sans-serif;color:var(--ink-soft);background:rgba(255,252,242,.5);border:1px solid rgba(90,52,20,.22);border-radius:20px;padding:5px 10px;cursor:pointer}
+.hero-look button.on{background:var(--sanguine);border-color:var(--sanguine);color:#fdf3e2}
+.hero-skill{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:1px;align-items:center}
+.hero-skill .ic{grid-row:1 / span 2}
+.hero-skill b{grid-column:2;min-width:0;font-size:12.5px;line-height:1.15;white-space:normal;overflow:visible;overflow-wrap:break-word}
+.hero-skill em{grid-column:2;font-size:11px;line-height:1.1}
+.hero-gear{display:flex;align-items:center;gap:6px;margin:0 0 10px;overflow-x:auto;padding:1px 0 3px;scrollbar-width:none}
+.hero-gear::-webkit-scrollbar{display:none}
+.hero-gear-label{flex:none;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-right:2px}
+.hero-gear-item{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px dashed rgba(90,52,20,.3);color:rgba(90,52,20,.35);background:rgba(255,252,242,.35)}
+.hero-gear-item svg{width:16px;height:16px}
+.hero-gear-item.on{border-style:solid;border-color:rgba(154,58,27,.5);color:var(--sanguine);background:rgba(232,163,61,.14);box-shadow:0 0 0 2px rgba(242,228,196,.5)}
+.hero-detail{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:center;margin:6px 0 8px}
+.hero-detail-av .av-svg{max-height:200px}
+.hero-lv-scene{display:grid;place-items:center;margin:4px 0 0}
+.hero-lv-scene .av-svg{max-height:180px;width:auto}
+.hero-lvup{text-align:center}
+@media(max-width:1000px){.hero-skills{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+  .hero-card--avatar{padding:14px!important;gap:10px}
+  .hero-scene{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:10px 12px;padding:0 0 8px;margin-bottom:8px;min-height:0;border-right:0;border-bottom:1px dashed rgba(90,52,20,.25)}
+  .hero-scene .av-stage{grid-row:1 / span 2}
+  .av-svg{max-height:150px;width:auto;margin:0 auto}
+  .hero-scene-meta{flex-direction:column;align-items:flex-start;gap:2px;margin:0}
+  .hero-scene-meta b{font-size:18px}
+  .hero-scene-meta span{font-size:11.5px}
+  .hero-look{grid-column:2;justify-content:flex-start;margin:0}
+  .hero-look button{padding:4px 8px;font-size:10.5px}
+  .hero-side .hero-name{font-size:20px;margin-bottom:0}
+  .hero-side .hero-sub{font-size:12.5px;line-height:1.4;margin-bottom:8px}
+  .hero-skills{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .hero-skill{padding:5px 7px;grid-template-columns:20px minmax(0,1fr);column-gap:6px}
+  .hero-skill .ic{width:20px;height:20px}
+  .hero-skill .ic svg{width:13px;height:13px}
+  .hero-skill b{font-size:11.5px;line-height:1.1}
+  .hero-skill em{font-size:10.5px}
+  .hero-gear{margin-bottom:8px}
+  .hero-gear-item{width:24px;height:24px}
+  .hero-gear-item svg{width:14px;height:14px}
+  .hero-foot span{display:none}
+  .hero-foot .btn{width:100%;text-align:center}
+  .hero-lv-scene .av-svg{max-height:140px}
+  .hero-detail{grid-template-columns:1fr;gap:8px}
+  .hero-detail-av .av-svg{max-height:140px}
+}
+
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 10px}
+.hero-chips .hero-chip{font-size:13px;padding:4px 10px}
 @media(prefers-reduced-motion:reduce){.hero-card,.hero-box,.hero-big,.hero-lvup,.hero-bits i,.hero-pop{animation:none}.hero-bar i{transition:none}}
 `;
   function style() { if (document.getElementById('hero-css')) return; const s = document.createElement('style'); s.id = 'hero-css'; s.textContent = CSS; document.head.append(s); }
@@ -261,10 +312,13 @@
     const ups = keys.filter((k) => level(after[k]).lv > level(before[k]).lv);
     const notes = events.filter((e) => e.source === 'teacher' && e.note);
     const teacher = events.some((e) => e.source === 'teacher');
+    const lvB = heroLevel(total(before)), lvA = heroLevel(total(after));
+    const newGear = MILESTONES.filter(([lv]) => lv > lvB && lv <= lvA);
     const o = overlay(`${xp > 0 ? `<span class="hero-bits" aria-hidden="true">${bits()}</span>` : ''}<button class="hero-x" aria-label="Закрыть">×</button>`
       + `<h3>${teacher ? 'Преподаватель оценил твою работу' : xp >= 0 ? 'Новые очки героя!' : 'Очки героя изменились'}</h3>`
       + `<p class="hero-big">${xp >= 0 ? '+' + xp : '−' + Math.abs(xp)} ${plural(xp, 'очко', 'очка', 'очков')}</p>`
-      + `<div class="hero-gain">${keys.map((k) => statRow(k, after[k], { cls: sum[k] > 0 ? 'up' : 'down', text: sign(sum[k]) }, level(before[k]).lv < level(after[k]).lv ? 0 : level(before[k]).pct)).join('')}</div>`
+      + (newGear.length ? `<div class="hero-lv-scene">${avatarSvg(after, lvA, lookOf(after.user_id))}</div><div class="hero-lvup">🎉 Новая деталь: ${newGear.map((x) => x[1]).join(', ')}!</div>` : '')
+      + `<div class="hero-chips">${keys.map((k) => `<span class="hero-chip${sum[k] < 0 ? ' down' : ''}" style="--c:${S[k].color}">${sign(sum[k])} ${S[k].name}</span>`).join('')}</div>`
       + notes.map((e) => `<div class="hero-note">💬 ${esc(e.note)}</div>`).join('')
       + (ups.length ? `<div class="hero-lvup">🎉 Новый уровень: ${ups.map((k) => `${S[k].name} — ${level(after[k]).lv}`).join(', ')}!</div>` : '')
       + (xp < 0 ? '<p class="hero-hint">Шутить — весело, но очки дают за настоящие ответы. В следующий раз получится!</p>' : '')
@@ -282,9 +336,11 @@
     const o = overlay('<p class="hero-hint">Загрузка…</p>');
     let { data, error } = await sb.from('hero_events').select('source,deltas,gears,note,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(40);
     if (error) ({ data } = await sb.from('hero_events').select('source,deltas,note,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(40));
+    const hl = heroLevel(total(hero)), look = lookOf(userId);
     o.box.innerHTML = `<button class="hero-x" aria-label="Закрыть">×</button><h3>Мой герой-инженер</h3><p class="hero-hint">Характеристики растут от серий, заданий, исследований и вопросов. Преподаватель тоже ставит оценки — плюсы, а иногда и минусы.</p>`
-      + `<div class="hero-gain">${KEYS.map((k) => statRow(k, hero[k], { text: `ур. ${level(hero[k]).lv} · ${hero[k] | 0}` })).join('')}</div>`
-      + `<p class="hero-hint" style="margin-top:14px"><b>Как растут характеристики:</b> ${[['obs', 'замечаешь проблемы в сериях'], ['cur', 'задаёшь вопросы'], ['fan', 'придумываешь идеи'], ['craft', 'сдаёшь задания'], ['res', 'заполняешь исследования'], ['grit', 'исправляешь и доводишь до конца']].map(([k, t]) => `<span style="color:${S[k].color};vertical-align:-3px">${svg(S[k].icon, 15)}</span> ${t}`).join(' · ')}.</p>`
+      + `<div class="hero-detail"><div class="hero-detail-av">${avatarSvg(hero, hl, look)}</div><div><strong class="hero-name">Уровень ${hl} · ${total(hero)} опыта</strong><div class="hero-skills">${KEYS.map((k) => `<div class="hero-skill${level(hero[k]).lv >= 3 ? ' lv-up' : ''}" style="--c:${S[k].color}"><span class="ic">${svg(S[k].icon)}</span><b>${S[k].name}</b><em>ур. ${level(hero[k]).lv}</em></div>`).join('')}</div></div></div>`
+      + `<div class="hero-gear"><span class="hero-gear-label">Снаряжение</span>${gearHtml(hl)}</div>`
+      + `<p class="hero-hint" style="margin-top:2px"><b>Как растут характеристики:</b> ${[['obs', 'замечаешь проблемы в сериях'], ['cur', 'задаёшь вопросы'], ['fan', 'придумываешь идеи'], ['craft', 'сдаёшь задания'], ['res', 'заполняешь исследования'], ['grit', 'исправляешь и доводишь до конца']].map(([k, t]) => `<span style="color:${S[k].color};vertical-align:-3px">${svg(S[k].icon, 15)}</span> ${t}`).join(' · ')}.</p>`
       + `<h3 style="font-size:22px;margin-top:16px">История</h3>${histHtml(data || [])}`;
     o.box.querySelector('.hero-x').onclick = o.close;
   }
@@ -301,7 +357,21 @@
     [7, 'плащ изобретателя'],
     [8, 'своя мастерская'],
   ];
-  function avatarSvg(hero, hl) {
+  const GEAR_ICON = {
+    2: '<path d="M4 13l7-7 3 3-7 7z"/><path d="M3 15l2 2M12 4l2 2"/><circle cx="14" cy="15" r="3"/>',
+    3: '<circle cx="7" cy="10" r="3.6"/><circle cx="15" cy="10" r="3.6"/><path d="M10.6 10h.8M3 9h1.5M17.5 9H19"/>',
+    4: '<rect x="5" y="7" width="12" height="11" rx="3"/><path d="M9 7V5h4v2M9 12h4M9 15h3"/>',
+    5: '<rect x="4" y="4" width="14" height="12" rx="1.5"/><path d="M7 8h8M7 11h6M7 14h3"/><path d="M6 4l1-2M16 4l1-2"/>',
+    6: '<rect x="5" y="7" width="12" height="10" rx="3"/><circle cx="8.5" cy="11.5" r="1.2"/><circle cx="13.5" cy="11.5" r="1.2"/><path d="M9 14.5h4M11 7V5"/><circle cx="11" cy="4" r="1.5"/>',
+    7: '<path d="M7 4l3 4 2-3 3 5-2 10-6-4-2-6z"/><path d="M9 10l2 3"/>',
+    8: '<path d="M3 18V9l6-4 6 4v9"/><path d="M7 18v-5h4v5M14 12h2M14 15h2"/>',
+  };
+  const gearHtml = (hl) => MILESTONES.map(([lv, name]) => `<span class="hero-gear-item${hl >= lv ? ' on' : ''}" title="${name}${hl >= lv ? '' : ' — откроется на уровне ' + lv}"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GEAR_ICON[lv] || ''}</svg></span>`).join('');
+  function lookOf(userId) {
+    try { return localStorage.getItem('heroLook:' + userId) || 'boy'; } catch (e) { return 'boy'; }
+  }
+  function avatarSvg(hero, hl, look = 'boy') {
+    const girl = look === 'girl';
     const L = (k) => level(hero[k]).lv;
     const belt = hl >= 2 || L('craft') >= 2;
     const goggles = hl >= 3 || L('obs') >= 3;
@@ -318,7 +388,7 @@
     return `<svg class="av-svg" viewBox="0 0 260 280" role="img" aria-label="Герой-инженер, уровень ${hl}">
 <ellipse cx="130" cy="254" rx="88" ry="10" fill="rgba(90,52,20,.16)"/>
 <g class="av-bob">
-  ${cape ? '<path d="M100 150q-30 60-22 86 22 8 36-6l-6-70z" fill="#9a3a1b" opacity=".92"/><path d="M160 150q30 60 22 86-22 8-36-6l6-70z" fill="#7d2c12" opacity=".92"/>' : ''}
+  ${cape ? '<path d="M102 146q-42 44-34 98 30 10 50-8l-6-86z" fill="#9a3a1b" opacity=".95"/><path d="M158 146q42 44 34 98-30 10-50-8l6-86z" fill="#7d2c12" opacity=".95"/>' : ''}
   ${backpack ? '<rect x="164" y="152" width="26" height="46" rx="9" fill="#7d5a2e" stroke="#5a3414" stroke-width="2.5"/><path d="M168 168h18M168 180h18" stroke="#f0dcb4" stroke-width="2.4" stroke-linecap="round"/>' : ''}
   <path d="M116 198v44" stroke="#5a3414" stroke-width="13" stroke-linecap="round"/>
   <path d="M144 198v44" stroke="#5a3414" stroke-width="13" stroke-linecap="round"/>
@@ -330,7 +400,7 @@
   <circle cx="86" cy="189" r="7" fill="#f3c9a4" stroke="#5a3414" stroke-width="2"/>
   <circle cx="174" cy="189" r="7" fill="#f3c9a4" stroke="#5a3414" stroke-width="2"/>
   <circle cx="130" cy="108" r="30" fill="#f3c9a4" stroke="#5a3414" stroke-width="2.5"/>
-  <path d="M100 104q6-36 30-36t30 36q-12-16-30-16t-30 16z" fill="#5a3414"/>
+  ${girl ? '<path d="M100 104q6-36 30-36t30 36q-12-16-30-16t-30 16z" fill="#5a3414"/><path d="M101 100q-7 28-3 50M159 100q7 28 3 50" stroke="#5a3414" stroke-width="9" stroke-linecap="round"/><circle cx="163" cy="124" r="4.5" fill="#9a3a1b"/>' : '<path d="M100 104q6-36 30-36t30 36q-12-16-30-16t-30 16z" fill="#5a3414"/>'}
   <circle cx="120" cy="109" r="2.6" fill="#3a2313"/><circle cx="140" cy="109" r="2.6" fill="#3a2313"/>
   <path d="M122 120q8 6 16 0" stroke="#3a2313" stroke-width="2" fill="none" stroke-linecap="round"/>
   ${goggles ? '<g class="av-item"><path d="M100 101h60" stroke="#5a3414" stroke-width="5" stroke-linecap="round"/><circle cx="117" cy="104" r="10" fill="#cfe6f5" stroke="#5a3414" stroke-width="2.5"/><circle cx="143" cy="104" r="10" fill="#cfe6f5" stroke="#5a3414" stroke-width="2.5"/><path d="M127 104h6" stroke="#5a3414" stroke-width="2.5"/></g>' : ''}
@@ -364,13 +434,21 @@ ${strong ? '<g class="av-spark"><path d="M64 132l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" f
       return;
     }
     const t = total(hero), hl = heroLevel(t);
+    const look = lookOf(userId);
     el.innerHTML = `<div class="feature hero-card hero-card--avatar">
-      <div class="hero-scene"><div class="av-stage">${avatarSvg(hero, hl)}</div>
-        <div class="hero-scene-meta"><b>Уровень ${hl}</b><span>${t} ${plural(t, 'очко', 'очка', 'очков')} опыта</span></div></div>
+      <div class="hero-scene"><div class="av-stage">${avatarSvg(hero, hl, look)}</div>
+        <div class="hero-scene-meta"><b>Уровень ${hl}</b><span>${t} ${plural(t, 'очко', 'очка', 'очков')} опыта</span></div>
+        <div class="hero-look"><button type="button" data-look="boy" class="${look === 'boy' ? 'on' : ''}">Мальчик</button><button type="button" data-look="girl" class="${look === 'girl' ? 'on' : ''}">Девочка</button></div>
+      </div>
       <div class="hero-side"><strong class="hero-name">${name ? esc(name) : 'Герой-инженер'}</strong>
         <p class="hero-sub">${nextMilestone(hl)}</p>
         <div class="hero-skills">${KEYS.map((k) => `<div class="hero-skill${level(hero[k]).lv >= 3 ? ' lv-up' : ''}" style="--c:${S[k].color}"><span class="ic">${svg(S[k].icon)}</span><b>${S[k].name}</b><em>ур. ${level(hero[k]).lv}</em></div>`).join('')}</div>
+        <div class="hero-gear"><span class="hero-gear-label">Снаряжение</span>${gearHtml(hl)}</div>
         <div class="hero-foot"><span>Герой растёт от серий, заданий, исследований и оценок преподавателя.</span><button type="button" class="btn">Мой герой →</button></div></div></div>`;
+    el.querySelectorAll('[data-look]').forEach((b) => b.onclick = () => {
+      try { localStorage.setItem('heroLook:' + userId, b.dataset.look); } catch (e) {}
+      mountCabinet(el, { sb, userId, name });
+    });
     el.querySelector('.hero-foot .btn').onclick = () => details({ sb, userId, hero });
     const { data: ev } = await sb.from('hero_events').select('id,source,deltas,gears,note,created_at').eq('user_id', userId).is('seen_at', null).neq('source', 'onboarding').order('created_at').limit(200);
     if (ev && ev.length) {
