@@ -1320,6 +1320,10 @@ body.no-fab .ask-fab{display:none}
 .pl-open .ic svg{width:15px;height:15px}
 .pl-open small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
 @media(max-width:560px){.pl-open{width:100%;justify-content:center;text-align:center}}
+
+/* «Как всё устроено» в подвале кабинета — обычная ссылка, а не кнопка браузера */
+.cab-foot .cab-tour-link{font:inherit;color:var(--sanguine);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cab-foot .cab-tour-link:hover{color:var(--ink)}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -1429,7 +1433,7 @@ body.no-fab .ask-fab{display:none}
 <div class="bottom"><a class="btn primary" href="/programmy/" onclick="return go(event,'courses')">Посмотреть программы</a> <a class="btn" href="/" onclick="return go(event,'home')">Вернуться на главную</a></div></section>
 <section class="section page" id="coursesPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Программы</span></nav><h1 class="course-title">Путь инженера: от пробного занятия до своего проекта</h1><p class="section-intro">Начните с «Кто такие инженеры» — а дальше выбирайте направление, которое заинтересует ребёнка.</p><p class="pl-reopen"><button type="button" class="pl-open" onclick="window.ParentsLetter&&ParentsLetter.show(true)">
 <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></span>
-<span>Письмо для родителей<small>три формата и цены</small></span></button></p><div class="courses" id="courseGrid"></div><div class="bottom"><a class="btn primary" href="/" onclick="return go(event,'home')">Вернуться на главную</a></div></section>
+<span>Письмо для родителей<small>три формата — как выбрать</small></span></button></p><div class="courses" id="courseGrid"></div><div class="bottom"><a class="btn primary" href="/" onclick="return go(event,'home')">Вернуться на главную</a></div></section>
 <section class="section page" id="helpPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Помощь</span></nav><h1 class="course-title">Помощь родителям</h1><p class="help-lead">Короткие ответы: как записаться, войти в кабинет и как проходит учёба. Не нашли ответ — <a href="#" onclick="Support.open({from:'помощь'});return false">напишите нам</a>, ответим в чате.</p>
 <nav class="help-jump" aria-label="Разделы помощи"><a href="#h-start">Запись и оплата</a><a href="#h-login">Вход в кабинет</a><a href="#h-study">Как проходит учёба</a><a href="#h-money">Возврат</a></nav>
 <h2 class="help-h" id="h-start">Запись и оплата</h2><div class="faq">
