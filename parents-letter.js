@@ -12,9 +12,10 @@
 .pl-open small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
 @media(max-width:560px){.pl-open{width:100%;justify-content:center;text-align:center}}
 .pl-ov{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(12,8,4,.55);backdrop-filter:blur(2px)}
-.pl-letter{width:min(760px,100%);max-height:calc(100dvh - 28px);overflow:auto;position:relative;padding:36px 40px 28px!important;scrollbar-width:thin;scrollbar-color:rgba(154,58,27,.45) transparent}
-.pl-letter::-webkit-scrollbar{width:8px}
-.pl-letter::-webkit-scrollbar-thumb{background:rgba(154,58,27,.35);border-radius:8px}
+.pl-letter{width:min(760px,100%);max-height:calc(100dvh - 28px);overflow:hidden;position:relative;padding:0!important}
+.pl-scroll{max-height:calc(100dvh - 28px);overflow:auto;padding:36px 40px 28px;scrollbar-width:thin;scrollbar-color:rgba(154,58,27,.45) transparent}
+.pl-scroll::-webkit-scrollbar{width:8px}
+.pl-scroll::-webkit-scrollbar-thumb{background:rgba(154,58,27,.35);border-radius:8px}
 .pl-letter .eyebrow{margin-bottom:8px}
 .pl-letter p,.pl-letter li,.pl-letter summary{overflow-wrap:break-word}
 .pl-letter h2{font-size:clamp(26px,3.6vw,36px);margin:0 0 10px}
@@ -38,7 +39,9 @@
 .pl-seal{position:absolute;right:28px;top:26px;width:104px;height:104px;transform:rotate(-7deg);filter:drop-shadow(0 6px 10px rgba(60,20,10,.32));pointer-events:none}
 .pl-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 @media(max-width:640px){
-  .pl-letter{padding:22px 24px 20px!important}
+  .pl-scroll{padding:22px 24px 20px}
+  .pl-scroll > .eyebrow{padding-right:66px}
+  .pl-scroll > .pl-lead{padding-right:58px}
   .pl-seal{width:58px;height:58px;right:14px;top:14px}
   .pl-lead{max-width:none;font-size:14.5px;line-height:1.55}
   .pl-price{font-size:26px}
@@ -87,6 +90,7 @@
     ov.className = 'pl-ov';
     ov.innerHTML = `<div class="modal-card pl-letter" role="dialog" aria-modal="true" aria-labelledby="plTitle">
 ${SEAL}
+<div class="pl-scroll">
 <p class="eyebrow">Инженерный клуб</p>
 <h2 id="plTitle">Письмо родителям</h2>
 <p class="pl-lead">Если хотите, чтобы ребёнок развивался в инженерии, у нас три формата. Они отличаются глубиной и темпом, и начинать можно с маленького шага.</p>
@@ -96,6 +100,7 @@ ${SEAL}
 <details class="pl-more"><summary>Уровень сложности</summary><p>Занятия разбиты по сложности, преподаватель подстраивает работу под ребёнка. Начинающим — мультяшные видео и игры, дальше появляются расчёты, гипотезы и работа над проектом.</p></details>
 <details class="pl-more"><summary>Что это даёт, кроме инженерии</summary><p>Инженерия здесь — узкое направление, но навык получается шире: логика, понимание сути процессов, работа над проектом от идеи до результата. Рядом — дизайн, психология, экономика, управление.</p></details>
 <div class="pl-actions"><button type="button" class="btn primary" data-a="ok">Понятно</button><button type="button" class="btn" data-a="to">К программам</button></div>
+</div>
 </div>`;
     document.body.append(ov);
     const onKey = (e) => { if (e.key === 'Escape') close(); };
