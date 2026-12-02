@@ -1324,6 +1324,41 @@ body.no-fab .ask-fab{display:none}
 /* «Как всё устроено» в подвале кабинета — обычная ссылка, а не кнопка браузера */
 .cab-foot .cab-tour-link{font:inherit;color:var(--sanguine);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cab-foot .cab-tour-link:hover{color:var(--ink)}
+
+/* программы на телефоне: маршрут линией, карточки вбок */
+@media(max-width:640px){
+  #courseGrid .ptree{position:relative;padding-left:26px}
+  #courseGrid .ptree:before{content:"";position:absolute;left:8px;top:16px;bottom:16px;width:2px;background:linear-gradient(180deg,rgba(122,46,30,.12),rgba(122,46,30,.5) 7%,rgba(122,46,30,.5) 93%,rgba(122,46,30,.12))}
+  #courseGrid .ptree .course{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;column-gap:13px;row-gap:2px;align-items:center;text-align:left;padding:12px 38px 12px 12px;border-radius:6px}
+  #courseGrid .ptree .course .icon{grid-column:1;grid-row:1 / span 2;justify-content:center;margin:0;width:auto}
+  #courseGrid .ptree .course .icon svg{width:44px;height:38px}
+  #courseGrid .ptree .course h3{grid-column:2;grid-row:1;font-size:16px;line-height:1.2;margin:0}
+  #courseGrid .ptree .course small{grid-column:2;grid-row:2;font-size:12.5px;margin:3px 0 0;text-align:left;white-space:nowrap}
+  #courseGrid .ptree .course .plevel{position:static;grid-column:1 / -1;justify-self:start;margin:0 0 2px;font-size:10px;letter-spacing:.08em}
+  #courseGrid .ptree .course .num{display:none}
+  #courseGrid .ptree .psoon{top:7px;right:8px;font-size:9px;padding:1px 5px}
+  #courseGrid .ptree .proot{display:flex;flex-direction:column;align-items:center;text-align:center;padding:15px 14px 13px;background:rgba(255,250,232,.5);border-color:rgba(122,46,30,.5)}
+  #courseGrid .ptree .proot .plevel{justify-self:auto;margin-bottom:4px}
+  #courseGrid .ptree .proot h3{font-size:19px}
+  #courseGrid .ptree .proot small{font-size:14px;white-space:normal}
+  #courseGrid .ptree .pconn{height:16px;width:2px;margin-left:7px}
+  #courseGrid .ptree .pstage{margin:18px 0 0;justify-content:flex-start;text-align:left;font-size:11px;letter-spacing:.06em;padding-left:2px}
+  #courseGrid .ptree .pstage span{font-size:15px}
+  #courseGrid .ptree .pbranches{grid-template-columns:1fr;gap:12px;margin-top:14px}
+  #courseGrid .ptree .pbranches:before,
+  #courseGrid .ptree .pbranch:before,
+  #courseGrid .ptree .pbranch:after{display:none}
+  #courseGrid .ptree .pbranch{position:relative}
+  #courseGrid .ptree .pbranch:before{display:block;content:"";position:absolute;left:-22px;top:32px;width:9px;height:9px;border-radius:50%;background:#f6ecd8;border:2px solid #7a2e1e;z-index:1}
+  #courseGrid .ptree .pflow{display:none}
+  #courseGrid .ptree .pproj{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;column-gap:13px;row-gap:2px;align-items:center;text-align:left;padding:13px 14px 13px 12px;margin-top:20px;background:rgba(122,46,30,.05)}
+  #courseGrid .ptree .pproj .plevel{grid-column:1 / -1;justify-self:start;margin:0 0 2px}
+  #courseGrid .ptree .pproj .icon{grid-column:1;grid-row:2 / span 2;justify-content:center;margin:0;width:auto}
+  #courseGrid .ptree .pproj .icon svg{width:44px;height:38px}
+  #courseGrid .ptree .pproj h3{grid-column:2;grid-row:2;font-size:16px;margin:0}
+  #courseGrid .ptree .pproj small{grid-column:2;grid-row:3;font-size:12.5px;text-align:left;white-space:normal}
+  #courseGrid .ptree .pstage-end{margin-top:20px}
+}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -2180,12 +2215,12 @@ function epTurnHtml(l){const c=dash.calls[l.id],st=callState(c);
 // «🚩 На занятии обсуждаем»: темы встречи с преподавателем (lesson_content.meet, по строке на тему)
 function meetHtml(t){const items=String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!items.length)return '';
   return `<div class="meet-box"><h4>🚩 На занятии обсуждаем</h4>${items.length>1?`<ol>${items.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol>`:`<p>${escapeHtml(items[0])}</p>`}<p class="note">Подумай над этим заранее — так встреча пройдёт интереснее.</p></div>`}
-function episodeHtml(l,ep,meet=''){const title=(window.Episode&&Episode.titles[ep])||'Мультфильм';
+function episodeHtml(l,ep,meet='',withMeet=true){const title=(window.Episode&&Episode.titles[ep])||'Мультфильм';
   return `<div class="ep-card" id="epCard"><div class="ep-flip">
     <div class="ep-face ep-front"><div id="epBox"><button type="button" class="ep-cover" onclick="startEpisode('${ep}')" aria-label="Смотреть: ${escapeHtml(title)}">
       <img src="/assets/episodes/${ep}-cover.webp" alt="" width="1280" height="720"><span class="video-play">▶</span></button></div>
-      <div class="ep-row"><button type="button" class="ep-turn" id="epTurn" onclick="flipEpisode(true)">${epTurnHtml(l)}</button></div></div>
-    <div class="ep-face ep-back" inert>${callHtml(l)}${meet}<div class="ep-row"><button type="button" class="ep-turn" onclick="flipEpisode(false)">◀ Вернуться к мультфильму</button></div></div>
+      ${withMeet?`<div class="ep-row"><button type="button" class="ep-turn" id="epTurn" onclick="flipEpisode(true)">${epTurnHtml(l)}</button></div>`:''}</div>
+    ${withMeet?`<div class="ep-face ep-back" inert>${callHtml(l)}${meet}<div class="ep-row"><button type="button" class="ep-turn" onclick="flipEpisode(false)">◀ Вернуться к мультфильму</button></div></div>`:''}
   </div></div>`}
 function flipEpisode(on){const card=document.getElementById('epCard');if(!card)return;
   card.classList.toggle('flipped',on);card.querySelector('.ep-front').inert=on;card.querySelector('.ep-back').inert=!on;
@@ -2318,11 +2353,11 @@ async function openLesson(id){flushSave();closeChat();stopEpisode();const l=dash
       :`<div class="research-fields">${f('hypothesis','Гипотеза')}${f('method','Как измеряем')}${f('result','Результат')}${f('conclusion','Вывод')}</div>`)+
       `<p class="note" id="researchSaved" style="margin-top:10px"></p><p class="note">Шаг засчитается, когда заполнишь вывод.</p></div>`}
   // шаги темы: серия → исследование → встреча с преподавателем (подтверждение открывает следующую тему)
+  const hasMeeting=!!task||dash.slug==='intro';
   const steps=[];
-  if(ep)steps.push({id:'ep',t:'Посмотри серию',s:'«'+escapeHtml((window.Episode&&Episode.titles[ep[1]])||'Мультфильм')+'» — отвечай героям голосом или кнопками',body:episodeHtml(l,ep[1],meet),prize:'очки героя'});
+  if(ep)steps.push({id:'ep',t:'Посмотри серию',s:'«'+escapeHtml((window.Episode&&Episode.titles[ep[1]])||'Мультфильм')+'» — отвечай героям голосом или кнопками',body:episodeHtml(l,ep[1],hasMeeting?meet:'',hasMeeting),prize:'очки героя'});
   if(task)steps.push({id:'res',t:'Проведи исследование',s:task,body:research,prize:'очки героя'});
   // встреча с преподавателем — только на темах с исследованиями (и на пробном занятии)
-  const hasMeeting=!!task||dash.slug==='intro';
   steps.push(hasMeeting
     ? {id:'meet',t:'Встреча с преподавателем',s:meetSub(l),prize:'новая тема',
        body:(ep?`<button type="button" class="btn" onclick="questMeet()">${Q_ICO.call}Когда встреча и ссылка на неё</button>`:callHtml(l)+meet)+`<div class="q-status">${statusHtml(l)}</div>`}

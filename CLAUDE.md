@@ -119,7 +119,10 @@
   (tutor_lessons: статусы, ответы исследования, назначенный звонок), подтверждает тему с комментарием и оценкой
   героя (tutor_approve → lesson_progress + hero_award), назначает встречу (tutor_call → lesson_calls).
   Все действия — только через SECURITY DEFINER RPC с проверкой привязки; RLS на tutor_students без политик.
-  Миграция 20261202000054_tutors.sql — применять в SQL Editor.
+  Вкладки кабинета как в админке, но без опасных инструментов: «Ученики», «Чат» (chat.js, переписка по темам,
+  tutor_threads), «Серии» (ответы episode_answers по привязанным ученикам), «Встречи» (tutor_calls).
+  Политики для репетитора на lesson_messages/episode_answers и функции tutor_threads/tutor_calls —
+  миграция 20261202000055_tutor_chat.sql. Миграции 054 и 055 — применять в SQL Editor.
 - Чат «Вопрос нам» — support.js (`Support.open({from})`): значки чата на «Как проходят занятия» и страницах курсов,
   плитка в кабинете. Гость пишет без регистрации (анонимный вход Supabase, отдельный клиент storageKey 'sb-support'),
   ученик — от своего аккаунта. Таблицы support_threads/support_messages, ответы — админка → «Вопросы с сайта».
