@@ -841,7 +841,7 @@ mark.todo{background:rgba(154,58,27,.15);color:var(--sanguine);padding:0 4px;bor
 .modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .modal-actions .btn{text-decoration:none;text-align:center}
 a,button,summary,.course{touch-action:manipulation}
-/* рамка «Весь курс + набор» не теряет нижнюю линию */
+/* рамка «Весь курс» не теряет нижнюю линию */
 .fact-prices li.fact-best:last-child{border-bottom:1.5px solid var(--sanguine)}
 @media(max-width:600px){
   .wrap{width:calc(100% - 14px);margin:12px auto 22px;padding:6px 16px 6px}
@@ -1254,11 +1254,12 @@ body.no-fab .ask-fab{display:none}
 #courseGrid .ptree .pproj h3{font-size:19px;margin-bottom:2px}
 .psoon{position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7a2e1e;background:rgba(232,163,61,.2);border-radius:3px;padding:2px 6px}
 .pconn{display:block;width:2px;height:24px;background:rgba(122,46,30,.55)}
-.pmerge{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;height:52px}
-.pmerge span{justify-self:center;width:2px;height:24px;background:rgba(122,46,30,.55)}
-.pmerge:before{content:"";position:absolute;left:10%;right:10%;top:24px;height:2px;background:rgba(122,46,30,.55)}
-.pmerge:after{content:"";position:absolute;left:50%;top:24px;height:16px;width:2px;background:rgba(122,46,30,.55);transform:translateX(-50%)}
-.parrow{position:absolute;left:50%;top:37px;transform:translateX(-50%);width:12px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M6 9L1 2h10z' fill='%237a2e1e'/%3E%3C/svg%3E") center/contain no-repeat}
+.pflow{position:relative;width:100%;height:116px}
+.pflow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pflow svg path{fill:none;stroke:rgba(122,46,30,.55);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pflow svg path.head{fill:rgba(122,46,30,.8);stroke:none}
+.pword{position:absolute;left:50%;top:36px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;font-family:Manrope,Arial,sans-serif;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#7a2e1e;font-weight:700}
+.pword span{font-size:16px;line-height:1}
 .pstage{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#7a2e1e;font-weight:700;text-align:center}
 .pstage span{font-size:18px;line-height:1}
 .pstage-end{margin-top:46px}
@@ -1268,13 +1269,16 @@ body.no-fab .ask-fab{display:none}
 .pbranch .course{width:100%}
 .pbranch:before{content:"";position:absolute;top:-26px;left:50%;width:2px;height:26px;background:rgba(122,46,30,.55)}
 .pbranch:after{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:12px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M6 9L1 2h10z' fill='%237a2e1e'/%3E%3C/svg%3E") center/contain no-repeat}
-@media(max-width:1000px){.pbranches{grid-template-columns:repeat(2,minmax(0,1fr))}.pbranches:before,.pbranch:before,.pbranch:after,.pmerge{display:none}.pstage-end{margin-top:26px}}
+@media(max-width:1000px){.pbranches{grid-template-columns:repeat(2,minmax(0,1fr))}.pbranches:before,.pbranch:before,.pbranch:after{display:none}.pstage-end{margin-top:26px}
+  .pflow{display:flex;justify-content:center;align-items:center;height:auto;padding:18px 0 6px}
+  .pflow svg{display:none}
+  .pword{position:static;transform:none}}
 @media(max-width:560px){.pbranches{grid-template-columns:1fr}#courseGrid .ptree .proot{max-width:none;width:100%}.pconn{height:18px}}
 
 /* карусель на главной: круглые узлы-колёса с ценой */
 .hero .schematic .node.car-node{position:relative;flex:0 0 72px;width:72px;height:72px;min-width:72px;padding:0;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .car-node .car-vis{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
-.car-node .car-vis img{width:82%;height:82%;object-fit:contain;filter:sepia(.25)}
+.car-node .car-vis img,.car-node .car-vis svg{width:82%;height:82%;object-fit:contain;filter:sepia(.25)}
 
 /* ---------- Страница темы /temy/<адрес>/ ---------- */
 #topicBody .topic-price{font-size:24px;font-weight:700;color:#5a2014;margin:12px 0 6px}
@@ -1385,8 +1389,8 @@ body.no-fab .ask-fab{display:none}
 <details class="faq-item"><summary>Для какого возраста подходят занятия?</summary><div class="faq-a">Для школьников 9–14 лет. Материал подаётся через знакомые вещи — колесо, телефон, автомобиль, — поэтому специальная подготовка не нужна.</div></details>
 <details class="faq-item"><summary>Нужны ли знания физики или математики?</summary><div class="faq-a">Нет. Всё необходимое ребёнок узнаёт по ходу курса: из видеоуроков, материалов и обсуждений с преподавателем.</div></details>
 <details class="faq-item"><summary>Как проходят занятия?</summary><div class="faq-a">Часть тем школьник проходит самостоятельно — видеоуроки, материалы и задания в личном кабинете, а на ключевых этапах встречается с преподавателем онлайн: обсуждает изученное и работает над своим проектом. В чате можно задать вопрос в любой момент. Подробнее — на странице <a href="/kak-prohodyat-zanyatiya/" onclick="return go(event,'how')">«Как проходят занятия»</a>.</div></details>
-<details class="faq-item"><summary>Что понадобится для занятий?</summary><div class="faq-a">Компьютер, планшет или смартфон с интернетом, а для онлайн-встреч — камера и микрофон. Для опытов и исследований мы присылаем <strong>тестовый набор — он входит в стоимость курса</strong>, а всё остальное найдётся под рукой.</div></details>
-<details class="faq-item"><summary>Сколько стоит курс?</summary><div class="faq-a"><ul class="faq-prices"><li><b>Весь курс целиком</b> <span class="price">9 500 ₽</span> <small>вместе с набором для исследований</small></li></ul> <p>Чтобы было легче определиться с выбором, предлагаем пройти <strong>первое занятие</strong> — за 3 000 ₽.</p></div></details>
+<details class="faq-item"><summary>Что понадобится для занятий?</summary><div class="faq-a">Компьютер, планшет или смартфон с интернетом, а для онлайн-встреч — камера и микрофон. Для опытов нужен набор клуба — <strong>набор для исследований продаётся отдельно</strong>, а всё остальное найдётся под рукой.</div></details>
+<details class="faq-item"><summary>Сколько стоит курс?</summary><div class="faq-a"><ul class="faq-prices"><li><b>Весь курс целиком</b> <span class="price">9 500 ₽</span> <small></small></li></ul> <p>Чтобы было легче определиться с выбором, предлагаем пройти <strong>первое занятие</strong> — за 3 000 ₽.</p></div></details>
 <details class="faq-item"><summary>Как быстро открывается доступ после оплаты?</summary><div class="faq-a">Сразу: курс и первая тема открываются в личном кабинете, а на почту приходит письмо с логином для входа.</div></details>
 <details class="faq-item"><summary>Можно ли вернуть деньги?</summary><div class="faq-a">Да. Отказаться от курса можно в любой момент — мы вернём деньги за вычетом стоимости уже открытых тем. Подробнее — на странице <a href="/dokumenty/oplata-i-vozvrat/">«Оплата, получение услуги и возврат»</a>.</div></details>
 <details class="faq-item"><summary>Как задать вопрос до покупки?</summary><div class="faq-a">Выберите <a href="/programmy/" onclick="return go(event,'courses')">программу</a> и оставьте заявку на консультацию — мы свяжемся с вами, ответим на вопросы и поможем выбрать курс.</div></details>
@@ -1418,7 +1422,7 @@ body.no-fab .ask-fab{display:none}
 <nav class="help-jump" aria-label="Разделы помощи"><a href="#h-start">Запись и оплата</a><a href="#h-login">Вход в кабинет</a><a href="#h-study">Как проходит учёба</a><a href="#h-money">Возврат</a></nav>
 <h2 class="help-h" id="h-start">Запись и оплата</h2><div class="faq">
 <details class="faq-item help-q"><summary>С чего начать?</summary><div class="faq-a"><p>Выберите программу и нажмите «Записаться на пробное занятие». Это первая тема курса и встреча с преподавателем со скидкой 50%. Понравится — оплатите весь курс: уже оплаченное вычтется из цены.</p></div></details>
-<details class="faq-item help-q"><summary>Какие есть варианты оплаты?</summary><div class="faq-a"><p><b>Пробное занятие</b> — первая тема, один раз. <b>Весь курс</b> без набора для исследований. Цены — на странице курса.</p></div></details>
+<details class="faq-item help-q"><summary>Какие есть варианты оплаты?</summary><div class="faq-a"><p><b>Пробное занятие</b> — первая тема, один раз. <b>Весь курс</b> — все модули и встречи с преподавателем. Цены — на странице курса.</p></div></details>
 <details class="faq-item help-q"><summary>Что будет сразу после оплаты?</summary><div class="faq-a"><p>Курс сразу открывается в личном кабинете, а на почту приходит письмо с подтверждением. Почта, которую вы указали при оплате, — это логин для входа.</p></div></details>
 </div>
 <h2 class="help-h" id="h-login">Вход в кабинет</h2><div class="faq">
@@ -1463,7 +1467,7 @@ body.no-fab .ask-fab{display:none}
 <section class="section page" id="docPage" style="display:none"><div id="docBody" class="doc"></div><div class="bottom"><a class="btn" href="/" onclick="return go(event,'home')">На главную</a></div></section>
 <section class="section page" id="coursePage" style="display:none"><div id="coursePageBody"></div><div class="bottom"><a class="btn" href="/programmy/" onclick="return go(event,'courses')">Все программы</a></div></section>
 <section class="section page" id="topicPage" style="display:none"><div id="topicBody" data-path=""></div></section>
-<section class="section page" id="signupPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <a id="signupCrumb" href="/programmy/" onclick="return go(event,'course',this.dataset.slug)"></a> › <span>Заявка</span></nav><div class="eyebrow" id="signupEyebrow">Заявка на курс</div><h2 class="course-title"><span id="signupTitlePrefix">Курс</span> «<span id="signupCourseName"></span>»</h2><p class="section-intro">Онлайн-формат: часть тем школьник проходит самостоятельно — видеоуроки, материалы и задания в личном кабинете, а на ключевых этапах занимается с преподавателем. На протяжении всего курса мы на связи в чате.</p><div class="features course-facts su-grid"><div class="feature su-form-box"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/><path d="M12 20h8"/></svg></span><strong id="suFormTitle">Оставьте контакт</strong><div id="chosenForm"></div></div><div class="feature"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5V4h8.5L20 12.5 12.5 20z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span><strong>Стоимость</strong><ul class="fact-prices"><li class="fact-best"><span id="signupLabel">Весь курс + набор для исследований</span><b id="signupPrice">9 500 ₽</b><small id="signupNote">уже оплаченное вычитается</small></li></ul><p class="fact-small su-ask">Есть вопрос? <a href="#" onclick="Support.open({from:'заявка на курс'});return false">Напишите нам в чат →</a></p></div></div><div class="bottom"><a class="btn" href="/programmy/" onclick="return go(event,'courses')">Назад к программам</a></div></section>
+<section class="section page" id="signupPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <a id="signupCrumb" href="/programmy/" onclick="return go(event,'course',this.dataset.slug)"></a> › <span>Заявка</span></nav><div class="eyebrow" id="signupEyebrow">Заявка на курс</div><h2 class="course-title"><span id="signupTitlePrefix">Курс</span> «<span id="signupCourseName"></span>»</h2><p class="section-intro">Онлайн-формат: часть тем школьник проходит самостоятельно — видеоуроки, материалы и задания в личном кабинете, а на ключевых этапах занимается с преподавателем. На протяжении всего курса мы на связи в чате.</p><div class="features course-facts su-grid"><div class="feature su-form-box"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/><path d="M12 20h8"/></svg></span><strong id="suFormTitle">Оставьте контакт</strong><div id="chosenForm"></div></div><div class="feature"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5V4h8.5L20 12.5 12.5 20z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span><strong>Стоимость</strong><ul class="fact-prices"><li class="fact-best"><span id="signupLabel">Весь курс</span><b id="signupPrice">9 500 ₽</b><small id="signupNote">уже оплаченное вычитается</small></li></ul><p class="fact-small su-ask">Есть вопрос? <a href="#" onclick="Support.open({from:'заявка на курс'});return false">Напишите нам в чат →</a></p></div></div><div class="bottom"><a class="btn" href="/programmy/" onclick="return go(event,'courses')">Назад к программам</a></div></section>
 <section class="section page" id="requestSentPage" style="display:none"><div class="eyebrow">Заявка на курс</div><h2 class="course-title">Заявка отправлена</h2><div class="features course-facts su-sent"><div class="feature"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16.2 9.3"/></svg></span><strong>Спасибо!</strong><p>Мы получили вашу заявку на курс «<span id="reqCourseName"></span>» и свяжемся с вами по указанному контакту в ближайшее время, чтобы ответить на вопросы и подобрать удобное время занятий.</p><div class="su-actions"><a class="btn primary" href="/" onclick="return go(event,'home')">На главную</a></div></div></div></section>
 <section class="section page" id="paymentPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <span>Оплата</span></nav><div class="eyebrow">Оплата</div><h2 class="course-title" id="paymentH">Оплата курса</h2><div class="pay-wrap"><div class="payment pay-card" id="paymentForm"><div class="pay-head"><h3 id="paymentTitle"></h3><p id="paymentText"></p></div><div id="planBox"></div><h4 class="pay-sub">Данные для входа в кабинет</h4><div id="accountFields"></div><label class="consent"><input type="checkbox" id="payConsent"><span>Я принимаю условия <a href="/dokumenty/oferta/" target="_blank">публичной оферты</a> и даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> — своих и ребёнка</span></label><p class="note" id="payMsg"></p><button class="btn primary pay-btn" id="payBtn" onclick="completePayment()">Оплатить</button><p class="note pay-secure">Оплата — на защищённой странице ЮKassa: банковская карта, СБП или SberPay. Кассовый чек придёт на почту.</p></div></div><div class="payment pay-card" id="paymentSuccess" style="display:none"><div class="pay-head"><h3>Оплата прошла успешно</h3><p>Доступ открыт в личном кабинете. Письмо с логином для входа отправлено вам на почту.</p></div><p class="note">Если письмо не пришло в течение нескольких минут — проверьте папку «Спам» или напишите нам.</p><button class="btn primary pay-btn" onclick="enterDashboard()">Войти в личный кабинет</button></div></section>
 <section class="section page" id="myCoursesPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Мои курсы</span></nav><h2 class="course-title" id="myHello">Мои курсы</h2><p class="section-intro cab-intro">Выберите курс — продолжим с того места, где остановились.</p><div id="cabTip"></div><div class="features course-facts cab-courses" id="myCourseGrid"></div><div id="cabHero"></div><details class="feature cab-more" id="myMatsBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg></span>Мои материалы<small class="cab-hint" id="cabMatsHint">все курсы</small></summary><div id="myMats"><p class="note">Загружаем…</p></div></details><details class="feature cab-more" id="myProfileBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg></span>Мои данные<small class="cab-hint" id="cabProfHint">имя и контакт</small></summary><div id="myProfile"></div></details><button type="button" class="feature cab-more cab-row" onclick="Support.open({from:'cabinet'})"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01"/></svg></span>Написать нам<small class="cab-hint">ответим в чате</small><i class="cab-dot" id="cabSupDot" hidden></i></button><details class="feature cab-more" id="myReviewBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>Отзыв о курсе</summary><div id="myReview"></div></details><p class="cab-foot"><a href="/programmy/" onclick="return go(event,'courses')">Посмотреть другие программы</a> · <a href="/pomoshch/" onclick="return go(event,'help')">Помощь</a></p></section>
@@ -1601,7 +1605,7 @@ const PROGRAMS=window.PROGRAMS||[];
 const carousel=document.getElementById('homeCarousel');
 if(carousel&&PROGRAMS.length){
   [...PROGRAMS,...PROGRAMS].forEach(p=>{const n=document.createElement('div');n.className='node car-node';n.title=p.title+' · '+p.price;
-    n.innerHTML=`<span class="visual car-vis"><img src="${p.icon}" alt="" width="120" height="90" loading="lazy" decoding="async"></span>`;
+    n.innerHTML=`<span class="visual car-vis">${p.svg||`<img src="${p.icon}" alt="" width="120" height="90" loading="lazy" decoding="async">`}</span>`;
     n.onclick=()=>{location.href='/temy/'+p.slug+'/'};carousel.appendChild(n)});
   setTimeout(()=>{if(typeof markSketch==='function')markSketch(carousel)},0)}
 const grid=document.getElementById('courseGrid');
@@ -1698,7 +1702,7 @@ function startCourseSignup(i){selectedCourse=i;programKind='full';programName=''
   show(`<div class="eyebrow">Программа ${i+1}</div><h2>${c[1]}</h2><p><b>${c[2]}.</b> ${c[3]}</p><p>Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на ключевых этапах обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.</p><div class="modal-actions"><a class="btn" href="/kursy/${COURSE_SLUGS[i]}/" onclick="return go(event,'course','${COURSE_SLUGS[i]}')">Подробнее о программе курса →</a>${isAvailable(i)?`<button class="btn primary" onclick="closeModal();programKind='full';programName='';goSignup()">Выбрать этот курс</button>`:''}</div>${isAvailable(i)?'':`<p class="note">Курс в разработке — запись откроется позже.</p>`}`)}
 // Одна цена: у пробного — цена пробного занятия, у курса — цена всего курса
 function setSignupPrice(pr){const trial=programKind==='trial';
-  signupLabel.textContent=trial?'Пробное занятие':'Весь курс + набор для исследований';
+  signupLabel.textContent=trial?'Пробное занятие':'Весь курс';
   signupPrice.textContent=RUB(trial?pr.price_trial:pr.price);
   signupNote.textContent=trial?'Первое занятие и встреча с преподавателем.':'Уже оплаченное вычитается из стоимости.'}
 async function goSignup(){await ensureCourses();if(!isAvailable(selectedCourse))return;
@@ -1726,19 +1730,52 @@ let buyer={};
 async function courseState(slug){const{data:{session}}=await sb.auth.getSession();if(!session)return null;
   const{data}=await sb.from('enrollments').select('scope,courses!inner(slug)').eq('user_id',session.user.id).eq('courses.slug',slug).in('status',['active','finished']).limit(1);
   return data&&data[0]?data[0].scope:null}
+// ---------- Индивидуальный проект: форма для родителей ----------
+function openProjectForm(){show(`<div class="eyebrow">Индивидуальный проект</div><h2>Обсудим проект ребёнка</h2>
+<p>Расскажите, что ребёнок хочет сделать. Мы прикинем объём работы, предложим план и назовём точную цену.</p>
+<div class="form pform">
+<div class="su-two"><div><label>Имя родителя</label><input id="pfParent" placeholder="Как к вам обращаться" autocomplete="name"></div><div><label>Контакт для связи</label><input id="pfContact" placeholder="Телефон, почта или Telegram" autocomplete="tel"></div></div>
+<div class="su-two"><div><label>Имя ребёнка</label><input id="pfChild" placeholder="Как зовут" autocomplete="off"></div><div><label>Возраст</label><input id="pfAge" type="number" min="5" max="18" inputmode="numeric" placeholder="Лет"></div></div>
+<label>Что хочет сделать</label><textarea id="pfIdea" rows="4" maxlength="2000" placeholder="Например: собрать машинку на резиномоторе или придумать дом будущего"></textarea>
+<label>Удобное время для звонка</label><input id="pfTime" maxlength="120" placeholder="Например: будни после 18:00">
+<input id="pfWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<label class="consent"><input type="checkbox" id="pfConsent"><span>Я родитель (законный представитель) и даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> — своих и ребёнка</span></label>
+<p class="note" id="pfMsg"></p>
+<div class="su-actions"><button type="button" class="btn primary" onclick="submitProject()">Отправить заявку</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div>
+</div>`)}
+async function submitProject(){
+  const parent=document.getElementById('pfParent').value.trim(),contact=document.getElementById('pfContact').value.trim();
+  const child=document.getElementById('pfChild').value.trim(),age=document.getElementById('pfAge').value.trim();
+  const idea=document.getElementById('pfIdea').value.trim(),time=document.getElementById('pfTime').value.trim();
+  const msg=document.getElementById('pfMsg');
+  if(contact.length<3){msg.textContent='Укажите телефон, почту или Telegram — чтобы мы могли ответить.';return}
+  if(idea.length<5){msg.textContent='Напишите пару слов о том, что ребёнок хочет сделать.';return}
+  if(!document.getElementById('pfConsent').checked){msg.textContent='Чтобы отправить заявку, отметьте согласие на обработку персональных данных.';return}
+  const btn=document.querySelector('.pform .btn.primary');btn.disabled=true;msg.textContent='Отправляем…';
+  const comment=['Индивидуальный проект',idea?'Идея: '+idea:'',child?'Ребёнок: '+child+(age?', '+age+' лет':''):'',
+    time?'Удобное время: '+time:''].filter(Boolean).join('\n');
+  if(document.getElementById('pfWebsite').value){btn.disabled=false;return showProjectThanks()}
+  const{error}=await sb.from('leads').insert({course_id:null,parent_name:parent.slice(0,100)||null,contact:contact.slice(0,200),comment:comment.slice(0,2000)});
+  btn.disabled=false;
+  if(error){console.error(error);msg.textContent='Не получилось отправить. Попробуйте ещё раз или напишите нам в чат.';return}
+  showProjectThanks()}
+function showProjectThanks(){show(`<div class="eyebrow">Индивидуальный проект</div><h2>Заявка у нас</h2>
+<p>Посмотрим идею, прикинем объём работы и свяжемся по указанному контакту — обычно в течение рабочего дня.</p>
+<p>Если удобнее обсудить сразу, напишите в чат — отвечаем там же.</p>
+<div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal();Support.open({from:'индивидуальный проект'})">Написать в чат</button><button type="button" class="btn" onclick="closeModal()">Закрыть</button></div>`)}
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
 async function goPayment(){if(window.signupParent)buyer={parent_name:signupParent.value.trim(),contact:signupContact.value.trim()};
   const trial=programKind==='trial',title=programName||courses[selectedCourse][1];
   paymentTitle.textContent=(trial?'«':'Онлайн-курс — «')+title+'»';
   paymentH.textContent=trial?'Пробное занятие':'Оплата курса';
-  paymentText.textContent=trial?'Одно занятие и встреча с преподавателем — дальше решите, продолжать ли курс.':'Весь курс с набором для исследований и встречами с преподавателем на ключевых этапах.';
+  paymentText.textContent=trial?'Одно занятие и встреча с преподавателем — дальше решите, продолжать ли курс.':'Весь курс и встречи с преподавателем на ключевых этапах.';
   paymentForm.style.display='block';paymentSuccess.style.display='none';payMsg.textContent='';
   const{data:{session}}=await sb.auth.getSession();
   accountFields.innerHTML=session
     ?`<p class="note" style="margin-bottom:14px">Курс откроется в вашем аккаунте: <b>${escapeHtml(session.user.email)}</b></p>`
     :`<label>Email — будет логином для входа</label><input id="payEmail" type="email" autocomplete="email"><label>Придумайте пароль для личного кабинета</label><input id="payPassword" type="password" autocomplete="new-password" minlength="8"><label>Повторите пароль</label><input id="payPassword2" type="password" autocomplete="new-password"><p class="note" style="margin-bottom:14px">Не короче 8 символов. Пароль знаете только вы — в письме мы его не присылаем.</p>`;
   showPage('payment');planBox.innerHTML='<p class="note">Загружаем варианты оплаты…</p>';await loadPayCourse();renderPlans()}
-// ---------- Варианты оплаты: пробное занятие, модули и блоки, весь курс + набор ----------
+// ---------- Оплата: один товар — пробное занятие или весь курс (решает сервер) ----------
 // Сумма здесь — только для показа; к оплате её считает сервер (функция quote_order).
 let payCourse=null;
 const plural=(n,a,b,c)=>{const x=n%10,y=n%100;return x===1&&y!==11?a:x>=2&&x<=4&&(y<10||y>=20)?b:c};
@@ -1756,9 +1793,9 @@ async function loadPayCourse(){await ensureCourses();const slug=courseSlug[selec
 // Один товар: карточка заказа без выбора вариантов
 function renderSinglePlan(){const p=payCourse,c=p.c,trial=p.kind==='trial';
   const total=p.mods.reduce((n,m)=>n+m.lessons.length,0),amount=trial?c.price_trial:Math.max(c.price-p.paid,0);
-  const title=trial?'Пробное занятие':'Весь курс + набор для исследований';
+  const title=trial?'Пробное занятие':'Весь курс';
   const text=trial?'Первое занятие и встреча с преподавателем — дальше решите, продолжать ли курс.'
-    :'Все '+total+' '+plural(total,'модуль','модуля','модулей')+' курса и набор для исследований.'+(p.paid?' Уже оплаченные '+RUB(p.paid)+' вычтены.':'');
+    :'Все '+total+' '+plural(total,'модуль','модуля','модулей')+' курса.'+(p.paid?' Уже оплаченные '+RUB(p.paid)+' вычтены.':'');
   planBox.innerHTML='<div class="plan-sum"><span class="plan-badge">'+(trial?'Пробное':'Весь курс')+'</span><b>'+title+'</b><span class="plan-price">'+RUB(amount)+'</span><small>'+text+'</small></div>'+
     '<p class="plan-total">К оплате: <b>'+RUB(amount)+'</b></p>'+(p.trialUsed?'<p class="note">Пробное занятие уже было — оформляем весь курс.</p>':'');
   payBtn.textContent='Оплатить '+RUB(amount)}
@@ -1774,7 +1811,7 @@ function renderPlans(){const p=payCourse;if(!p||!p.c){planBox.innerHTML='<p clas
         '<div class="pick-lessons">'+m.lessons.map(l=>p.owned.has(l.id)
           ?'<label class="owned"><input type="checkbox" checked disabled><span>'+escapeHtml(l.title)+'</span><em>куплено</em></label>'
           :'<label><input type="checkbox" data-les="'+l.id+'" data-mod-of="'+m.id+'"><span>'+escapeHtml(l.title)+'</span><em>'+RUB(c.price_lesson)+'</em></label>').join('')+'</div></div>'}).join('')+'</div>'+
-    plan('full','Весь курс + набор для исследований',(p.paid?'<s>'+RUB(c.price)+'</s> ':'')+RUB(full),'Все '+total+' '+plural(total,'модуль','модуля','модулей')+' курса и набор для исследований'+(p.paid?' — уже оплаченные '+RUB(p.paid)+' вычтены':'')+'. Встречи с преподавателем на ключевых этапах.')+'</div>'+
+    plan('full','Весь курс',(p.paid?'<s>'+RUB(c.price)+'</s> ':'')+RUB(full),'Все '+total+' '+plural(total,'модуль','модуля','модулей')+' курса'+(p.paid?' — уже оплаченные '+RUB(p.paid)+' вычтены':'')+'. Встречи с преподавателем на ключевых этапах.')+'</div>'+
     '<p class="plan-total">К оплате: <b id="planTotal">—</b></p><p class="note" id="planHint"></p>';
   planBox.querySelectorAll('input').forEach(i=>i.addEventListener('change',updatePlan));
   const cu=planBox.querySelector('input[name=plan][value=custom]');if(cu)cu.closest('.plan').remove();const def=planBox.querySelector('input[name=plan][value='+(p.trialOk&&first?'trial':'full')+']');if(def)def.checked=true;
@@ -1794,7 +1831,7 @@ function updatePlan(e){
   planPicker.hidden=!sel||sel.kind!=='custom';
   planTotal.textContent=sel&&sel.amount?RUB(sel.amount):'—';
   const full=Math.max(payCourse.c.price-payCourse.paid,0);
-  planHint.textContent=sel&&sel.kind==='custom'?(!sel.amount?'Отметьте модули или блоки.':sel.amount>=full?'Выгоднее купить весь курс с набором для исследований — '+RUB(full)+'.':''):'';
+  planHint.textContent=sel&&sel.kind==='custom'?(!sel.amount?'Отметьте модули или блоки.':sel.amount>=full?'Выгоднее купить весь курс — '+RUB(full)+'.':''):'';
   payBtn.textContent=sel&&sel.amount?'Оплатить '+RUB(sel.amount):'Оплатить'}
 async function completePayment(){
   const btn=document.querySelector('#paymentForm .btn.primary');payMsg.textContent='';
@@ -2232,7 +2269,7 @@ async function openLesson(id){flushSave();closeChat();stopEpisode();const l=dash
   const item=document.querySelector(`.side-item[data-id="${id}"]`);if(item)item.closest('.side-group').classList.add('open');
   const title=escapeHtml(l.title),task=l.research_task?escapeHtml(l.research_task):'';
   const back=window.Path?'<button class="btn path-back" type="button" onclick="openMap()">← Карта курса</button>':'';
-  if(!isOwned(l)){lessonArea.innerHTML=`${back}<h2>${title}</h2><p>Этот модуль не входит в оплаченные. Можно докупить весь курс без набора для исследований — уже оплаченное вычитается из его стоимости.</p><button class="btn primary" onclick="goPayment()">Докупить весь курс</button>`;return}
+  if(!isOwned(l)){lessonArea.innerHTML=`${back}<h2>${title}</h2><p>Этот модуль не входит в оплаченные. Можно докупить весь курс — уже оплаченное вычитается из его стоимости.</p><button class="btn primary" onclick="goPayment()">Докупить весь курс</button>`;return}
   if(!isUnlocked(l)){const prev=dash.lessons.slice(0,dash.lessons.indexOf(l)).find(x=>isOwned(x)&&lessonStatus(x)!=='approved');
     lessonArea.innerHTML=`${back}<div class="q-locked"><span class="ql-ico">${Q_ICO.lock}</span><h2>${title}</h2><p>Тема пока закрыта. Она откроется, когда преподаватель подтвердит ${prev?`тему <b>«${escapeHtml(prev.title)}»</b>`:'предыдущие темы'} — обычно это происходит на встрече.</p>${prev?`<button type="button" class="btn primary" onclick="openLesson(${prev.id})">Перейти к теме «${escapeHtml(prev.title)}» →</button>`:''}${task?`<p class="note ql-next">В этой теме будет исследование: ${task}</p>`:''}</div>${questNav(l)}`;lessonIn();return}
   lessonArea.innerHTML=`<h2>${title}</h2><p class="note">Загружаем модуль…</p>`;

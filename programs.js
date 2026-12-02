@@ -39,7 +39,7 @@
       ? `<a class="course pproj" href="${programPath(project)}" data-program="${esc(project.slug)}" onclick="return openProgram(event,'${esc(project.slug)}')"><span class="plevel">${esc(project.tag || project.level)}</span><span class="icon">${iconHtml(project)}</span><h3>${titleHtml(project)}</h3><small>${esc(project.price)}</small></a>`
       : '';
     const merge = project && branches.length
-      ? `<div class="pmerge" aria-hidden="true">${branches.map(() => '<span></span>').join('')}<i class="parrow"></i></div>`
+      ? `<div class="pflow" aria-hidden="true"><svg viewBox="0 0 1000 116" preserveAspectRatio="none"><path d="M100 0V22M300 0V22M500 0V22M700 0V22M900 0V22M100 22H900"/><path d="M350 22V58Q350 76 368 76H500M650 22V58Q650 76 632 76H500M500 76V100"/><path class="head" d="M490 98h20l-10 13z"/></svg><b class="pword"><span aria-hidden="true">🏆</span> Продвинутый инженер</b></div>`
       : '';
     return `<div class="ptree">${rootCard}<span class="pconn" aria-hidden="true"></span>
 <p class="pstage"><span aria-hidden="true">🎖</span> Знающий инженер — выберите направление</p>
@@ -55,7 +55,7 @@ ${projectCard}</div>`;
     const pay = canPay(p)
       ? `<button class="btn primary" onclick="startProgramSignup('${esc(p.slug)}')">${p.slug === 'intro' ? 'Оплатить пробное занятие' : 'Выбрать этот курс'}</button>`
       : '';
-    const talk = project ? `<button class="btn primary" onclick="closeModal();Support.open({from:'индивидуальный проект'})">Обсудить проект</button>` : '';
+    const talk = project ? `<button class="btn primary" onclick="closeModal();openProjectForm()">Обсудить проект</button>` : '';
     const more = project ? 'Подробнее о проекте →' : 'Подробнее о программе курса →';
     return `<div class="eyebrow">${esc(p.tag || p.level)}</div>
 <h2>${esc(p.title)}</h2>
@@ -63,6 +63,17 @@ ${projectCard}</div>`;
 <p>${project ? 'Ребёнок придумывает проект сам. Мы помогаем разобрать его на понятные шаги, проверить расчёты и довести до готового результата.' : 'Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на ключевых этапах обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.'}</p>
 <div class="modal-actions"><a class="btn" href="${morePath(p)}">${more}</a>${talk}${pay}</div>
 ${soon ? '<p class="note">Курс в разработке — запись откроется позже.</p>' : ''}`;
+  }
+
+  // Частые вопросы индивидуального проекта: из них же собирается FAQPage в разметке
+  const PROJECT_FAQ = [
+    ['Сколько стоит индивидуальный проект?', 'От 30 000 до 150 000 ₽. Цена зависит от темы, числа встреч и материалов — точную смету присылаем после первого разговора.'],
+    ['Сколько времени это займёт?', 'Обычно от месяца до полугода. На встрече разбиваем работу на этапы и договариваемся о темпе.'],
+    ['Что нужно от ребёнка?', 'Идея и желание её сделать. Если идеи пока нет, поможем выбрать из того, что интересно ребёнку.'],
+    ['Что получится в конце?', 'Чертёж, расчёт или модель — то, что можно показать и обсудить. В конце ребёнок защищает проект перед преподавателем и родителями.'],
+  ];
+  function projectFaqHtml() {
+    return `<h2>Частые вопросы</h2><div class="faq">${PROJECT_FAQ.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}</summary><div class="faq-a">${esc(a)}</div></details>`).join('')}</div>`;
   }
 
   // Страница программы /temy/<адрес>/ — тот же каркас, что у страницы курса
@@ -86,7 +97,7 @@ ${soon ? '<p class="note">Курс в разработке — запись от
         : 'Если нужны дополнительные встречи — напишите, согласуем.';
     const price = `<b>${esc(p.price)}</b>${!project && p.old ? ` <s>${esc(p.old)}</s>` : ''}${!project && p.discount ? ` <em>${esc(p.discount)}</em>` : ''}`;
     const main = project
-      ? '<button type="button" class="btn primary" onclick="Support.open({from:\'индивидуальный проект\'})">Обсудить проект</button>'
+      ? '<button type="button" class="btn primary" onclick="openProjectForm()">Обсудить проект</button>'
       : soon ? '<span class="btn is-off" aria-disabled="true">Скоро в расписании</span>'
         : trial ? `<button type="button" class="btn primary" onclick="startProgramSignup('intro')">Записаться на пробное занятие</button>`
           : `<a class="btn primary" href="/kursy/${esc(p.slug)}/">Записаться на курс</a>`;
@@ -111,17 +122,19 @@ ${soon ? '<p class="note">Курс в разработке — запись от
   <div class="feature">${icon(ICON_PROGRAM)}<strong>${project ? 'Что входит' : 'Что будет в программе'}</strong>
     <ul class="fact-list">${(p.inside || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="feature">${icon(ICON_PRICE)}<strong>Стоимость</strong>
-    <ul class="fact-prices"><li class="fact-best"><span>${project ? 'Индивидуальный проект' : trial ? 'Пробное занятие' : 'Весь курс + набор для исследований'}</span>${price}<small>${priceNote}</small></li></ul></div>
+    <ul class="fact-prices"><li class="fact-best"><span>${project ? 'Индивидуальный проект' : trial ? 'Пробное занятие' : 'Весь курс'}</span>${price}<small>${priceNote}</small></li></ul></div>
 </div>
 <div class="bottom">${main}${project || trial ? '' : ' <a class="btn" href="/programmy/">Все программы</a>'}</div>
 ${steps}
 ${projectSteps}
+${project ? projectFaqHtml() : ''}
 <p class="road-more"><a href="/kak-prohodyat-zanyatiya/">Подробнее о формате занятий →</a></p>`;
   }
 
   root.programsTreeHtml = programsTreeHtml;
   root.programModalHtml = programModalHtml;
   root.programPageHtml = programPageHtml;
+  root.projectFaq = PROJECT_FAQ;
   root.programPath = programPath;
   if (typeof module !== 'undefined' && module.exports) module.exports = { programsTreeHtml, programModalHtml, programPageHtml, programPath };
 })(typeof window !== 'undefined' ? window : globalThis);

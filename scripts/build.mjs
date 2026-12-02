@@ -16,7 +16,7 @@ require('../course-page.js'); // шаблоны кладут функции в g
 require('../home-blocks.js');
 require('../memo.js');
 require('../programs.js');
-const { coursePageHtml, coursePageStats, HomeBlocks, Memo, programsTreeHtml, programPageHtml, programPath } = globalThis;
+const { coursePageHtml, coursePageStats, HomeBlocks, Memo, programsTreeHtml, programPageHtml, programPath, projectFaq } = globalThis;
 
 const FILES = ['admin.html', 'research-demo.html', 'research-frict.html', 'research-size.html', 'research-strength.html', 'research-motors.html', 'sb-client.js', 'chat.js', 'support.js', 'hero.js', 'path.js', 'world.js', 'shop.js', 'garage.js', 'paper.css', 'city.js', 'brain.js', 'sw.js', 'admin.webmanifest', 'course-page.js', 'programs.js', 'episode.js', 'home-blocks.js', 'memo.js', 'research.js', 'favicon.svg', 'lab-car.js'];
 
@@ -300,7 +300,7 @@ async function main() {
     const thin = !st.lessons;
     const path = `/kursy/${c.slug}/`;
     const title = fitTitle(`Курс «${c.title}» для детей 9–14 лет онлайн — ${SITE_NAME}`, `Курс «${c.title}» для детей 9–14 лет — ${SITE_NAME}`, `Курс «${c.title}» для детей 9–14 лет онлайн`);
-    const description = cut(`${c.description} Онлайн-курс для школьников 9–14 лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Весь курс с набором для исследований — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
+    const description = cut(`${c.description} Онлайн-курс для школьников 9–14 лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Весь курс — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
     const course = {
       '@context': 'https://schema.org', '@type': 'Course', name: `Курс «${c.title}»`, description: `${c.subtitle}. ${c.description}`,
       inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
@@ -328,20 +328,31 @@ async function main() {
       `${short} — программа для детей 9–14 лет — ${SITE_NAME}`,
       `${short} — программа для детей 9–14 лет`,
     );
-    const description = cut(`${p.description} ${soon ? 'Программа в разработке.' : 'Занятия онлайн, с преподавателем и своим проектом.'}`, DESC_MAX);
+    const description = cut(p.kind === 'project'
+      ? `${p.description} Цена — от 30 000 до 150 000 ₽, зависит от темы и числа встреч.`
+      : `${p.description} ${soon ? 'Программа в разработке.' : 'Занятия онлайн, с преподавателем и своим проектом.'}`, DESC_MAX);
     const price = money(p.price);
     seoPages['topic:' + p.slug] = { title, description };
     write(path, pageHtml(template, {
       head: seoHead({
         title, description, path,
-        jsonld: [breadcrumbs([['Главная', '/'], ['Программы', '/programmy/'], [p.title, path]]), {
+        jsonld: [breadcrumbs([['Главная', '/'], ['Программы', '/programmy/'], [p.title, path]]), ...(p.kind === 'project' ? [{
+          '@context': 'https://schema.org', '@type': 'FAQPage',
+          mainEntity: (projectFaq || []).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+        }] : []), p.kind === 'project' ? {
+          // индивидуальный проект — услуга, не курс: цена зависит от объёма работ
+          '@context': 'https://schema.org', '@type': 'Service', name: 'Индивидуальный проект', serviceType: 'Индивидуальный инженерный проект для школьника',
+          description: p.description, inLanguage: 'ru',
+          provider: { '@type': 'EducationalOrganization', name: SITE_NAME, ...(SITE_URL ? { url: SITE_URL + '/', sameAs: SITE_URL + '/' } : {}) },
+          audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
+          areaServed: 'RU',
+          offers: { '@type': 'AggregateOffer', category: 'Paid', lowPrice: price, highPrice: 150000, priceCurrency: 'RUB', availability: 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
+        } : {
           '@context': 'https://schema.org', '@type': 'Course', name: p.title, description: p.description,
           inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
           audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
           hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
-          offers: p.kind === 'project'
-            ? { '@type': 'AggregateOffer', category: 'Paid', lowPrice: price, highPrice: 150000, priceCurrency: 'RUB', availability: 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) }
-            : { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'RUB', availability: soon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
+          offers: { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'RUB', availability: soon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
         }],
       }),
       show: 'topic', topicBody: programPageHtml(p), topicPath: path,

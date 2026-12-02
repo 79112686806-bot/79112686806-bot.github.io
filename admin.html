@@ -219,7 +219,7 @@ const HINTS={
   episodes:'Что ученики ответили в интерактивных мультфильмах: 🎤 голосом, ⌨️ текстом или 👆 кнопкой. Новые просмотры отмечены и считаются просмотренными, когда вы открыли этот раздел.',
   support:'Вопросы из чата «Вопрос нам» на сайте — от гостей и учеников. Ответ сразу появится у человека в окне чата.',
   notify:'Пуш-уведомления на этом телефоне или компьютере обо всём, что видно в админ-панели.',
-  leads:'Заявки с сайта на консультацию. Свяжитесь с человеком и отметьте, что заявка обработана.',
+  leads:'Заявки с сайта: консультация по курсу и индивидуальный проект. Свяжитесь с человеком и отметьте, что заявка обработана.',
   materials:'Программа курсов: файлы и ссылки, которые видят все ученики в открытых темах.',
   shop:'Ученики тратят шестерёнки в «Лавке мастера» в курсе. Купленные призы — здесь: вручите и отметьте «Вручён» или отмените (шестерёнки вернутся). Ниже — товары и цены.'};
 function route(){closeAdminChat();matView=null;const h=location.hash.slice(1)||'queue';const[tab,arg,cid,lid]=h.split('/');
@@ -716,12 +716,13 @@ async function invCancel(id){if(!confirm('Отменить счёт? Ссылк�
 async function showLeads(){app.innerHTML='<p class="muted">Загрузка заявок…</p>';
   const[{data:leads,error},{data:courses}]=await Promise.all([sb.from('leads').select('*').order('created_at',{ascending:false}).limit(300),sb.from('courses').select('id,title')]);
   if(error){app.innerHTML='<p>Ошибка: '+esc(error.message)+'</p>';return}
-  const title=id=>(courses||[]).find(c=>c.id===id)?.title||'—';
+  // заявки без курса — форма «Индивидуальный проект» (leads.comment начинается с её названия)
+  const title=l=>l.course_id?((courses||[]).find(c=>c.id===l.course_id)?.title||'—'):(/^Индивидуальный проект/.test(l.comment||'')?'Индивидуальный проект':'—');
   setBadge('lCount',(leads||[]).filter(l=>l.status==='new').length);
-  app.innerHTML=`<h1>Заявки на консультацию <span class="muted small">(${(leads||[]).length})</span></h1>
-    <p class="small muted">Заявки из формы «Оставить заявку на консультацию» на сайте. Свяжитесь с человеком и поменяйте статус.</p>
+  app.innerHTML=`<h1>Заявки <span class="muted small">(${(leads||[]).length})</span></h1>
+    <p class="small muted">Заявки с сайта: консультация по курсу и «Обсудить проект» — форма индивидуального проекта. Пуш о новой заявке приходит автоматически (notify_admin). Свяжитесь с человеком и поменяйте статус.</p>
     ${(leads||[]).length?`<table><thead><tr><th>Дата</th><th>Имя</th><th>Контакт</th><th>Курс</th><th>Комментарий</th><th>Статус</th></tr></thead><tbody>${leads.map(l=>`<tr style="cursor:default${l.status==='new'?';background:#fffaf0':''}">
-      <td class="small">${fmtDate(l.created_at)}</td><td>${esc(l.parent_name)||'<span class="muted">—</span>'}</td><td><b>${esc(l.contact)}</b></td><td>${esc(title(l.course_id))}</td>
+      <td class="small">${fmtDate(l.created_at)}</td><td>${esc(l.parent_name)||'<span class="muted">—</span>'}</td><td><b>${esc(l.contact)}</b></td><td>${esc(title(l))}</td>
       <td class="small" style="white-space:pre-wrap;max-width:280px">${esc(l.comment)||'<span class="muted">—</span>'}</td>
       <td><select onchange="setLeadStatus(${l.id},this.value)">${Object.entries(LEAD_RU).map(([k,v])=>`<option value="${k}" ${k===l.status?'selected':''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`
       :'<p class="muted">Заявок пока нет.</p>'}`}
