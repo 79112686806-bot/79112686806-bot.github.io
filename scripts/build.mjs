@@ -16,7 +16,7 @@ require('../course-page.js'); // шаблоны кладут функции в g
 require('../home-blocks.js');
 require('../memo.js');
 require('../programs.js');
-const { coursePageHtml, coursePageStats, HomeBlocks, Memo, programsTreeHtml, topicBodyHtml, programPath } = globalThis;
+const { coursePageHtml, coursePageStats, HomeBlocks, Memo, programsTreeHtml, programPageHtml, programPath } = globalThis;
 
 const FILES = ['admin.html', 'research-demo.html', 'research-frict.html', 'research-size.html', 'research-strength.html', 'research-motors.html', 'sb-client.js', 'chat.js', 'support.js', 'hero.js', 'path.js', 'world.js', 'shop.js', 'garage.js', 'paper.css', 'city.js', 'brain.js', 'sw.js', 'admin.webmanifest', 'course-page.js', 'programs.js', 'episode.js', 'home-blocks.js', 'memo.js', 'research.js', 'favicon.svg', 'lab-car.js'];
 
@@ -152,7 +152,20 @@ const PROGRAMS = (() => {
     return [];
   }
 })();
-const money = (s) => Number(String(s || '').replace(/[^\d]/g, '')) || 0;
+// «от 30 000 до 150 000 ₽» → 30000 (первое число — нижняя граница)
+const money = (s) => Number((String(s || '').match(/\d[\d\s]*/) || [''])[0].replace(/[^\d]/g, '')) || 0;
+
+// Значок программы — встроенный SVG: по наведению линии дорисовываются (нужен pathLength у фигур)
+function programSvg(slug) {
+  try {
+    const svg = readFileSync(`assets/programs/${slug}.svg`, 'utf8').trim().replace(/<\?xml[^>]*\?>\s*/, '');
+    return svg.replace(/<(path|circle|rect|line|ellipse|polyline|polygon)\b/gi, '<$1 pathLength="1"');
+  } catch (e) {
+    console.warn('⚠ не прочитан значок программы', slug, '—', e.message);
+    return '';
+  }
+}
+PROGRAMS.forEach((p) => { p.svg = programSvg(p.slug); });
 
 // ---------- Страницы ----------
 function pageHtml(template, { head, show, courseBody, courseSlug, docBody, docPath, topicBody, topicPath }) {
@@ -326,10 +339,12 @@ async function main() {
           inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
           audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
           hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
-          offers: { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'RUB', availability: soon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
+          offers: p.kind === 'project'
+            ? { '@type': 'AggregateOffer', category: 'Paid', lowPrice: price, highPrice: 150000, priceCurrency: 'RUB', availability: 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) }
+            : { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'RUB', availability: soon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
         }],
       }),
-      show: 'topic', topicBody: topicBodyHtml(p), topicPath: path,
+      show: 'topic', topicBody: programPageHtml(p), topicPath: path,
     }));
   }
 

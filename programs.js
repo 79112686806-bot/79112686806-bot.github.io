@@ -1,71 +1,127 @@
-// «Путь инженера»: дерево программ на /programmy/, окно программы и страница темы /temy/<адрес>/.
+// «Путь инженера»: дерево на /programmy/, окно программы и страница программы /temy/<адрес>/.
 // Общий файл для браузера и сборки (как course-page.js): данные — content/programs.json,
-// их отдаёт сборка (window.PROGRAMS), а здесь только разметка.
-// Цена у программы одна — та, что стоит в programs.json; сумму к оплате всё равно считает сервер.
+// их отдаёт сборка (window.PROGRAMS), готовые значки — там же (p.svg — встроенный SVG с pathLength).
 (function (root) {
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const programPath = (p) => `/temy/${p.slug}/`;
-  // подробнее о программе: у курса — страница курса, у пробного — его собственная страница
-  const morePath = (p) => (p.slug === 'intro' ? programPath(p) : `/kursy/${p.slug}/`);
-  const canPay = (p) => p.slug === 'intro' || p.status !== 'soon';
+  const isProject = (p) => p.kind === 'project';
+  // у программы-курса «подробнее» — страница курса; у пробного и проекта — своя страница программы
+  const morePath = (p) => (p.slug === 'intro' || isProject(p) ? programPath(p) : `/kursy/${p.slug}/`);
+  const canPay = (p) => !isProject(p) && (p.slug === 'intro' || p.status !== 'soon');
+  const isSoon = (p) => p.status === 'soon' && p.slug !== 'intro';
+
+  // Значок программы: встроенный SVG (сборка кладёт p.svg) — по наведению линии дорисовываются
+  const iconHtml = (p, size = 0) => (p.svg
+    ? `<span class="picon" aria-hidden="true">${p.svg}</span>`
+    : `<img src="${esc(p.icon)}" alt="" width="120" height="90" loading="lazy" decoding="async">`);
+
+  // Начало темы — жирным, уточнение после точки — обычным
+  function titleHtml(p) {
+    const m = String(p.title).match(/^(.+?)\.\s+(.+)$/);
+    return m ? `<b>${esc(m[1])}.</b> ${esc(m[2])}` : `<b>${esc(p.title)}</b>`;
+  }
 
   // Карточка программы в дереве: значок, название, цена, пометка «скоро».
   // Ссылка настоящая (поисковики и новая вкладка), обычный клик открывает окно программы.
   function programCard(p, i) {
-    return `<a class="course" href="${programPath(p)}" data-program="${esc(p.slug)}" onclick="return openProgram(event,'${esc(p.slug)}')"><span class="num">${String(i).padStart(2, '0')}</span><span class="icon"><img src="${esc(p.icon)}" alt="" width="120" height="90" loading="lazy" decoding="async"></span><h3>${esc(p.title)}</h3><small>${esc(p.price)}</small>${p.status === 'soon' ? '<span class="psoon">скоро</span>' : ''}</a>`;
+    return `<a class="course" href="${programPath(p)}" data-program="${esc(p.slug)}" onclick="return openProgram(event,'${esc(p.slug)}')"><span class="num">${String(i).padStart(2, '0')}</span><span class="icon">${iconHtml(p)}</span><h3>${titleHtml(p)}</h3><small>${esc(p.price)}</small>${isSoon(p) ? '<span class="psoon">скоро</span>' : ''}</a>`;
   }
 
-  // Дерево: пробный курс → направления (знающий инженер) → индивидуальный проект
+  // Дерево: пробный курс → направления (знающий инженер) → стрелки → индивидуальный проект
   function programsTreeHtml(programs) {
-    const [intro, ...branches] = (programs || []).slice(0, 6);
+    const list = (programs || []).slice(0, 7);
+    const intro = list.find((p) => p.slug === 'intro') || list[0];
+    const project = list.find(isProject);
+    const branches = list.filter((p) => p !== intro && p !== project).slice(0, 5);
     if (!intro) return '';
-    const rootCard = `<a class="course proot" href="${programPath(intro)}" data-program="${esc(intro.slug)}" onclick="return openProgram(event,'${esc(intro.slug)}')"><span class="plevel">${esc(intro.tag || intro.level)}</span><span class="icon"><img src="${esc(intro.icon)}" alt="" width="120" height="90" loading="lazy" decoding="async"></span><h3>${esc(intro.title)}</h3><small>${esc(intro.price)}</small></a>`;
-    const project = `<a class="course pproj" href="#" onclick="Support.open({from:'программы'});return false"><span class="plevel">Продвинутый инженер</span><h3>Индивидуальный проект</h3><small>Свой проект с преподавателем · от 30 000 ₽</small></a>`;
+    const rootCard = `<a class="course proot" href="${programPath(intro)}" data-program="${esc(intro.slug)}" onclick="return openProgram(event,'${esc(intro.slug)}')"><span class="plevel">${esc(intro.tag || intro.level)}</span><span class="icon">${iconHtml(intro)}</span><h3>${titleHtml(intro)}</h3><small>${esc(intro.price)}${intro.old ? ` <s>${esc(intro.old)}</s>` : ''}${intro.discount ? ` <em>${esc(intro.discount)}</em>` : ''}</small></a>`;
+    const projectCard = project
+      ? `<a class="course pproj" href="${programPath(project)}" data-program="${esc(project.slug)}" onclick="return openProgram(event,'${esc(project.slug)}')"><span class="plevel">${esc(project.tag || project.level)}</span><span class="icon">${iconHtml(project)}</span><h3>${titleHtml(project)}</h3><small>${esc(project.price)}</small></a>`
+      : '';
+    const merge = project && branches.length
+      ? `<div class="pmerge" aria-hidden="true">${branches.map(() => '<span></span>').join('')}<i class="parrow"></i></div>`
+      : '';
     return `<div class="ptree">${rootCard}<span class="pconn" aria-hidden="true"></span>
 <p class="pstage"><span aria-hidden="true">🎖</span> Знающий инженер — выберите направление</p>
 <div class="pbranches">${branches.map((p, i) => `<div class="pbranch">${programCard(p, i + 1)}</div>`).join('')}</div>
-<p class="pstage pstage-end"><span aria-hidden="true">🏆</span> Продвинутый инженер</p>
-${project}</div>`;
+${merge}
+${projectCard}</div>`;
   }
 
-  // Окно программы (на /programmy/): описание, одна цена и кнопки — подробнее или оплатить
+  // Окно программы: только основная информация, без цены (цена — на странице программы и в оплате)
   function programModalHtml(p) {
-    const trial = p.slug === 'intro';
-    const soon = p.status === 'soon' && !trial;
+    const project = isProject(p);
+    const soon = isSoon(p);
     const pay = canPay(p)
-      ? `<button class="btn primary" onclick="startProgramSignup('${esc(p.slug)}')">${trial ? 'Оплатить пробное занятие' : 'Выбрать этот курс'}</button>`
+      ? `<button class="btn primary" onclick="startProgramSignup('${esc(p.slug)}')">${p.slug === 'intro' ? 'Оплатить пробное занятие' : 'Выбрать этот курс'}</button>`
       : '';
+    const talk = project ? `<button class="btn primary" onclick="closeModal();Support.open({from:'индивидуальный проект'})">Обсудить проект</button>` : '';
+    const more = project ? 'Подробнее о проекте →' : 'Подробнее о программе курса →';
     return `<div class="eyebrow">${esc(p.tag || p.level)}</div>
 <h2>${esc(p.title)}</h2>
 <p>${esc(p.description || '')}</p>
-<p class="pm-price">${esc(p.price)}</p>
-<p>Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на ключевых этапах обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.</p>
-<div class="modal-actions"><a class="btn" href="${morePath(p)}">Подробнее о программе курса →</a>${pay}</div>
+<p>${project ? 'Ребёнок придумывает проект сам. Мы помогаем разобрать его на понятные шаги, проверить расчёты и довести до готового результата.' : 'Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на ключевых этапах обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.'}</p>
+<div class="modal-actions"><a class="btn" href="${morePath(p)}">${more}</a>${talk}${pay}</div>
 ${soon ? '<p class="note">Курс в разработке — запись откроется позже.</p>' : ''}`;
   }
 
-  // Страница темы: описание, цена, что будет в курсе, кнопка записи
-  function topicBodyHtml(p) {
+  // Страница программы /temy/<адрес>/ — тот же каркас, что у страницы курса
+  function programPageHtml(p) {
+    const project = isProject(p);
     const trial = p.slug === 'intro';
-    const soon = p.status === 'soon' && !trial;
-    const main = trial
-      ? '<a class="btn primary" href="/programmy/" onclick="startProgramSignup(\'intro\');return false">Записаться на пробное занятие</a>'
+    const soon = isSoon(p);
+    const icon = (d) => `<span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+    const ICON_FORMAT = '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/><path d="M10 8.5l4 1.5-4 1.5z"/>';
+    const ICON_PROGRAM = '<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>';
+    const ICON_PRICE = '<path d="M3 12.5V4h8.5L20 12.5 12.5 20z"/><circle cx="7.5" cy="8.5" r="1.3"/>';
+    const format = project
+      ? '<ul class="fact-list"><li>онлайн-встречи с преподавателем</li><li>раз в неделю или чаще — как договоримся</li><li>между встречами ребёнок работает сам, мы отвечаем в чате</li></ul>'
+      : trial
+        ? '<ul class="fact-list"><li>первое занятие с преподавателем</li><li>сборка тележки из набора клуба</li><li>чат до и после занятия</li></ul>'
+        : '<ul class="fact-list"><li>самостоятельные видеоуроки и задания</li><li>встречи с преподавателем на ключевых этапах</li><li>чат по каждому модулю</li></ul>';
+    const formatLead = project ? 'Онлайн, с преподавателем:' : trial ? 'Онлайн, одно занятие:' : 'Онлайн, через личный кабинет:';
+    const priceNote = project
+      ? 'Точную смету составим после первого разговора: цена зависит от темы, числа встреч и материалов.'
+      : trial ? 'Первое занятие и встреча с преподавателем.'
+        : 'Если нужны дополнительные встречи — напишите, согласуем.';
+    const price = `<b>${esc(p.price)}</b>${!project && p.old ? ` <s>${esc(p.old)}</s>` : ''}${!project && p.discount ? ` <em>${esc(p.discount)}</em>` : ''}`;
+    const main = project
+      ? '<button type="button" class="btn primary" onclick="Support.open({from:\'индивидуальный проект\'})">Обсудить проект</button>'
       : soon ? '<span class="btn is-off" aria-disabled="true">Скоро в расписании</span>'
-        : `<a class="btn primary" href="/kursy/${esc(p.slug)}/">Записаться на курс</a>`;
+        : trial ? `<button type="button" class="btn primary" onclick="startProgramSignup('intro')">Записаться на пробное занятие</button>`
+          : `<a class="btn primary" href="/kursy/${esc(p.slug)}/">Записаться на курс</a>`;
+    const steps = typeof courseStepsHtml === 'function' && !project
+      ? `<h2>Как проходят занятия</h2>\n<p>Курс устроен как маршрут:</p>\n${courseStepsHtml()}`
+      : '';
+    const projectSteps = project
+      ? `<h2>Как это устроено</h2>
+<ol class="road-steps">
+<li><span class="rs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l1.2-4.2L16 4l4 4L8.2 20z"/><path d="M14.5 5.5l4 4"/></svg></span><b>Разговор об идее</b><small>что ребёнок хочет сделать и зачем это ему</small></li>
+<li><span class="rs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h5M8 17h7"/></svg></span><b>План работ</b><small>разбиваем проект на этапы и договариваемся о встречах</small></li>
+<li><span class="rs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5l3 3-7.5 7.5H7v-3z"/><circle cx="17.5" cy="17.5" r="3"/></svg></span><b>Работа и защита</b><small>ребёнок делает, мы проверяем; в конце показываем результат родителям</small></li>
+</ol>`
+      : '';
     return `<nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a> › <a href="/programmy/">Программы</a> › <span>${esc(p.title)}</span></nav>
 <div class="eyebrow">${esc(p.level)}</div>
 <h1 class="course-title">${esc(p.title)}</h1>
 <p class="section-intro">${esc(p.description || '')}</p>
-<p class="topic-price">${esc(p.price)}</p>
-${soon ? '<p class="topic-note">Курс в разработке: программу и материалы дополняем. Записаться можно будет, когда откроем набор.</p>' : ''}
-${(p.inside || []).length ? `<h2>Что будет в курсе</h2>\n<ul class="topic-inside">${p.inside.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-<div class="bottom">${main}${trial ? '' : ' <a class="btn" href="/programmy/">Все программы</a>'}</div>
-<p class="topic-more"><a href="/kak-prohodyat-zanyatiya/">Как проходят занятия →</a></p>`;
+<div class="features how-steps course-facts">
+  <div class="feature">${icon(ICON_FORMAT)}<strong>Формат</strong><p class="fact-lead">${formatLead}</p>${format}
+    <p class="fact-small">${project ? 'Если удобнее заниматься в другое время — скажите, подстроимся.' : 'На каждую встречу отводим около часа.'}</p></div>
+  <div class="feature">${icon(ICON_PROGRAM)}<strong>${project ? 'Что входит' : 'Что будет в программе'}</strong>
+    <ul class="fact-list">${(p.inside || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="feature">${icon(ICON_PRICE)}<strong>Стоимость</strong>
+    <ul class="fact-prices"><li class="fact-best"><span>${project ? 'Индивидуальный проект' : trial ? 'Пробное занятие' : 'Весь курс + набор для исследований'}</span>${price}<small>${priceNote}</small></li></ul></div>
+</div>
+<div class="bottom">${main}${project || trial ? '' : ' <a class="btn" href="/programmy/">Все программы</a>'}</div>
+${steps}
+${projectSteps}
+<p class="road-more"><a href="/kak-prohodyat-zanyatiya/">Подробнее о формате занятий →</a></p>`;
   }
 
   root.programsTreeHtml = programsTreeHtml;
   root.programModalHtml = programModalHtml;
-  root.topicBodyHtml = topicBodyHtml;
+  root.programPageHtml = programPageHtml;
   root.programPath = programPath;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { programsTreeHtml, programModalHtml, topicBodyHtml, programPath };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { programsTreeHtml, programModalHtml, programPageHtml, programPath };
 })(typeof window !== 'undefined' ? window : globalThis);

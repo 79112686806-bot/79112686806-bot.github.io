@@ -1231,7 +1231,17 @@ body.no-fab .ask-fab{display:none}
 #courseGrid .ptree .course:hover{background:rgba(122,46,30,.05);border-color:rgba(122,46,30,.6)}
 #courseGrid .ptree .course .icon{height:auto;display:flex;align-items:center;justify-content:center;margin:0 0 10px}
 #courseGrid .ptree .course .icon img{width:60px;height:46px;object-fit:contain;filter:sepia(.2)}
-#courseGrid .ptree .course h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;font-weight:700;line-height:1.25;min-height:0;margin:0 0 6px}
+#courseGrid .ptree .course .icon svg{width:72px;height:54px;display:block;overflow:visible}
+#courseGrid .ptree .course .icon svg *{stroke-width:1.9}
+#courseGrid .ptree .course .icon svg *:not([stroke-dasharray]){stroke-dasharray:1}
+#courseGrid .ptree .course .icon svg *:nth-child(2){animation-delay:.05s}
+#courseGrid .ptree .course .icon svg *:nth-child(3){animation-delay:.1s}
+#courseGrid .ptree .course .icon svg *:nth-child(4){animation-delay:.15s}
+#courseGrid .ptree .course .icon svg *:nth-child(5){animation-delay:.2s}
+#courseGrid .ptree .course .icon svg *:nth-child(6){animation-delay:.25s}
+#courseGrid .ptree .course .icon svg *:nth-child(n+7){animation-delay:.3s}
+#courseGrid .ptree .course h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;font-weight:400;line-height:1.25;min-height:0;margin:0 0 6px}
+#courseGrid .ptree .course h3 b{font-weight:700}
 #courseGrid .ptree .course small{font-size:14px;color:#5a2014;font-weight:700;margin-top:auto}
 #courseGrid .ptree .course s{font-weight:400;font-size:12.5px;color:#8a6a44}
 #courseGrid .ptree .course em{font-style:normal;font-size:11.5px;color:#7a2e1e;background:rgba(232,163,61,.22);border-radius:3px;padding:1px 6px;margin-left:4px}
@@ -1244,6 +1254,11 @@ body.no-fab .ask-fab{display:none}
 #courseGrid .ptree .pproj h3{font-size:19px;margin-bottom:2px}
 .psoon{position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7a2e1e;background:rgba(232,163,61,.2);border-radius:3px;padding:2px 6px}
 .pconn{display:block;width:2px;height:24px;background:rgba(122,46,30,.55)}
+.pmerge{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;height:52px}
+.pmerge span{justify-self:center;width:2px;height:24px;background:rgba(122,46,30,.55)}
+.pmerge:before{content:"";position:absolute;left:10%;right:10%;top:24px;height:2px;background:rgba(122,46,30,.55)}
+.pmerge:after{content:"";position:absolute;left:50%;top:24px;height:16px;width:2px;background:rgba(122,46,30,.55);transform:translateX(-50%)}
+.parrow{position:absolute;left:50%;top:37px;transform:translateX(-50%);width:12px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M6 9L1 2h10z' fill='%237a2e1e'/%3E%3C/svg%3E") center/contain no-repeat}
 .pstage{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#7a2e1e;font-weight:700;text-align:center}
 .pstage span{font-size:18px;line-height:1}
 .pstage-end{margin-top:46px}
@@ -1253,7 +1268,7 @@ body.no-fab .ask-fab{display:none}
 .pbranch .course{width:100%}
 .pbranch:before{content:"";position:absolute;top:-26px;left:50%;width:2px;height:26px;background:rgba(122,46,30,.55)}
 .pbranch:after{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:12px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M6 9L1 2h10z' fill='%237a2e1e'/%3E%3C/svg%3E") center/contain no-repeat}
-@media(max-width:1000px){.pbranches{grid-template-columns:repeat(2,minmax(0,1fr))}.pbranches:before,.pbranch:before,.pbranch:after{display:none}.pstage-end{margin-top:26px}}
+@media(max-width:1000px){.pbranches{grid-template-columns:repeat(2,minmax(0,1fr))}.pbranches:before,.pbranch:before,.pbranch:after,.pmerge{display:none}.pstage-end{margin-top:26px}}
 @media(max-width:560px){.pbranches{grid-template-columns:1fr}#courseGrid .ptree .proot{max-width:none;width:100%}.pconn{height:18px}}
 
 /* карусель на главной: круглые узлы-колёса с ценой */
@@ -1309,7 +1324,7 @@ body.no-fab .ask-fab{display:none}
 <div class="nav-user" id="navUser" hidden><button type="button" class="btn" aria-haspopup="true" aria-expanded="false" onclick="toggleUserMenu(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg><span id="navUserName">Мой кабинет</span> ▾</button>
 <div class="nav-drop" id="navDrop"><button type="button" onclick="navGo(enterCabinet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Мои курсы</button><button type="button" onclick="navGo(()=>enterCabinet().then(()=>cabOpen('myProfileBox')))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg>Мои данные</button><button type="button" onclick="navGo(()=>Support.open({from:'меню'}))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01"/></svg>Написать нам</button><a href="/pomoshch/" onclick="navClose();return go(event,'help')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg>Помощь</a><a href="/admin.html" id="navAdmin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Админ-панель</a><hr><button type="button" onclick="navGo(logout)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>Выйти</button></div></div>
 </div></nav>
-<main id="homePage"><header class="hero"><h1><span class="eyebrow">Развиваем инженерное мышление у школьников 9–14 лет</span> Исследовать. Придумывать. Создавать.</h1><p>Инженерное мышление. Генерация идей. Создание индивидуальных проектов.</p><div class="hero-actions hero-one"><a class="btn primary hero-trial" href="/programmy/" onclick="return go(event,'courses')">Записаться на пробное занятие</a><p class="hero-price"><b id="heroTrial">3 000 ₽</b></p></div><div class="schematic"><div class="schematic-track" id="homeCarousel"></div></div><div class="founders">
+<main id="homePage"><header class="hero"><h1><span class="eyebrow">Развиваем инженерное мышление у школьников 9–14 лет</span> Исследовать. Придумывать. Создавать.</h1><p>Инженерное мышление. Генерация идей. Создание индивидуальных проектов.</p><div class="hero-actions hero-one"><a class="btn primary hero-trial" href="/programmy/" onclick="return go(event,'courses')">Записаться на пробное занятие</a><p class="hero-price"><span class="price-badge">−50%</span> <b id="heroTrial">3 000 ₽</b> <s id="heroTrialBase">6 000 ₽</s></p></div><div class="schematic"><div class="schematic-track" id="homeCarousel"></div></div><div class="founders">
 <div class="founder-photo"><img src="/assets/founder-1.webp" alt="Основатель Инженерного клуба рассказывает об эскизах автомобиля" width="540" height="660" loading="lazy" decoding="async"></div>
 <div class="founder-photo"><img src="/assets/founder-2.webp" alt="Модель, напечатанная на 3D-принтере" width="540" height="660" loading="lazy" decoding="async"></div>
 </div>

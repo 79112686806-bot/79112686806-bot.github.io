@@ -88,13 +88,20 @@ ${modules.length
     : '<p>Подробная программа появится здесь в ближайшее время.</p>'}
 <h2>Как проходят занятия</h2>
 <p>Курс устроен как маршрут:</p>
-<ol class="road-steps">
+${courseStepsHtml()}
+<p class="road-more"><a href="/kak-prohodyat-zanyatiya/" onclick="return go(event,'how')">Подробнее о формате занятий →</a></p>`;
+  }
+
+  // Шаги «как проходят занятия» — общий блок для страницы курса и страниц программ
+  function courseStepsHtml() {
+    return `<ol class="road-steps">
   <li>${STEP_ICON.self}<b>Самостоятельно</b><small>видеоуроки, материалы и задания открываются модуль за модулем</small></li>
   <li>${STEP_ICON.teach}<b>С преподавателем</b><small>онлайн-встречи, чтобы обсудить изученное и поработать над собственным проектом</small></li>
   <li>${CHAT_BTN}<b>Всегда на связи</b><small>на протяжении всего курса мы на связи в чате · <button type="button" class="chat-link" onclick="Support.open({from:'страница курса'})">Задать вопрос →</button></small></li>
-</ol>
-<p class="road-more"><a href="/kak-prohodyat-zanyatiya/" onclick="return go(event,'how')">Подробнее о формате занятий →</a></p>`;
+</ol>`;
   }
+
+  root.courseStepsHtml = courseStepsHtml;
 
   root.coursePageHtml = coursePageHtml;
   root.coursePageStats = (c) => {
