@@ -6,7 +6,7 @@
   const programPath = (p) => `/temy/${p.slug}/`;
   const isProject = (p) => p.kind === 'project';
   // у программы-курса «подробнее» — страница курса; у пробного и проекта — своя страница программы
-  const morePath = (p) => (p.slug === 'intro' || isProject(p) ? programPath(p) : `/kursy/${p.slug}/`);
+  const morePath = (p) => (isProject(p) ? programPath(p) : `/kursy/${p.slug}/`);
   const canPay = (p) => !isProject(p) && (p.slug === 'intro' || p.status !== 'soon');
   const isSoon = (p) => p.status === 'soon' && p.slug !== 'intro';
 

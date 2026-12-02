@@ -55,9 +55,9 @@
     const ICON_PROGRAM = '<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>';
     const ICON_PRICE = '<path d="M3 12.5V4h8.5L20 12.5 12.5 20z"/><circle cx="7.5" cy="8.5" r="1.3"/>';
     return `<nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <span>${esc(c.title)}</span></nav>
-<div class="eyebrow">Программа ${idx + 1}</div>
+<div class="eyebrow">${c.slug === 'intro' ? 'Пробный курс' : 'Программа ' + (idx + 1)}</div>
 <h1 class="course-title">Курс «${esc(c.title)}» — ${esc(lower(c.subtitle))}</h1>
-<p class="section-intro">${esc(c.description)} Онлайн-курс для школьников 9–14 лет: самостоятельные видеоуроки и исследования, встречи с преподавателем и собственный инженерный проект.</p>
+<p class="section-intro">${esc(c.description)}${c.slug === 'intro' ? ' Это первое занятие: смотрим серию о том, как думает инженер, разбираем, чем он отличается от изобретателя, и пробуем свои силы в сборке. Один час с преподавателем и чат для вопросов.' : ' Онлайн-курс для школьников 9–14 лет: самостоятельные видеоуроки и исследования, встречи с преподавателем и собственный инженерный проект.'}</p>
 <div class="features how-steps course-facts">
   <div class="feature">${icon(ICON_FORMAT)}<strong>Формат</strong><p class="fact-lead">Онлайн, через личный кабинет:</p>
     <ul class="fact-list"><li>самостоятельные видеоуроки и задания</li><li>встречи с преподавателем на ключевых этапах</li><li>чат по каждому модулю</li></ul></div>
@@ -66,11 +66,11 @@
     <p class="fact-small">Хотите больше встреч? Напишите нам — согласуем дополнительные занятия под вашего ребёнка.</p></div>
   <div class="feature">${icon(ICON_PRICE)}<strong>Стоимость</strong>
     <ul class="fact-prices">
-      <li class="fact-best"><span>Весь курс</span><b>${rub(c.price, 9500)}</b><small>уже оплаченное вычитается</small></li>
+      <li class="fact-best"><span>${c.slug === 'intro' ? 'Пробное занятие' : 'Весь курс'}</span><b>${rub(c.price, 9500)}</b><small>${c.slug === 'intro' ? 'первое занятие и встреча с преподавателем' : 'уже оплаченное вычитается'}</small></li>
     </ul></div>
 </div>
 ${available
-    ? `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">Записаться на курс</button></div>`
+    ? `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">${c.slug === 'intro' ? 'Записаться на пробное занятие' : 'Записаться на курс'}</button></div>`
     : '<p class="note">Курс в разработке — запись откроется позже.</p>'}
 <h2>Программа курса «${esc(c.title)}»</h2>
 ${modules.length
@@ -84,7 +84,7 @@ ${modules.length
         return `<li class="road-mod">${badge ? `<span class="road-badge">${esc(badge)}</span>` : ''}<b>${esc(title)}</b>${summaryHtml(l.summary)}${l.research_task ? `<span class="road-lab"><i>исследование</i>${esc(l.research_task)}</span>` : ''}</li>`;
       }).join('')}</ul></div></li>`;
     }).join('\n')}
-<li class="road-stop road-finish"><span class="road-mark" aria-hidden="true">✦</span><div class="road-body"><span class="road-kind">финиш</span><h3>Свой инженерный проект</h3></div></li></ol>`
+${c.slug === 'intro' ? '' : '<li class="road-stop road-finish"><span class="road-mark" aria-hidden="true">✦</span><div class="road-body"><span class="road-kind">финиш</span><h3>Свой инженерный проект</h3></div></li>'}</ol>`
     : '<p>Подробная программа появится здесь в ближайшее время.</p>'}
 <h2>Как проходят занятия</h2>
 <p>Курс устроен как маршрут:</p>

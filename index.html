@@ -1501,9 +1501,9 @@ addEventListener('DOMContentLoaded',()=>{const io=new IntersectionObserver(es=>e
   document.querySelectorAll('.kids-wrap,.hero .schematic').forEach(el=>io.observe(el))});
 </script>
 <script>
-const courses=[['⚙','Колесо','Первый технологический прорыв в истории человечества','Путь от изобретения колеса до современных автомобилей.'],['☎','Телефон','Как передается голос','Изучаем принцип передачи голоса. Изучаем устройство телефона и придумываем новые функции.'],['⛵','Лодки и корабли','Как держатся на воде','Изучаем плавучесть, форму корпуса и проектирование.'],['🔭','Оптические приборы','Как мы видим далекое','Изучаем свет, оптические свойства, линзы, оптические приборы.'],['🚗','Двигатель и автомобиль','Как машина едет','Энергия. Мотор. Движение. Автомобиль будущего.'],['✈','Самолёт','Как летает железная птица','Подъемная сила. Форма крыла. Летающие аппараты.'],['⌘','Интернет','Как связаны компьютеры','Сети, передача данных и идеи цифровых устройств.'],['🤖','Роботы','Машины, которые помогают','Датчики, механизмы и робот-помощник или друг.'],['🧬','Биоинженерия','Техника и живые организмы','Как инженерные идеи применяются к живым организмам.'],['🧠','Мозг человека','Самое сложное устройство','Узнаем информацию о мозге и пытаемся придумать необычные технологии.']];let selectedCourse=0,programKind='full',programName='';
+const courses=[['⚙','Колесо','Первый технологический прорыв в истории человечества','Путь от изобретения колеса до современных автомобилей.'],['☎','Телефон','Как передается голос','Изучаем принцип передачи голоса. Изучаем устройство телефона и придумываем новые функции.'],['⛵','Лодки и корабли','Как держатся на воде','Изучаем плавучесть, форму корпуса и проектирование.'],['🔭','Оптические приборы','Как мы видим далекое','Изучаем свет, оптические свойства, линзы, оптические приборы.'],['🚗','Двигатель и автомобиль','Как машина едет','Энергия. Мотор. Движение. Автомобиль будущего.'],['✈','Самолёт','Как летает железная птица','Подъемная сила. Форма крыла. Летающие аппараты.'],['⌘','Интернет','Как связаны компьютеры','Сети, передача данных и идеи цифровых устройств.'],['🤖','Роботы','Машины, которые помогают','Датчики, механизмы и робот-помощник или друг.'],['🧬','Биоинженерия','Техника и живые организмы','Как инженерные идеи применяются к живым организмам.'],['🧠','Мозг человека','Самое сложное устройство','Узнаем информацию о мозге и пытаемся придумать необычные технологии.'],['⚙','Кто такие инженеры','Первое занятие: как мыслит инженер','Пробное занятие клуба — знакомимся с инженерным мышлением.']];let selectedCourse=0,programKind='full',programName='',programTrial=false;
 // Адреса страниц курсов (/kursy/<slug>/) — в том же порядке, что и courses
-const COURSE_SLUGS=['wheel','phone','boats','optics','car','airplane','internet','robots','bioengineering','brain'];
+const COURSE_SLUGS=['wheel','phone','boats','optics','car','airplane','internet','robots','bioengineering','brain','intro'];
 // Статусы курсов из базы: купить можно только курс со статусом available
 let courseStatus={},courseSlug={},courseId={},coursePrice={};
 // статусы и цены курсов; если поля цен в базе ещё не созданы — грузим без них
@@ -1515,7 +1515,7 @@ async function loadCourseStatus(){
     if(!error&&data){applyCourses(data);coursesLoaded=true;return true}
     await new Promise(r=>setTimeout(r,1500*(attempt+1)))}
   return false}
-function applyCourses(data){data.forEach(c=>{courseStatus[c.sort-1]=c.status;courseSlug[c.sort-1]=c.slug;courseId[c.sort-1]=c.id;if(c.price_trial)coursePrice[c.sort-1]=c})}
+function applyCourses(data){data.forEach(c=>{courseStatus[c.sort-1]=c.status;courseSlug[c.sort-1]=c.slug;courseId[c.sort-1]=c.id;coursePrice[c.sort-1]=c})}
 // статусы и цены из сборки сайта (seo.js) — курс открывается сразу; свежие данные из базы придут следом
 if(Array.isArray(window.COURSES_PRE)&&COURSES_PRE.length&&COURSES_PRE.every(c=>c.id)){applyCourses(COURSES_PRE);coursesLoaded=true}
 let coursesReady=loadCourseStatus();
@@ -1598,6 +1598,11 @@ const COURSE_ICONS=[`<svg viewBox="0 0 64 64" width="34" height="34" fill="none"
 <path d="M38 19 Q33 22 37 27" stroke-width="1.2" opacity=".7"/>
 <path d="M13 34 Q18 35 16 40" stroke-width="1.2" opacity=".7"/>
 <path d="M39 33 Q34 35 37 39" stroke-width="1.2" opacity=".7"/>
+</svg>`,`<svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M32 6v4M15 15l3 3M49 15l-3 3"/>
+<path d="M21 32a11 11 0 1 1 22 0c0 4-2.6 6.6-3.2 9H24.2C23.6 38.6 21 36 21 32z"/>
+<path d="M26 45h12M28 49h8"/>
+<circle cx="32" cy="31" r="4"/>
 </svg>`];
 // Программы «Путь инженера»: дерево на /programmy/ собирает сборка (content/programs.json → готовый HTML),
 // данные приходят из seo.js (window.PROGRAMS). При прямом открытии файла дерево соберётся на месте.
@@ -1635,7 +1640,7 @@ async function navAuth(session){navCab.hidden=!!session;navUser.hidden=!session;
 function askFrom(){const p=document.querySelector('.page[style*="block"],#homePage:not([style*="none"])');return p?({homePage:'главная',coursesPage:'программы',coursePage:'страница курса',howPage:'как проходят занятия',helpPage:'помощь',gorodPage:'город',myCoursesPage:'cabinet'})[p.id]||'сайт':'сайт'}
 // пробное занятие: страница записи на курс, который уже открыт для записи
 async function startTrial(e){if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1))return true;if(e)e.preventDefault();navClose();
-  await ensureCourses();const i=courses.findIndex((c,k)=>isAvailable(k));if(i<0)return showPage('courses'),false;selectedCourse=i;programKind='trial';programName='Кто такие инженеры';goSignup();return false}
+  await ensureCourses();startProgramSignup('intro');return false}
 function stickyUpdate(p){const slug=p==='course'&&document.getElementById('coursePageBody').dataset.slug,i=slug?COURSE_SLUGS.indexOf(slug):-1;
   const on=i>=0&&typeof isAvailable==='function'&&isAvailable(i);document.body.classList.toggle('has-sticky',on);
   if(on){const pr=coursePrice[i];stickyPrice.textContent='весь курс — '+RUB(pr&&pr.price||9500)}}
@@ -1693,24 +1698,24 @@ function openProgram(e,slug){if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button==
   if(e)e.preventDefault();show(programModalHtml(p));return false}
 // Оплата программы: пробный курс — пробное занятие курса «Колесо», направление — весь курс
 function startProgramSignup(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug===slug);if(!p)return;
-  const i=COURSE_SLUGS.indexOf(p.slug==='intro'?'wheel':p.slug);
+  const i=COURSE_SLUGS.indexOf(p.slug);
   if(i<0){closeModal();Support.open({from:'программы'});return}
-  selectedCourse=i;programKind=p.slug==='intro'?'trial':'full';programName=p.title;closeModal();goSignup()}
-function startCourseSignup(i){selectedCourse=i;programKind='full';programName='';goSignup()}async function openCourse(i){selectedCourse=i;let c=courses[i];
+  selectedCourse=i;programKind='full';programTrial=p.slug==='intro';programName=p.title;closeModal();goSignup()}
+function startCourseSignup(i){selectedCourse=i;programKind='full';programTrial=COURSE_SLUGS[i]==='intro';programName='';goSignup()}async function openCourse(i){selectedCourse=i;let c=courses[i];
   if(!coursesLoaded){show('<p class="note">Загружаем курс…</p>');if(!await ensureCourses()){show('<h2>Нет связи с сервером</h2><p>Не получилось загрузить данные курса. Проверьте интернет (попробуйте Wi‑Fi вместо мобильной сети) и нажмите ещё раз.</p><button class="btn primary" onclick="openCourse('+i+')">Попробовать ещё раз</button>');return}
     if(selectedCourse!==i)return}
-  show(`<div class="eyebrow">Программа ${i+1}</div><h2>${c[1]}</h2><p><b>${c[2]}.</b> ${c[3]}</p><p>Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на ключевых этапах обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.</p><div class="modal-actions"><a class="btn" href="/kursy/${COURSE_SLUGS[i]}/" onclick="return go(event,'course','${COURSE_SLUGS[i]}')">Подробнее о программе курса →</a>${isAvailable(i)?`<button class="btn primary" onclick="closeModal();programKind='full';programName='';goSignup()">Выбрать этот курс</button>`:''}</div>${isAvailable(i)?'':`<p class="note">Курс в разработке — запись откроется позже.</p>`}`)}
+  show(`<div class="eyebrow">Программа ${i+1}</div><h2>${c[1]}</h2><p><b>${c[2]}.</b> ${c[3]}</p><p>Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на ключевых этапах обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.</p><div class="modal-actions"><a class="btn" href="/kursy/${COURSE_SLUGS[i]}/" onclick="return go(event,'course','${COURSE_SLUGS[i]}')">Подробнее о программе курса →</a>${isAvailable(i)?`<button class="btn primary" onclick="closeModal();programKind='full';programTrial=false;programName='';goSignup()">Выбрать этот курс</button>`:''}</div>${isAvailable(i)?'':`<p class="note">Курс в разработке — запись откроется позже.</p>`}`)}
 // Одна цена: у пробного — цена пробного занятия, у курса — цена всего курса
-function setSignupPrice(pr){const trial=programKind==='trial';
+function setSignupPrice(pr){const trial=programTrial;
   signupLabel.textContent=trial?'Пробное занятие':'Весь курс';
-  signupPrice.textContent=RUB(trial?pr.price_trial:pr.price);
+  signupPrice.textContent=RUB(pr.price);
   signupNote.textContent=trial?'Первое занятие и встреча с преподавателем.':'Уже оплаченное вычитается из стоимости.'}
 async function goSignup(){await ensureCourses();if(!isAvailable(selectedCourse))return;
-  const trial=programKind==='trial',title=programName||courses[selectedCourse][1];
+  const trial=programTrial,title=programName||courses[selectedCourse][1];
   signupCourseName.textContent=title;signupTitlePrefix.textContent=trial?'Пробное занятие':'Курс';signupEyebrow.textContent=trial?'Запись на пробное занятие':'Заявка на курс';
   const pr=coursePrice[selectedCourse];if(pr)setSignupPrice(pr);
   signupCrumb.textContent=title;signupCrumb.dataset.slug=COURSE_SLUGS[selectedCourse];
-  signupCrumb.href=trial?'/temy/intro/':'/kursy/'+COURSE_SLUGS[selectedCourse]+'/';suFormTitle.textContent='Оставьте контакт';
+  signupCrumb.href='/kursy/'+COURSE_SLUGS[selectedCourse]+'/';suFormTitle.textContent='Оставьте контакт';
   const st=await courseState(courseSlug[selectedCourse]);
   if(st==='full'){suFormTitle.textContent='Курс уже открыт';chosenForm.innerHTML='<div class="form"><p><b>Этот курс уже открыт в вашем личном кабинете.</b></p></div>';showPage('signup');return}
   if(st==='partial'){suFormTitle.textContent='Докупить темы';chosenForm.innerHTML='<div class="form"><p><b>Часть курса уже открыта в вашем личном кабинете.</b></p><p>Можно докупить весь курс — уже оплаченное вычитается из его стоимости.</p><button class="btn primary" onclick="goPayment()">Докупить</button></div>';showPage('signup');return}
@@ -1765,7 +1770,7 @@ function showProjectThanks(){show(`<div class="eyebrow">Индивидуальн
 <div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal();Support.open({from:'индивидуальный проект'})">Написать в чат</button><button type="button" class="btn" onclick="closeModal()">Закрыть</button></div>`)}
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
 async function goPayment(){if(window.signupParent)buyer={parent_name:signupParent.value.trim(),contact:signupContact.value.trim()};
-  const trial=programKind==='trial',title=programName||courses[selectedCourse][1];
+  const trial=programTrial,title=programName||courses[selectedCourse][1];
   paymentTitle.textContent=(trial?'«':'Онлайн-курс — «')+title+'»';
   paymentH.textContent=trial?'Пробное занятие':'Оплата курса';
   paymentText.textContent=trial?'Одно занятие и встреча с преподавателем — дальше решите, продолжать ли курс.':'Весь курс и встречи с преподавателем на ключевых этапах.';
@@ -1788,11 +1793,10 @@ async function loadPayCourse(){await ensureCourses();const slug=courseSlug[selec
       sb.from('lesson_access').select('lesson_id').eq('user_id',uid),
       sb.from('orders').select('amount').eq('user_id',uid).eq('course_id',c.id).eq('status','paid')]);
     scope=e?e.scope:null;(a||[]).forEach(x=>owned.add(x.lesson_id));paid=(o||[]).reduce((n,x)=>n+x.amount,0)}
-  let kind=programKind;if(kind==='trial'&&(scope||paid))kind='full';
-  payCourse={c,mods,owned,paid,scope,kind,trialUsed:programKind==='trial'&&kind==='full',trialOk:!scope&&!paid}}
+  payCourse={c,mods,owned,paid,scope,kind:'full',trialUsed:false,trialOk:!scope&&!paid}}
 // Один товар: карточка заказа без выбора вариантов
-function renderSinglePlan(){const p=payCourse,c=p.c,trial=p.kind==='trial';
-  const total=p.mods.reduce((n,m)=>n+m.lessons.length,0),amount=trial?c.price_trial:Math.max(c.price-p.paid,0);
+function renderSinglePlan(){const p=payCourse,c=p.c,trial=programTrial;
+  const total=p.mods.reduce((n,m)=>n+m.lessons.length,0),amount=Math.max(c.price-p.paid,0);
   const title=trial?'Пробное занятие':'Весь курс';
   const text=trial?'Первое занятие и встреча с преподавателем — дальше решите, продолжать ли курс.'
     :'Все '+total+' '+plural(total,'модуль','модуля','модулей')+' курса.'+(p.paid?' Уже оплаченные '+RUB(p.paid)+' вычтены.':'');

@@ -332,10 +332,12 @@ async function main() {
       ? `${p.description} Цена — от 30 000 до 150 000 ₽, зависит от темы и числа встреч.`
       : `${p.description} ${soon ? 'Программа в разработке.' : 'Занятия онлайн, с преподавателем и своим проектом.'}`, DESC_MAX);
     const price = money(p.price);
+    // у пробного есть страница курса — на неё и указываем канонический адрес
+    const canonical = p.slug === 'intro' ? '/kursy/intro/' : path;
     seoPages['topic:' + p.slug] = { title, description };
     write(path, pageHtml(template, {
       head: seoHead({
-        title, description, path,
+        title, description, path: canonical,
         jsonld: [breadcrumbs([['Главная', '/'], ['Программы', '/programmy/'], [p.title, path]]), ...(p.kind === 'project' ? [{
           '@context': 'https://schema.org', '@type': 'FAQPage',
           mainEntity: (projectFaq || []).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
@@ -385,7 +387,8 @@ async function main() {
   if (SITE_URL && !NOINDEX) {
     const today = new Date().toISOString().slice(0, 10);
     const urls = [['/', '1.0', 'weekly'], ['/programmy/', '0.9', 'weekly'], ['/kak-prohodyat-zanyatiya/', '0.7', 'monthly'], ['/pomoshch/', '0.5', 'monthly'], ['/gorod/', '0.7', 'weekly'], ['/kontakty/', '0.5', 'monthly'], ...memoPaths,
-      ...PROGRAMS.map((p) => [programPath(p), p.status === 'available' ? '0.8' : '0.6', 'monthly']),
+      // у пробного канонический адрес — страница курса, поэтому в sitemap его нет
+      ...PROGRAMS.filter((p) => p.slug !== 'intro').map((p) => [programPath(p), p.status === 'available' ? '0.8' : '0.6', 'monthly']),
       ...courses.filter((c) => coursePageStats(c).lessons).map((c) => [`/kursy/${c.slug}/`, c.status === 'available' ? '0.8' : '0.5', 'weekly'])];
     writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([p, pr, cf]) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
   }
