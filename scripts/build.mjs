@@ -287,13 +287,13 @@ async function main() {
     const thin = !st.lessons;
     const path = `/kursy/${c.slug}/`;
     const title = fitTitle(`Курс «${c.title}» для детей 9–14 лет онлайн — ${SITE_NAME}`, `Курс «${c.title}» для детей 9–14 лет — ${SITE_NAME}`, `Курс «${c.title}» для детей 9–14 лет онлайн`);
-    const description = cut(`${c.description} Онлайн-курс для школьников 9–14 лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Пробное занятие — ${Number(c.price_trial || 3000).toLocaleString('ru-RU')} ₽, весь курс с набором для исследований — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
+    const description = cut(`${c.description} Онлайн-курс для школьников 9–14 лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Весь курс с набором для исследований — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
     const course = {
       '@context': 'https://schema.org', '@type': 'Course', name: `Курс «${c.title}»`, description: `${c.subtitle}. ${c.description}`,
       inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
       audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
       hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
-      offers: { '@type': 'AggregateOffer', category: 'Paid', lowPrice: c.price_trial || 3000, highPrice: c.price || 9500, offerCount: 3, priceCurrency: 'RUB', availability: c.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', ...(abs(path) ? { url: abs(path) } : {}) },
+      offers: { '@type': 'Offer', category: 'Paid', price: c.price || 9500, priceCurrency: 'RUB', availability: c.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', ...(abs(path) ? { url: abs(path) } : {}) },
     };
     seoPages['course:' + c.slug] = { title, description };
     write(path, pageHtml(template, {
@@ -316,7 +316,7 @@ async function main() {
       `${short} — программа для детей 9–14 лет`,
     );
     const description = cut(`${p.description} ${soon ? 'Программа в разработке.' : 'Занятия онлайн, с преподавателем и своим проектом.'}`, DESC_MAX);
-    const price = money(p.price), old = money(p.old);
+    const price = money(p.price);
     seoPages['topic:' + p.slug] = { title, description };
     write(path, pageHtml(template, {
       head: seoHead({
@@ -326,7 +326,7 @@ async function main() {
           inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
           audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
           hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
-          offers: { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'RUB', ...(old > price ? { priceValidUntil: '2027-01-01' } : {}), availability: soon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
+          offers: { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'RUB', availability: soon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
         }],
       }),
       show: 'topic', topicBody: topicBodyHtml(p), topicPath: path,
