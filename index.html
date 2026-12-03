@@ -1889,10 +1889,21 @@ body.no-fab .ask-fab{display:none}
 #productBox select{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);appearance:none;-webkit-appearance:none;border:1px solid rgba(58,35,19,.28);border-radius:6px;background-color:rgba(255,252,242,.55);background-image:linear-gradient(45deg,transparent 50%,var(--sanguine) 50%),linear-gradient(135deg,var(--sanguine) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding:11px 34px 11px 12px}
 #productBox .cdek-note{margin:7px 0 0}
 /* «незаконченный заказ»: вернуться к оплате в течение 15 минут */
-.draft-chip{position:fixed;left:20px;bottom:20px;z-index:75;display:flex;flex-direction:column;gap:2px;padding:10px 16px;border:1.5px solid rgba(154,58,27,.55);border-radius:10px;background:linear-gradient(180deg,rgba(255,250,236,.97),rgba(244,226,192,.97));color:var(--sanguine);cursor:pointer;text-align:left;font:600 14px/1.2 Manrope,Arial,sans-serif;box-shadow:0 14px 30px rgba(60,30,10,.28)}
+.draft-chip{position:fixed;left:20px;bottom:20px;z-index:75;display:flex;align-items:center;gap:10px;padding:10px 16px;border:1.5px solid rgba(154,58,27,.55);border-radius:10px;background:linear-gradient(180deg,rgba(255,250,236,.97),rgba(244,226,192,.97));color:var(--sanguine);cursor:pointer;text-align:left;font:600 14px/1.2 Manrope,Arial,sans-serif;box-shadow:0 14px 30px rgba(60,30,10,.28)}
 .draft-chip:hover{border-color:var(--sanguine);box-shadow:0 18px 34px rgba(60,30,10,.32)}
+.draft-chip .dc-ico{display:grid;place-items:center;width:28px;height:28px;flex:none}
+.draft-chip .dc-ico svg{width:24px;height:24px}
+.draft-chip .dc-txt{display:flex;flex-direction:column;gap:2px}
 .draft-chip small{font-weight:400;font-size:12px;color:var(--ink-soft)}
-@media(max-width:640px){.draft-chip{left:12px;right:82px;bottom:12px;padding:9px 12px;font-size:13.5px}}
+.draft-chip .dc-badge{display:none}
+/* на телефоне — круглая кнопка корзины с остатком минут, чтобы ничего не перекрывать */
+@media(max-width:640px){
+  .draft-chip{width:56px;height:56px;padding:0;border-radius:50%;left:12px;bottom:12px;justify-content:center}
+  body.has-sticky .draft-chip{bottom:calc(74px + env(safe-area-inset-bottom))}
+  .draft-chip .dc-txt{display:none}
+  .draft-chip .dc-ico{width:26px;height:26px}
+  .draft-chip .dc-badge{display:grid;place-items:center;position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--sanguine);color:#fff;font:700 12px/1 Manrope,Arial,sans-serif;font-style:normal}
+}
 .pay-prod{display:flex;gap:12px;align-items:flex-start}
 .pay-prod img{width:66px;height:66px;flex:none;object-fit:cover;border-radius:8px;border:1px solid rgba(58,35,19,.22);background:#fff}
 .pay-prod b{display:block;font:700 19px/1.2 "Cormorant Garamond",Georgia,serif}
@@ -2216,7 +2227,9 @@ function showPage(p,push=true){['home','how','courses','goods','product','help',
   if(ROUTES[p]){if(push&&location.pathname!==ROUTES[p])history.pushState({},'',ROUTES[p]);setMeta(p)}
   if(p==='courses')need('parents-letter').then(()=>window.ParentsLetter&&ParentsLetter.maybe()).catch(()=>{});
   if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='home'&&window.homeCompact)homeCompact();
-  if(p==='how'){if(window.foldHow)foldHow();requestAnimationFrame(drawRoutes);}if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p)}
+  if(p==='how'){if(window.foldHow)foldHow();requestAnimationFrame(drawRoutes);}if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p);
+  // ушли со страницы оплаты с незаконченным заказом — сразу показываем «Продолжить оформление»
+  if(p!=='payment')setTimeout(()=>{try{showDraftChip()}catch(e){}},150)}
 // ---------- меню сайта ----------
 // отмечает текущий раздел; в курсе (там свой чат) кнопка «Есть вопрос?» не нужна; на странице курса — кнопка записи внизу
 function navMark(p){document.querySelectorAll('#navMenu [data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===p||(p==='course'&&a.dataset.nav==='courses')));
@@ -2430,7 +2443,8 @@ function showDraftChip(){
   const left=Math.max(1,Math.round((DRAFT_MS-(Date.now()-d.ts))/60000));
   const b=document.createElement('button');
   b.type='button';b.id='draftChip';b.className='draft-chip';
-  b.innerHTML=`<b>Продолжить оформление</b><small>«${escapeHtml(d.title)}» · ещё ${left} мин</small>`;
+  b.setAttribute('aria-label','Продолжить оформление заказа');
+  b.innerHTML=`<span class="dc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></span><span class="dc-txt"><b>Продолжить оформление</b><small>«${escapeHtml(d.title)}» · ещё ${left} мин</small></span><i class="dc-badge">${left}</i>`;
   b.onclick=()=>{
     clearDraft();
     orderProduct(d.id,d.title,d.price,d.weight,d.length,d.width,d.height,d.image||'',d);
@@ -2441,6 +2455,15 @@ function showDraftChip(){
     },120);
   };
   document.body.append(b);
+  // раз в 20 секунд обновляем остаток; когда время вышло — убираем
+  const tick=setInterval(()=>{
+    if(!document.body.contains(b)){clearInterval(tick);return}
+    const cur=readDraft();
+    if(!cur){clearInterval(tick);b.remove();return}
+    const m=Math.max(1,Math.round((DRAFT_MS-(Date.now()-cur.ts))/60000));
+    const sm=b.querySelector('small');if(sm)sm.textContent=`«${cur.title}» · ещё ${m} мин`;
+    const bd=b.querySelector('.dc-badge');if(bd)bd.textContent=String(m);
+  },20000);
 }
 let payProduct=null;
 // итог заказа в левой колонке: товар + доставка
