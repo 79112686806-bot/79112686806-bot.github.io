@@ -2381,6 +2381,11 @@ function loadCdekCities(){
   return CDEK_LOADING;
 }
 const cdekNorm=(s)=>String(s||'').toLowerCase().replace(/ё/g,'е').trim();
+// anon-ключ в заголовках: функция пройдёт и с включённой проверкой JWT, и без неё
+function cdekFetch(url){
+  const key=(window.APP_CONFIG&&APP_CONFIG.supabaseKey)||'';
+  return fetch(url,key?{headers:{apikey:key,Authorization:'Bearer '+key}}:undefined);
+}
 function initOrderCdek(){
   const city=document.getElementById('ordCity'), list=document.getElementById('ordCityList');
   const wrap=document.getElementById('ordPvzWrap'), sel=document.getElementById('ordPvz'), note=document.getElementById('ordPvzNote');
@@ -2397,7 +2402,7 @@ function initOrderCdek(){
   const loadPvz=async(c)=>{
     wrap.hidden=false;sel.innerHTML='<option value="">Загружаем пункты выдачи…</option>';note.textContent='';
     try{
-      const r=await fetch(base+'?action=pvz&city='+encodeURIComponent(c.code));
+      const r=await cdekFetch(base+'?action=pvz&city='+encodeURIComponent(c.code));
       const j=await r.json();
       pvz=Array.isArray(j.items)?j.items:[];
       if(!pvz.length){sel.innerHTML='<option value="">Пунктов выдачи нет</option>';note.textContent='В этом городе пунктов выдачи нет — впишите адрес вручную.';return}
