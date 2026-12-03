@@ -339,7 +339,7 @@ const seenKey = (k) => { try { return !!localStorage.getItem(k); } catch (e) { r
 const markKey = (k) => { try { localStorage.setItem(k, '1'); } catch (e) {} };
 
 export function start(root) {
-  if (!document.getElementById('lab-css')) { const s = document.createElement('style'); s.id = 'lab-css'; s.textContent = CSS; document.head.append(s); }
+  if (!document.getElementById('lab-css')) { const s = document.createElement('style'); s.id = 'lab-css'; s.textContent = CSS + ".lab2{border:1px solid rgba(58,35,19,.24)!important;border-bottom-width:1px!important;border-radius:10px!important;background:rgba(255,250,238,.35)!important}\n.lab-modes{background:rgba(58,35,19,.08)!important}\n.lab-modes button.on{background:var(--sanguine)!important;color:var(--paper-light)!important;box-shadow:none!important}\n.lab-chaps button{border-radius:6px!important;border-width:1px!important;background:rgba(255,250,238,.55)!important}\n.lab-chaps button.on{background:var(--sanguine)!important;color:var(--paper-light)!important}\n.lab-nav button{border-radius:8px!important;border-width:1px!important;box-shadow:none!important}\n.lab-cap,.lab-hint{border-radius:6px!important}\n.lab-prog{border-radius:6px!important;border-width:1px!important}"; document.head.append(s); }
   let mode = 'toy', CH = CH_TOY;
   try { const m = localStorage.getItem('labMode'); if (m === 'real') { mode = 'real'; CH = CH_REAL; } } catch (e) {}
   root.innerHTML = `<div class="lab2" tabindex="-1">

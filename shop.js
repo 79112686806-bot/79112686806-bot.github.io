@@ -42,7 +42,15 @@
 .shop-note{width:100%;margin:6px 0 4px;padding:10px;border:1.5px solid var(--line,rgba(74,44,20,.3));border-radius:5px;font:inherit;background:#fffaf0}
 @media(max-width:560px){.shop-grid{grid-template-columns:1fr 1fr;gap:8px}.shop-it{padding:10px}.shop-it .ic{width:44px;height:44px;font-size:24px}.shop-it b{font-size:16px}.shop-it p{font-size:12.5px}.shop-buy{font-size:13.5px;padding:8px 6px}.shop-head h2{font-size:25px}}
 `;
-  function style() { if (window.Path) Path.style(); if (document.getElementById('shop-css')) return; const s = document.createElement('style'); s.id = 'shop-css'; s.textContent = CSS; document.head.append(s); }
+  const SHOP_SKIN = `.shop-head{border:1px solid rgba(58,35,19,.24)!important;border-bottom-width:1px!important;border-radius:8px!important;background:rgba(255,250,238,.55)!important}
+.shop h3{color:var(--ink)!important}
+.shop-it{border:1px solid rgba(58,35,19,.24)!important;border-bottom-width:1px!important;border-radius:8px!important;background:rgba(255,252,242,.45)!important}
+.shop-it .ic{background:rgba(255,250,238,.65)!important;box-shadow:none!important;border-width:1.5px!important}
+.shop-buy{border-radius:6px!important;font:700 14px "PT Serif",Georgia,serif!important;padding:10px 12px!important}
+.shop-buy[disabled]{background:transparent!important}
+.shop-my li{border-radius:8px!important;background:transparent!important}
+.shop-note{border-radius:6px!important}`;
+function style() { if (window.Path) Path.style(); if (document.getElementById('shop-css')) return; const s = document.createElement('style'); s.id = 'shop-css'; s.textContent = CSS + SHOP_SKIN; document.head.append(s); }
 
   async function open(el, { sb, userId, onChange }) {
     style();
