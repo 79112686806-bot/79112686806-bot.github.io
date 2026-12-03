@@ -12,6 +12,8 @@
 .pl-open small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
 @media(max-width:560px){.pl-open{width:100%;justify-content:center;text-align:center}}
 .pl-ov{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(12,8,4,.55);backdrop-filter:blur(2px)}
+.pl-x{position:fixed;top:14px;right:14px;z-index:90;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,248,230,.5);background:rgba(255,248,230,.92);color:var(--sanguine,#9a3a1b);font:400 24px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(20,10,4,.3)}
+.pl-x:hover{background:#fff}
 .pl-letter{width:min(760px,100%);max-height:calc(100dvh - 28px);overflow:hidden;position:relative;padding:0!important}
 .pl-scroll{max-height:calc(100dvh - 28px);overflow:auto;padding:36px 40px 28px;scrollbar-width:thin;scrollbar-color:rgba(154,58,27,.45) transparent}
 .pl-scroll::-webkit-scrollbar{width:8px}
@@ -88,7 +90,8 @@
     style();
     const ov = document.createElement('div');
     ov.className = 'pl-ov';
-    ov.innerHTML = `<div class="modal-card pl-letter" role="dialog" aria-modal="true" aria-labelledby="plTitle">
+    ov.innerHTML = `<button type="button" class="pl-x" aria-label="Закрыть письмо">×</button>
+<div class="modal-card pl-letter" role="dialog" aria-modal="true" aria-labelledby="plTitle">
 ${SEAL}
 <div class="pl-scroll">
 <p class="eyebrow">Инженерный клуб</p>
@@ -111,6 +114,7 @@ ${SEAL}
       ov.querySelectorAll('.pl-tab').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
       ov.querySelector('#plPanel').innerHTML = panel(OPTIONS.find((o) => o.id === b.dataset.o));
     }));
+    ov.querySelector('.pl-x').onclick = close;
     ov.querySelector('[data-a=ok]').onclick = close;
     ov.querySelector('[data-a=to]').onclick = () => { close(); const g = document.getElementById('courseGrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   }

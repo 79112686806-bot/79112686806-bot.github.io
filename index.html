@@ -1642,6 +1642,16 @@ body.no-fab .ask-fab{display:none}
   #myCoursesPage .cab-row{font-size:17px;padding:9px 13px}
   #myCoursesPage .cab-foot{margin-top:14px}
 }
+
+@media(max-width:700px){
+  .hero-invite{padding:14px 15px!important;gap:10px;margin:0 0 12px!important}
+  .hero-invite strong{font-size:19px}
+  .hero-invite p{font-size:13px;line-height:1.45}
+  .hero-invite .fact-icon{width:34px;height:34px;margin:0}
+  .hero-invite .fact-icon svg{width:19px;height:19px}
+  .hero-invite>div{min-width:0;flex:1}
+  .hero-invite .btn{padding:8px 11px;font-size:13px}
+}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -2213,7 +2223,7 @@ async function goPayment(){if(window.signupParent)buyer={parent_name:signupParen
   const{data:{session}}=await sb.auth.getSession();
   accountFields.innerHTML=session
     ?`<p class="note" style="margin-bottom:14px">Курс откроется в вашем аккаунте: <b>${escapeHtml(session.user.email)}</b></p>`
-    :`<label>Email — будет логином для входа</label><input id="payEmail" type="email" autocomplete="email"><label>Придумайте пароль для личного кабинета</label><input id="payPassword" type="password" autocomplete="new-password" minlength="8"><label>Повторите пароль</label><input id="payPassword2" type="password" autocomplete="new-password"><p class="note" style="margin-bottom:14px">Не короче 8 символов. Пароль знаете только вы — в письме мы его не присылаем.</p>`;
+    :`<label>Email — будет логином для входа</label><input id="payEmail" type="email" autocomplete="email"><label>Придумайте пароль для личного кабинета</label><input id="payPassword" type="password" autocomplete="new-password" minlength="8"><label>Повторите пароль</label><input id="payPassword2" type="password" autocomplete="new-password"><p class="note" style="margin-bottom:14px">Аккаунт создастся сразу после оплаты. Пароль — не короче 8 символов; знаете его только вы, в письме мы его не присылаем.</p>`;
   showPage('payment');planBox.innerHTML='<p class="note">Загружаем варианты оплаты…</p>';await loadPayCourse();renderPlans()}
 // ---------- Оплата: один товар — пробное занятие или весь курс (решает сервер) ----------
 // Сумма здесь — только для показа; к оплате её считает сервер (функция quote_order).
@@ -2371,6 +2381,7 @@ async function enterCabinet(){const session=await requireLogin();if(!session)ret
       <span class="btn primary cab-go">${pct===100?'Открыть':done?'Продолжить':'Начать'} →</span>`;
     el.onclick=()=>openCourseDashboard(i);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCourseDashboard(i)}};myCourseGrid.appendChild(el)});
   showPage('myCourses');
+  if(window.matchMedia('(max-width:700px)').matches){const h=document.getElementById('cabHero'),g=document.getElementById('myCourseGrid');if(h&&g&&(h.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING))g.after(h)}
   const[{data:isAdmin},{data:prof}]=await Promise.all([sb.rpc('is_admin'),sb.from('profiles').select('student_name,parent_name,contact,role').eq('id',session.user.id).single()]);
   navAdmin.hidden=!isAdmin;navTutor.hidden=!(isAdmin||prof?.role==='tutor');
   myHello.textContent=prof&&prof.student_name?`Привет, ${prof.student_name}! 👋`:'Мои курсы';
