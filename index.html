@@ -1652,6 +1652,9 @@ body.no-fab .ask-fab{display:none}
   .hero-invite>div{min-width:0;flex:1}
   .hero-invite .btn{padding:8px 11px;font-size:13px}
 }
+
+@media(max-width:700px){.p-media img{max-height:360px;object-fit:cover}.p-more{margin:0 0 14px}}
+.modal-card{max-height:calc(100dvh - 32px);overflow:auto}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -2116,22 +2119,28 @@ function renderGoods(){
   if(!goodsAll.length){box.innerHTML='<div class="gempty"><b>Витрина пока собирается.</b><p>Скоро здесь появятся наборы для исследований и детали для проектов. Если нужно что-то сейчас — напишите нам.</p></div>';return}
   if(!list.length){box.innerHTML='<p class="gempty">В этой категории пока пусто. <button type="button" class="link" onclick="goodsCat=\'\';goodsInStock=false;renderGoodsFilter();renderGoods()">Показать всё</button></p>';return}
   box.innerHTML=list.map(g=>{
-    const href='/tovary/'+(g.slug||'')+'/';
+    const href='/tovary/'+(g.slug||('tovar-'+g.id))+'/';
     return `<article class="gcard">${g.image_url?`<a class="gimg" href="${href}"><img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.title)}" loading="lazy"></a>`:''}
 <div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<a class="gt" href="${href}">${escapeHtml(g.title)}</a>${g.description?`<p>${escapeHtml(g.description)}</p>`:''}
 <div class="gp">${g.price!=null?g.price.toLocaleString('ru-RU')+' ₽':'Цена по запросу'}${g.old_price?`<s>${g.old_price.toLocaleString('ru-RU')} ₽</s>`:''}</div>
 ${g.stock===0?'<span class="gstock">нет в наличии</span>':''}
-<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="Support.open({from:'товар: ${escapeHtml(g.title).replace(/'/g,'')}'})">Спросить</button></div></div></article>`;
+<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><a class="btn gbtn" href="${href}">Купить</a></div></div></article>`;
   }).join('');
+}
+// Описание товара: длинный текст — в пергаментном окне, как письмо
+function productDesc(){
+  const t=document.querySelector('#productBody h1')?.textContent||'Товар';
+  const d=document.getElementById('pdesc')?.content?.textContent||'';
+  show(`<div class="eyebrow">Описание товара</div><h2>${escapeHtml(t)}</h2><p style="white-space:pre-line;line-height:1.7">${escapeHtml(d)}</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Понятно</button></div>`);
 }
 // Заказ товара со страницы товара: заявка в админку
 function orderProduct(id,title){
   show(`<div class="eyebrow">Заказ товара</div><h2>${escapeHtml(title)}</h2>
-<p>Оставьте контакт — подтвердим наличие, стоимость доставки и удобный способ получения.</p>
+<p>Оформление заказа. Доставка СДЭК — рассчитаем стоимость по городу и пришлём ссылку на оплату.</p>
 <div class="form pform">
 <label>Имя</label><input id="ordName" maxlength="100" placeholder="Как к вам обращаться">
 <label>Телефон или Telegram</label><input id="ordContact" maxlength="200" placeholder="+7 ... или @ник">
-<label>Город и адрес доставки</label><input id="ordAddress" maxlength="300" placeholder="Город, улица, дом, индекс">
+<label>Город</label><input id="ordCity" maxlength="100" placeholder="Например, Москва"><label>Адрес или пункт выдачи СДЭК</label><input id="ordAddress" maxlength="300" placeholder="Улица, дом, индекс или адрес ПВЗ">
 <label>Комментарий</label><textarea id="ordComment" rows="2" maxlength="1000" placeholder="Количество, удобное время"></textarea>
 <input id="ordSite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <label class="consent"><input type="checkbox" id="ordConsent"><span>Я даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="/dokumenty/politika-konfidencialnosti/" target="_blank">политику</a></span></label>
@@ -2145,10 +2154,11 @@ async function submitOrder(id,title){
   if(contact.length<3){msg.textContent='Укажите телефон или Telegram.';return}
   if(!document.getElementById('ordConsent').checked){msg.textContent='Отметьте согласие на обработку данных.';return}
   if(document.getElementById('ordSite').value){closeModal();return}
+  const city=document.getElementById('ordCity')?.value.trim()||'';
   const address=document.getElementById('ordAddress').value.trim();
   const comment=document.getElementById('ordComment').value.trim();
   msg.textContent='Отправляем…';
-  const{error}=await sb.from('leads').insert({course_id:null,parent_name:document.getElementById('ordName').value.trim().slice(0,100)||null,contact:contact.slice(0,200),comment:('Заказ товара: '+title+(address?'\nАдрес: '+address:'')+(comment?'\n'+comment:'')).slice(0,2000)});
+  const{error}=await sb.from('leads').insert({course_id:null,parent_name:document.getElementById('ordName').value.trim().slice(0,100)||null,contact:contact.slice(0,200),comment:('Заказ товара: '+title+(city?'\nГород: '+city:'')+(address?'\nАдрес/ПВЗ: '+address:'')+(comment?'\n'+comment:'')).slice(0,2000)});
   if(error){msg.textContent='Не удалось отправить. Попробуйте ещё раз или напишите в чат.';return}
   show('<div class="eyebrow">Заказ</div><h2>Заявка отправлена</h2><p>Спасибо! Свяжемся с вами, подтвердим наличие и доставку.</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Хорошо</button></div>');
 }

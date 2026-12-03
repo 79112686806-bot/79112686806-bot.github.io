@@ -113,13 +113,18 @@ function productPageHtml(p) {
   const price = p.price != null ? Number(p.price).toLocaleString('ru-RU') + ' ₽' : 'Цена по запросу';
   const old = p.old_price ? ` <s>${Number(p.old_price).toLocaleString('ru-RU')} ₽</s>` : '';
   const stock = p.stock > 0 ? 'Есть в наличии' : 'Нет в наличии — спросите, когда будет';
+  const fullDesc = p.description || '';
+  const shortDesc = fullDesc.length > 240 ? fullDesc.slice(0, 240).replace(/\s+\S*$/, '') + '…' : fullDesc;
+  const descHtml = fullDesc ? `<p class="pdesc">${esc(shortDesc)}</p>${fullDesc.length > 240 ? '<button type="button" class="btn p-more" onclick="productDesc()">Читать описание</button>' : ''}` : '';
+  const descTpl = fullDesc.length > 240 ? `<template id="pdesc">${esc(fullDesc)}</template>` : '';
   return `<nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a> › <a href="/tovary/">Товары</a> › <span>${esc(p.title)}</span></nav>
 <div class="p-page"><div class="p-media">${img}</div><div class="p-info">
 ${p.category ? `<span class="gcat">${esc(p.category)}</span>` : ''}<h1 class="course-title">${esc(p.title)}</h1>
-${p.description ? `<p class="pdesc">${esc(p.description)}</p>` : ''}
+${descHtml}
 <div class="pprice">${price}${old}</div><p class="pstock">${stock}</p>
-<div class="p-actions"><button type="button" class="btn primary" onclick="orderProduct(${p.id},${JSON.stringify(p.title).replace(/"/g, '&quot;')})">Заказать</button><a class="btn" href="/tovary/">Все товары</a></div>
-<p class="note">Оставите заявку — свяжемся, подтвердим наличие и удобный способ получения.</p>
+<div class="p-actions"><button type="button" class="btn primary" onclick="orderProduct(${p.id},${JSON.stringify(p.title).replace(/"/g, '&quot;')})">Купить</button><a class="btn" href="/tovary/">Все товары</a></div>
+<p class="note">Доставка СДЭК: выберем пункт выдачи и рассчитаем стоимость после оформления.</p>
+${descTpl}
 </div></div>`;
 }
 // ---------- SEO-блок <head> ----------
