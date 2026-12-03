@@ -1882,6 +1882,10 @@ body.no-fab .ask-fab{display:none}
 #productBox textarea{border:1px solid rgba(58,35,19,.28);border-radius:6px;background:rgba(255,252,242,.55);padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);resize:vertical}
 #productBox select{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);appearance:none;-webkit-appearance:none;border:1px solid rgba(58,35,19,.28);border-radius:6px;background-color:rgba(255,252,242,.55);background-image:linear-gradient(45deg,transparent 50%,var(--sanguine) 50%),linear-gradient(135deg,var(--sanguine) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding:11px 34px 11px 12px}
 #productBox .cdek-note{margin:7px 0 0}
+.pay-prod{display:flex;gap:12px;align-items:flex-start}
+.pay-prod img{width:66px;height:66px;flex:none;object-fit:cover;border-radius:8px;border:1px solid rgba(58,35,19,.22);background:#fff}
+.pay-prod b{display:block;font:700 19px/1.2 "Cormorant Garamond",Georgia,serif}
+.pay-prod p{margin:6px 0 0}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -2354,7 +2358,7 @@ function renderGoods(){
 <div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<a class="gt" href="${href}">${escapeHtml(g.title)}</a>${g.description?`<p>${escapeHtml(g.description)}</p>`:''}
 <div class="gp">${g.price!=null?g.price.toLocaleString('ru-RU')+' ₽':'Цена по запросу'}${g.old_price?`<s>${g.old_price.toLocaleString('ru-RU')} ₽</s>`:''}</div>
 ${g.stock===0?'<span class="gstock">нет в наличии</span>':''}
-<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')},${g.price ?? 'null'},${g.weight || 1500},${g.length || 30},${g.width || 20},${g.height || 15})">Купить</button></div></div></article>`;
+<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')},${g.price ?? 'null'},${g.weight || 1500},${g.length || 30},${g.width || 20},${g.height || 15},${JSON.stringify(g.image_url || '').replace(/"/g, '&quot;')})">Купить</button></div></div></article>`;
   }).join('');
 }
 // Описание товара: длинный текст — в пергаментном окне, как письмо
@@ -2365,8 +2369,8 @@ function productDesc(){
 }
 // Заказ товара со страницы товара: заявка в админку
 // Заказ товара целиком на странице оплаты (без окна-буфера)
-function orderProduct(id,title,price,weight,length,width,height){
-  payProduct={id,title,price:Number(price)||0,parcel:{weight,length,width,height}};
+function orderProduct(id,title,price,weight,length,width,height,image){
+  payProduct={id,title,price:Number(price)||0,image:image||'',parcel:{weight,length,width,height}};
   paymentForm.style.display='block';paymentSuccess.style.display='none';payMsg.textContent='';
   paymentH.textContent='Оплата заказа';
   paymentTitle.textContent='«'+title+'»';
@@ -2382,7 +2386,7 @@ function orderProduct(id,title,price,weight,length,width,height){
 <div id="ordPvzWrap" hidden><label for="ordPvz">Пункт выдачи СДЭК</label><select id="ordPvz"><option value="">Выберите пункт выдачи</option></select><p class="cdek-note" id="ordPvzNote"></p><div class="cdek-map" id="ordMap" hidden></div></div>
 <label for="ordAddress">Адрес или пункт выдачи СДЭК</label><input id="ordAddress" maxlength="300" placeholder="Улица, дом, индекс или адрес ПВЗ">
 <label for="ordComment">Комментарий</label><textarea id="ordComment" rows="2" maxlength="1000" placeholder="Количество, удобное время"></textarea>`;
-  planBox.innerHTML=`<div class="plan" style="cursor:default"><b>${escapeHtml(title)}</b><p class="note">Товар — ${RUB(Number(price)||0)}<br>Доставка — выберите город</p></div>`;
+  planBox.innerHTML=`<div class="plan" style="cursor:default"><div class="pay-prod">${image?`<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}">`:''}<div><b>${escapeHtml(title)}</b><p class="note">Товар — ${RUB(Number(price)||0)}<br>Доставка — выберите город</p></div></div></div>`;
   addonBox.innerHTML='';
   payConsent.checked=false;
   payBtn.disabled=false;
@@ -2398,7 +2402,7 @@ function productPlan(sum,days,cityName){
   if(!payProduct||!planBox)return;
   const price=payProduct.price||0;
   const deliv=sum?RUB(sum)+(days?' · до '+days+' дн.':''):'выберите город';
-  planBox.innerHTML=`<div class="plan" style="cursor:default"><b>${escapeHtml(payProduct.title)}</b><p class="note">Товар — ${RUB(price)}<br>Доставка${cityName?' в '+escapeHtml(cityName):''} — ${deliv}</p></div><p class="plan-total">К оплате: <b>${RUB(price+sum)}</b></p>`;
+  planBox.innerHTML=`<div class="plan" style="cursor:default"><div class="pay-prod">${payProduct.image?`<img src="${escapeHtml(payProduct.image)}" alt="${escapeHtml(payProduct.title)}">`:''}<div><b>${escapeHtml(payProduct.title)}</b><p class="note">Товар — ${RUB(price)}<br>Доставка${cityName?' в '+escapeHtml(cityName):''} — ${deliv}</p></div></div></div><p class="plan-total">К оплате: <b>${RUB(price+sum)}</b></p>`;
   if(payBtn)payBtn.textContent='Оплатить '+RUB(price+sum);
 }
 async function completeProductPayment(){
@@ -2456,7 +2460,7 @@ function loadYmaps(){
     if(!key) return rej(new Error('no-key'));
     const s=document.createElement('script');
     s.src='https://api-maps.yandex.ru/2.1/?apikey='+encodeURIComponent(key)+'&lang=ru_RU';
-    s.onload=()=>{try{window.ymaps.ready(()=>res(window.ymaps))}catch(e){rej(e)}};
+    s.onload=()=>{const t=setTimeout(()=>rej(new Error('ymaps-timeout')),8000);try{window.ymaps.ready(()=>{clearTimeout(t);res(window.ymaps)})}catch(e){clearTimeout(t);rej(e)}};
     s.onerror=()=>rej(new Error('ymaps'));
     document.head.append(s);
   });
@@ -2484,7 +2488,12 @@ async function drawPvzMap(items){
     clusterer.add(marks);
     map.geoObjects.add(clusterer);
     try{map.setBounds(clusterer.getBounds(),{checkZoomRange:true,zoomMargin:30})}catch(e){}
-  }catch(e){box.hidden=true}
+  }catch(e){
+    box.hidden=true;
+    console.warn('Карта пунктов выдачи:',e&&e.message||e);
+    const n=document.getElementById('ordPvzNote');
+    if(n&&!n.dataset.mapErr){n.dataset.mapErr='1';n.textContent+=' Карта недоступна — выберите пункт из списка.'}
+  }
 }
 // anon-ключ в заголовках: функция пройдёт и с включённой проверкой JWT, и без неё
 function cdekFetch(url){
