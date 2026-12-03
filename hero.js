@@ -480,7 +480,7 @@ ${strong ? '<g class="av-spark" data-depth="0.85"><path d="M64 132l2 6 6 2-6 2-2
         <div class="hero-scene-meta"><b>Уровень ${hl}</b><span>${t} ${plural(t, 'очко', 'очка', 'очков')} опыта</span></div>
         <div class="hero-look"><button type="button" data-look="boy" class="${look === 'boy' ? 'on' : ''}">Мальчик</button><button type="button" data-look="girl" class="${look === 'girl' ? 'on' : ''}">Девочка</button></div>
       </div>
-      <div class="hero-side"><strong class="hero-name">${name ? esc(name) : 'Герой-инженер'}</strong>
+      <div class="hero-side"><span class="hero-lvline">Уровень ${hl} · ${t} ${plural(t, 'очко', 'очка', 'очков')} опыта</span><strong class="hero-name">${name ? esc(name) : 'Герой-инженер'}</strong>
         <p class="hero-sub">${nextMilestone(hl)}</p>
         <div class="hero-skills">${KEYS.map((k) => `<div class="hero-skill${level(hero[k]).lv >= 3 ? ' lv-up' : ''}" style="--c:${S[k].color}"><span class="ic">${svg(S[k].icon)}</span><b>${S[k].name}</b><em>ур. ${level(hero[k]).lv}</em></div>`).join('')}</div>
         <div class="hero-gear"><span class="hero-gear-label">Снаряжение</span>${gearHtml(hl)}</div>

@@ -1605,6 +1605,43 @@ body.no-fab .ask-fab{display:none}
   .q-now .qn-go{padding:10px 12px;font-size:14px}
   #pathMap{margin-top:6px}
 }
+
+/* «Мои курсы»: ещё компактнее на телефоне */
+.hero-lvline{display:none}
+@media(max-width:700px){
+  #cabHero .hero-card--avatar{grid-template-columns:96px minmax(0,1fr)!important;gap:12px;padding:12px!important;align-items:center!important}
+  #cabHero .hero-scene{display:block;border:0;padding:0;margin:0;min-height:0}
+  #cabHero .av-svg{max-height:96px;width:auto;margin:0 auto}
+  #cabHero .hero-scene-meta,#cabHero .hero-look,#cabHero .hero-skills,#cabHero .hero-gear{display:none}
+  #cabHero .hero-lvline{display:block;font-size:11.5px;color:var(--ink-soft);margin-bottom:2px}
+  #cabHero .hero-name{font-size:19px}
+  #cabHero .hero-sub{font-size:12px;line-height:1.4;margin-bottom:8px}
+  #cabHero .hero-foot{margin-top:0}
+  #cabHero .hero-foot span{display:none}
+  #cabHero .hero-foot .btn{width:auto;padding:7px 10px;font-size:12px}
+  #myCourseGrid{gap:10px}
+  #myCourseGrid .cab-course{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:10px;row-gap:3px;padding:11px 11px!important;align-items:center}
+  #myCourseGrid .cab-course .fact-icon{grid-column:1;grid-row:1 / span 3;width:32px;height:32px;margin:0;box-shadow:none}
+  #myCourseGrid .cab-course .fact-icon svg{width:19px;height:19px}
+  #myCourseGrid .cab-course .cab-num{display:none}
+  #myCourseGrid .cab-course>strong{grid-column:2;grid-row:1;font-size:17px;line-height:1.2}
+  #myCourseGrid .cab-course .fact-stats{grid-column:2;grid-row:2;display:flex;gap:8px;margin:0;font-size:11.5px;flex-wrap:wrap}
+  #myCourseGrid .cab-course .fact-stats li{display:flex;gap:3px;align-items:baseline}
+  #myCourseGrid .cab-course .fact-stats b{font-size:14px}
+  #myCourseGrid .cab-course .cab-bar{grid-column:2;grid-row:3;height:4px;margin:2px 0 0}
+  #myCourseGrid .cab-course .fact-note{grid-column:2;grid-row:4;font-size:11.5px;margin:2px 0 0;padding:0;border:0;background:none;line-height:1.3}
+  #myCourseGrid .cab-course .cab-go{grid-column:3;grid-row:1 / span 4;align-self:center;margin:0;width:auto;padding:7px 9px;font-size:12px;white-space:nowrap}
+}
+
+@media(max-width:700px){
+  #myHello{font-size:28px;line-height:1.1;margin-bottom:2px}
+  #myCoursesPage .cab-intro{font-size:13px;line-height:1.45;margin-bottom:10px}
+  #myCoursesPage .cab-more summary{padding:9px 13px;font-size:17px}
+  #myCoursesPage .cab-more summary .fact-icon{width:28px;height:28px}
+  #myCoursesPage .cab-more summary .fact-icon svg{width:16px;height:16px}
+  #myCoursesPage .cab-row{font-size:17px;padding:9px 13px}
+  #myCoursesPage .cab-foot{margin-top:14px}
+}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
