@@ -12,6 +12,7 @@
 .pl-open small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
 @media(max-width:560px){.pl-open{width:100%;justify-content:center;text-align:center}}
 .pl-ov{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(12,8,4,.55);backdrop-filter:blur(2px)}
+html.pl-lock,body.pl-lock{overflow:hidden!important}
 .pl-x{position:absolute;top:10px;right:12px;z-index:5;width:34px;height:34px;border:0;border-radius:0;background:none;color:#2f2a24;font:400 26px/1 Arial,sans-serif;cursor:pointer;padding:0}
 .pl-x:hover{color:#000;transform:scale(1.08)}
 .pl-letter{width:min(760px,100%);max-height:calc(100dvh - 28px);overflow:hidden;position:relative;padding:0!important}
@@ -45,7 +46,8 @@
   .pl-scroll{padding:22px 24px 20px}
   .pl-scroll > .eyebrow{padding-right:66px}
   .pl-scroll > .pl-lead{padding-right:58px}
-  .pl-seal{width:58px;height:58px;right:14px;top:14px}
+  .pl-seal{width:58px;height:58px;right:14px;top:46px}
+  .pl-x{top:4px;right:8px}
   .pl-lead{max-width:none;font-size:14.5px;line-height:1.55}
   .pl-price{font-size:26px}
 }
@@ -105,7 +107,7 @@ ${SEAL}
 <details class="pl-more"><summary>Что это даёт, кроме инженерии</summary><p>Инженерия здесь — узкое направление, но навык получается шире: логика, понимание сути процессов, работа над проектом от идеи до результата. Рядом — дизайн, психология, экономика, управление.</p></details>
 <div class="pl-actions"><button type="button" class="btn primary" data-a="ok">Понятно</button><button type="button" class="btn" data-a="to">К программам</button></div>
 </div>
-</div>html.pl-lock,body.pl-lock{overflow:hidden!important}`;
+</div>`;
     let prevOverflow = document.documentElement.style.overflow;
     document.body.append(ov);
     document.documentElement.classList.add('pl-lock');

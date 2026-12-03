@@ -192,9 +192,16 @@
   let mainSb = null;
   const play = () => (root.Play ? root.Play.ensure(mainSb || (mainSb = root.makeSupabase())) : Promise.reject(new Error('Шестерёнки сейчас недоступны')));
 
+  // страница под открытым окном не прокручивается (было два ползунка на телефоне)
+  function lockPage() { document.documentElement.classList.add('memo-lock'); document.body.classList.add('memo-lock'); }
+  function unlockPage() { if (document.querySelector('dialog[open]')) return; document.documentElement.classList.remove('memo-lock'); document.body.classList.remove('memo-lock'); }
+
   function initGame() {
     const board = document.getElementById('memoBoard');
     if (!board || !root.MEMO_CARDS) return;
+    // под открытым окном (призы, история) страница не прокручивается —
+    // иначе на телефоне рядом появлялся второй ползунок
+    document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', unlockPage));
     // сколько шестерёнок уже есть (если человек уже играл или учится)
     const bal = document.getElementById('memoGearsN');
     const showBal = (n) => { if (bal && n != null) { bal.textContent = n; bal.parentElement.classList.add('has'); } };
@@ -631,6 +638,7 @@
         dlg.querySelectorAll('[data-back]').forEach((x) => x.classList.toggle('sel', x === b));
       }));
       dlg.showModal();
+      lockPage();
     });
 
     // ---------- переключатели ----------
@@ -669,6 +677,7 @@
     const close = () => { dlg.removeEventListener('close', close); dlg.querySelectorAll('iframe').forEach((f) => f.remove()); onClose && onClose(); };
     dlg.addEventListener('close', close);
     dlg.showModal();
+    lockPage();
   }
 
   // ---------- Видео на странице карточки (если ссылку добавили после сборки) ----------

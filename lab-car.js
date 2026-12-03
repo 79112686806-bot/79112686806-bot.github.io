@@ -333,7 +333,80 @@ const CSS = `
   .lab-nav{top:auto;bottom:10px;transform:none;grid-template-columns:1fr 1fr}.lab-nav button{width:36px;height:36px;font-size:16px}.lab-hint{display:none}
   .lab-modes{width:100%;box-sizing:border-box}.lm-l{display:none}.lm-s{display:inline}.lab-modes button{flex:1;min-width:0;padding:7px 6px;font-size:13.5px;overflow:hidden;text-overflow:ellipsis}.lab-text{padding:10px 14px 14px}.lab-text h3{font-size:23px}.lab-deck{padding:10px 12px;gap:10px 14px}.dk-go{flex:1}}
 @media(prefers-reduced-motion:reduce){.lab-spot:after,.lh-hand,.lab-coach .big{animation:none}}
+/* ---------- значки вместо эмодзи: тонкие линии цветом текста ---------- */
+.lc-ico{width:1.05em;height:1.05em;flex:none;vertical-align:-.15em;margin-right:.25em}
+.lab-modes button .lc-ico,.lab-chaps button .lc-ico,.lab-next button .lc-ico,.dk-b .lc-ico,.dk-go .lc-ico,.lab-info .li-go .lc-ico{margin-right:.3em}
+.lab-chaps button i .lc-ico,.lh-hand .lc-ico,.lab-coach .big .lc-ico{margin:0;width:1em;height:1em}
 `;
+
+// ---------- Значки вместо цветных эмодзи: тонкие линии в стиле чертежа (stroke = currentColor), 24×24 ----------
+const LI = {
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  car: '<path d="M4 15.2v-1.6c0-.9.6-1.7 1.4-2l1.2-.4 1.3-2.1A2 2 0 0 1 9.6 8h5.1a2 2 0 0 1 1.7 1l1.4 2.2 1.2.4c.8.3 1.4 1.1 1.4 2v1.6"/><path d="M8.2 11.2h7.6"/><circle cx="7.6" cy="15.8" r="1.9"/><circle cx="16.4" cy="15.8" r="1.9"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  bolt: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3.2"/>',
+  driver: '<path d="M14.4 3.6a3.4 3.4 0 0 1 4.8 0l1.2 1.2a3.4 3.4 0 0 1 0 4.8l-2.2 2.2-6-6z"/><path d="M12.2 5.8l6 6"/><path d="M12.6 11.4l-8.2 8.2"/><path d="M3.4 20.6l1.6-1.6"/>',
+  magnet: '<path d="M4.5 20.5V11a7.5 7.5 0 0 1 15 0v9.5"/><path d="M4.5 20.5h3.6M15.9 20.5h3.6M4.5 16h3.6M15.9 16h3.6"/>',
+  hill: '<path d="M2 19.5l6.5-12 6.5 12z"/><path d="M5.4 13.3l3.1 2 3-2"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21"/>',
+  sparkle: '<path d="M12 3.5c.8 4.4 4.1 7.7 8.5 8.5-4.4.8-7.7 4.1-8.5 8.5-.8-4.4-4.1-7.7-8.5-8.5 4.4-.8 7.7-4.1 8.5-8.5z"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  tap: '<path d="M9 12V6a2 2 0 1 1 4 0v6"/><path d="M13 11.5V9.5a2 2 0 1 1 4 0V14"/><path d="M17 13.5a2 2 0 1 1 4 0V16a5 5 0 0 1-5 5h-2.4a4 4 0 0 1-3-1.4L6 15.2a2 2 0 0 1 2.9-2.7L11 15"/>',
+  bush: '<ellipse cx="12" cy="6.3" rx="5.8" ry="2.6"/><path d="M6.2 6.3v9.4c0 1.4 2.6 2.6 5.8 2.6s5.8-1.2 5.8-2.6V6.3"/><path d="M6.2 11c0 1.4 2.6 2.6 5.8 2.6s5.8-1.2 5.8-2.6"/>',
+  plate: '<path d="M3.5 9.2l8.5-3.7 8.5 3.7-8.5 3.7z"/><path d="M3.5 9.2v4.1l8.5 3.7 8.5-3.7V9.2"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><path d="M12 9.6v4.8M10.4 10.8h3.2M10.4 13.2h3.2"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M10 17h4v3h-4zM8.5 20.5h7"/>',
+  ruler: '<rect x="2.5" y="8.5" width="19" height="7" rx="1.2"/><path d="M6.5 8.5v3M10 8.5v4.5M13.5 8.5v3M17 8.5v4.5"/>',
+  square: '<path d="M4.5 19.5V4.5l15 15z"/><path d="M8 16V12l4 4z"/>',
+  brick: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 14.5h18"/><path d="M8 5v5M16 5v5M5 10v4.5M12 10v4.5M19 10v4.5M8 14.5V19M16 14.5V19"/>',
+  wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.3"/><circle cx="12" cy="8.2" r=".8"/><circle cx="15.4" cy="10.7" r=".8"/><circle cx="14.1" cy="14.7" r=".8"/><circle cx="9.9" cy="14.7" r=".8"/><circle cx="8.6" cy="10.7" r=".8"/>',
+  micro: '<path d="M9.2 3.5h4.6v5.4H9.2z"/><path d="M11.5 8.9l-2.3 5.4"/><path d="M8 14.3h6.8"/><path d="M14.8 14.3a5.6 5.6 0 0 1 5.6 5.6"/><path d="M4 20.5h16"/>',
+  cut: '<circle cx="6.2" cy="6.2" r="2.6"/><circle cx="6.2" cy="17.8" r="2.6"/><path d="M8.4 7.8L20 18.2M20 5.8L8.4 16.2"/>',
+  clipboard: '<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3.2" width="6" height="3.4" rx="1"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
+  puzzle: '<path d="M9.8 4.3a2.2 2.2 0 0 1 4.4 0v1.2h3.3a1 1 0 0 1 1 1v3.3h-1.2a2.2 2.2 0 0 0 0 4.4h1.2v3.3a1 1 0 0 1-1 1h-3.3v-1.2a2.2 2.2 0 0 0-4.4 0v1.2H6.5a1 1 0 0 1-1-1v-3.3h1.2a2.2 2.2 0 0 0 0-4.4H5.5V6.5a1 1 0 0 1 1-1h3.3z"/>',
+  cycle: '<path d="M20 11a8 8 0 0 0-14.3-4.3M4 13a8 8 0 0 0 14.3 4.3M5.5 3v4h4M18.5 21v-4h-4"/>',
+  thermo: '<path d="M12 3.4a2 2 0 0 0-2 2v7.3a4 4 0 1 0 4 0V5.4a2 2 0 0 0-2-2z"/><path d="M12 9v6"/><path d="M14.6 6.2h1.7M14.6 8.8h1.7M14.6 11.4h1.7"/>',
+  slow: '<path d="M3.5 17a7 7 0 0 1 14 0z"/><path d="M3.5 17h14"/><circle cx="19.6" cy="14.4" r="1.7"/><path d="M7.5 17v2M13.5 17v2"/>',
+  rocket: '<path d="M12 2.6c2.8 2 4.5 5 4.5 8.4 0 3-1.5 5.6-4.5 8.1-3-2.5-4.5-5.1-4.5-8.1 0-3.4 1.7-6.4 4.5-8.4z"/><circle cx="12" cy="9.2" r="1.7"/><path d="M8.2 16.4l-2.1 4 3.6-1.1M15.8 16.4l2.1 4-3.6-1.1"/>',
+  wave: '<path d="M2.5 8.5c1.8-1.8 3.6-1.8 5.4 0s3.6 1.8 5.4 0 3.6-1.8 5.4 0"/><path d="M2.5 13c1.8-1.8 3.6-1.8 5.4 0s3.6 1.8 5.4 0 3.6-1.8 5.4 0"/><path d="M2.5 17.5c1.8-1.8 3.6-1.8 5.4 0s3.6 1.8 5.4 0 3.6-1.8 5.4 0"/>',
+  arrowUp: '<path d="M12 20V5M6 11l6-6 6 6"/>',
+  arrowLR: '<path d="M3.5 12h17M7 8.5l-3.5 3.5 3.5 3.5M17 8.5l3.5 3.5-3.5 3.5"/>',
+  flame: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-5.5-3.5-9-2 1.5-3 3.5-3 5.5-1-1-1.5-2-1.5-3C7.5 10.5 6 12.6 6 15a6 6 0 0 0 6 6z"/>',
+  stop: '<path d="M8.6 3.5h6.8l5.1 5.1v6.8l-5.1 5.1H8.6l-5.1-5.1V8.6z"/><path d="M8.5 12h7"/>',
+};
+// эмодзи → значок; вариантный селектор U+FE0F (⚙️, ⛰️) отрезается регуляркой ниже
+const LI_EMOJI = {
+  '🛠': 'wrench', '🔧': 'wrench', '🚗': 'car', '🚙': 'car', '⚙': 'gear', '🔩': 'bolt', '🪛': 'driver', '🧲': 'magnet',
+  '⛰': 'hill', '🎯': 'target', '💡': 'bulb', '🔍': 'search', '✨': 'sparkle', '👁': 'eye', '👆': 'tap', '🟫': 'bush',
+  '🪙': 'coin', '🏆': 'trophy', '📏': 'ruler', '📐': 'square', '🧱': 'brick', '🛞': 'wheel', '🔬': 'micro', '🔪': 'cut',
+  '📋': 'clipboard', '🧩': 'puzzle', '🔄': 'cycle', '🌡': 'thermo', '🐢': 'slow', '🚀': 'rocket', '🌊': 'wave', '⬆': 'arrowUp',
+  '↔': 'arrowLR', '🔥': 'flame', '🛑': 'stop',
+};
+const iconSvg = (name) => `<svg class="lc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[name] || LI.sparkle}</svg>`;
+const LI_RE = new RegExp('(' + Object.keys(LI_EMOJI).map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\uFE0F?', 'g');
+function iconNode(name) { const t = document.createElement('template'); t.innerHTML = iconSvg(name); return t.content.firstElementChild; }
+// Проходим по текстовым узлам внутри el и режем их: эмодзи → <svg class="lc-ico">, остальное — текст.
+function iconize(el) {
+  if (!el || el.nodeType !== 1) return el;
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) { LI_RE.lastIndex = 0; if (LI_RE.test(n.nodeValue)) nodes.push(n); }
+  for (const n of nodes) {
+    const txt = n.nodeValue, frag = document.createDocumentFragment();
+    let last = 0, m; LI_RE.lastIndex = 0;
+    while ((m = LI_RE.exec(txt))) {
+      if (m.index > last) frag.append(txt.slice(last, m.index));
+      frag.append(iconNode(LI_EMOJI[m[1]]));
+      last = m.index + m[0].length;
+    }
+    if (last < txt.length) frag.append(txt.slice(last));
+    n.replaceWith(frag);
+  }
+  return el;
+}
+
 const icoTire = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="${k === 'etape' ? '#202024' : k === 'band' ? '#8a3b2a' : k === 'tape' ? '#dfe8ee' : '#c8643a'}" stroke="#3a2313" stroke-width="1.4"/><circle cx="12" cy="12" r="${k === 'band' ? 8 : 7}" fill="#c8643a" stroke="#3a2313" stroke-width="1"/><circle cx="12" cy="12" r="2" fill="#3a2313"/></svg>`;
 const seenKey = (k) => { try { return !!localStorage.getItem(k); } catch (e) { return true; } };
 const markKey = (k) => { try { localStorage.setItem(k, '1'); } catch (e) {} };
@@ -353,6 +426,7 @@ export function start(root) {
   <div class="lab-bar"><button type="button" class="lb-btn" id="labPrev" aria-label="Предыдущая глава">‹</button><button type="button" class="lb-btn lb-play" id="labPlay" aria-label="Пауза">❚❚</button><button type="button" class="lb-btn" id="labNext" aria-label="Следующая глава">›</button>
     <input type="range" class="lab-seek" id="labSeek" min="0" max="1000" value="0" aria-label="Перемотка"><span class="lb-num" id="labNum"></span></div>
   <article class="lab-text" id="labText" aria-live="polite"></article></div>`;
+  iconize(root);   // эмодзи во вкладках и подсказке — значками
   const view = $('#labView', root), canvas = $('#labCanvas', root), labelsEl = $('#labLabels', root), spotsEl = $('#labSpots', root);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -520,7 +594,8 @@ export function start(root) {
   function drawProg(pop) {
     const n = spots.length, k = spots.filter((s) => seenParts.has(s.k)).length;
     progEl.hidden = !n; if (!n) return;
-    progEl.textContent = k >= n ? `🏆 Все детали изучены!` : `Изучено ${k} из ${n}`;
+    progEl.innerHTML = k >= n ? `🏆 Все детали изучены!` : `Изучено ${k} из ${n}`;
+    iconize(progEl);
     progEl.classList.toggle('done', k >= n);
     if (pop) { progEl.classList.remove('pop'); void progEl.offsetWidth; progEl.classList.add('pop'); }
     if (k >= n && pop) markChap();
@@ -540,6 +615,7 @@ export function start(root) {
   // ---------- Плеер глав ----------
   let cur = -1, t = 0, playing = true, last = performance.now(), first = true;
   const seek = $('#labSeek', root), playBtn = $('#labPlay', root), capEl = $('#labCap', root);
+  let capTxt = '';   // что сейчас в подписи (без значков) — чтобы не перерисовывать её каждый кадр
   let ctlEl = $('#labCtl', root);
   const doneKey = () => 'labSeen:' + mode;
   let doneSet = new Set(); const loadDone = () => { try { doneSet = new Set(JSON.parse(localStorage.getItem(doneKey()) || '[]')); } catch (e) { doneSet = new Set(); } };
@@ -547,6 +623,7 @@ export function start(root) {
   function drawChips() {
     const cs = $('#labChaps', root);
     cs.innerHTML = CH.map((c, i) => `<button type="button" role="tab" data-i="${i}" class="${i === cur ? 'on' : ''}${doneSet.has(i) ? ' seen' : ''}" aria-selected="${i === cur}"><i>${c.ico}</i>${c.short}</button>`).join('');
+    iconize(cs);   // значки глав — тонкими линиями
     const b = cs.children[cur]; if (b) cs.scrollTo({ left: b.offsetLeft - cs.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' });   // только по горизонтали: страница не прыгает
     root.querySelectorAll('.lab-modes button').forEach((q) => { const on = q.dataset.m === mode; q.classList.toggle('on', on); q.setAttribute('aria-selected', on); });
   }
@@ -564,10 +641,11 @@ export function start(root) {
     const nextC = CH[i + 1];
     $('#labText', root).innerHTML = `<h3>${c.title}</h3><p class="lab-lead">${c.lead}</p>${acc(c.more || [])}`
       + `<div class="lab-next">${nextC ? `<button type="button" data-next="1">Дальше: ${nextC.ico} ${nextC.short} →</button>` : mode === 'toy' ? '<button type="button" data-mode="real">Теперь — настоящий автомобиль 🚗 →</button>' : '<button type="button" data-mode="toy">К нашей машинке 🛠 →</button>'}</div>`;
+    iconize($('#labText', root));
     // новая панель — без обработчиков прошлой главы
     const fresh = ctlEl.cloneNode(false); ctlEl.replaceWith(fresh); ctlEl = fresh;
     S._gripUi = S._runOut = null;
-    ctlEl.hidden = !c.ui; ctlEl.innerHTML = c.ui ? c.ui() : ''; if (c.bind) c.bind(ctlEl, S);
+    ctlEl.hidden = !c.ui; ctlEl.innerHTML = c.ui ? c.ui() : ''; if (c.bind) c.bind(ctlEl, S); iconize(ctlEl);
     setPlay(true);
     try { localStorage.setItem('labChap:' + mode, i); } catch (e) {}
   }
@@ -625,6 +703,7 @@ export function start(root) {
   if (!seenKey('labCoach')) {
     coachEl = document.createElement('div'); coachEl.className = 'lab-coach';
     coachEl.innerHTML = `<div><span class="big" aria-hidden="true">👆</span><p><span class="dot"></span> Светящиеся точки — это детали.<br><b>Нажми на любую</b> — узнаешь, что это.</p><p class="s">Модель можно крутить пальцем или мышкой. Внизу — кнопки опытов и рассказ по главам.</p><button type="button">Понятно, начнём!</button></div>`;
+    iconize(coachEl);
     coachEl.addEventListener('click', coachOff); view.append(coachEl);
   }
 
@@ -649,6 +728,7 @@ export function start(root) {
     const [title, text, chap, pm, toy] = PARTS[hit.k], pmode = pm || 'toy';
     const other = pmode !== mode || chap !== cur;
     infoEl.innerHTML = `<button type="button" class="li-x" aria-label="Закрыть">×</button><b>${title}</b><p>${text}</p>${toy && mode === 'real' ? `<p class="li-toy">🛠 У нашей машинки: ${toy}</p>` : ''}${other ? `<button type="button" class="li-go" data-ch="${chap}" data-pm="${pmode}">Подробнее: ${MODES[pmode][chap].ico} ${MODES[pmode][chap].short} →</button>` : ''}`;
+    iconize(infoEl);
     infoEl.hidden = false; infoEl.classList.remove('pop'); void infoEl.offsetWidth; infoEl.classList.add('pop'); infoAt = hit;
     box = new THREE.BoxHelper(hit.obj, '#e0661b'); box.material.depthTest = false; box.material.transparent = true; box.renderOrder = 9; scene.add(box);
     hl = { obj: hit.obj, s0: hit.obj.scale.clone(), t0: performance.now() };
@@ -704,7 +784,7 @@ export function start(root) {
     if (S.follow && !fly) { const f = W(...S.follow); const d = f.clone().sub(controls.target); controls.target.add(d.multiplyScalar(0.08)); camera.position.add(d); }
     controls.update();
     sun.position.copy(controls.target).add(new THREE.Vector3(-260, 520, 300)); sun.target.position.copy(controls.target);
-    capEl.hidden = !S.cap; if (S.cap && capEl.innerHTML !== S.cap) capEl.innerHTML = S.cap;
+    capEl.hidden = !S.cap; if (S.cap && capTxt !== S.cap) { capTxt = S.cap; capEl.innerHTML = S.cap; iconize(capEl); }
     renderer.render(scene, camera);
     drawLabels(); drawSpots(); placeInfo();
   }
@@ -1074,11 +1154,11 @@ ch({
   bind(el, S) {
     const upd = () => {
       el.querySelectorAll('.dk-o[data-k]').forEach((s) => s.querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(s.dataset.k === 'brg' ? +RUN.brg : RUN[s.dataset.k]) === b.dataset.v)));
-      el.querySelector('#runB').innerHTML = `${booksIco(RUN.books)}&nbsp;${RUN.books * 3} см`; el.querySelector('#runC').innerHTML = `${RUN.coins} 🪙`;
+      el.querySelector('#runB').innerHTML = `${booksIco(RUN.books)}&nbsp;${RUN.books * 3} см`; const runC = el.querySelector('#runC'); runC.innerHTML = `${RUN.coins} 🪙`; iconize(runC);
       S.setCoins([Math.ceil(RUN.coins / 3), Math.ceil((RUN.coins - 1) / 3), Math.ceil((RUN.coins - 2) / 3)].map((x) => Math.max(0, x)));
       S.setTire(RUN.tire);
     };
-    const list = () => { el.querySelector('#runList').innerHTML = RUN.marks.map((m, i) => `<li><span><b style="color:${FLAGC[(i + 1) % 5]}">⚑</b> ${m.desc}</span><i style="width:${Math.min(100, (m.d / 2500) * 100).toFixed(0)}%;background:${FLAGC[(i + 1) % 5]}"></i><b>${nf(m.d / 1000, 2)} м</b></li>`).join(''); };
+    const list = () => { const ul = el.querySelector('#runList'); ul.innerHTML = RUN.marks.map((m, i) => `<li><span><b style="color:${FLAGC[(i + 1) % 5]}">⚑</b> ${m.desc}</span><i style="width:${Math.min(100, (m.d / 2500) * 100).toFixed(0)}%;background:${FLAGC[(i + 1) % 5]}"></i><b>${nf(m.d / 1000, 2)} м</b></li>`).join(''); iconize(ul); };
     S._runOut = (html) => { el.querySelector('#runOut').innerHTML = html; list(); el.querySelector('#runGo').disabled = RUN.s >= 0 && !RUN.done; };
     el.addEventListener('click', (e) => {
       const st = e.target.closest('[data-d]');

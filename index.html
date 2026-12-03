@@ -768,6 +768,12 @@ body.doc-open{overflow:hidden}
 .req-table{border-collapse:collapse;max-width:100%;margin:8px 0 10px}
 .req-table th,.req-table td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .req-table th{font-weight:400;color:var(--ink-soft);white-space:nowrap}
+/* реквизиты на телефоне: таблица не выезжает за бумагу */
+@media(max-width:600px){
+  .req-table{width:100%;table-layout:fixed}
+  .req-table th{white-space:normal;width:42%;padding-right:8px}
+  .req-table td{padding-right:0;overflow-wrap:anywhere}
+}
 mark.todo{background:rgba(154,58,27,.15);color:var(--sanguine);padding:0 4px;border-radius:2px}
 .footer-links,.footer-docs{padding:0!important}
 .footer-docs{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px;font-family:"PT Serif",Georgia,serif;font-size:13px}
@@ -1204,6 +1210,7 @@ nav.topnav{gap:18px;position:relative;z-index:6}
 .today-t.done .tt-ico{border-color:var(--ink-soft);color:var(--ink-soft)}
 .tt-txt b{display:block;font:700 19px/1.15 "Cormorant Garamond",Georgia,serif}
 .tt-txt small{font-size:13.5px;color:var(--ink-soft)}
+.tt-txt .tt-earn{color:var(--sanguine);font-weight:700}
 @keyframes ttPulse{50%{transform:scale(1.08)}}
 @media(min-width:561px){.today-t{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 14px 12px}.today-t::after{top:24px;transform:none}.today-t:hover::after{transform:translateX(3px)}}
 @media(max-width:560px){.today-row{grid-template-columns:1fr 1fr;gap:8px}.today-t{flex-direction:column;align-items:flex-start;gap:6px;padding:11px 11px 10px}.today-t::after{top:18px;right:11px;transform:none}.today-t:hover::after{transform:translateX(3px)}.tt-ico{width:38px;height:38px}.tt-ico svg{width:21px;height:21px}.tt-txt b{font-size:17.5px}.tt-txt small{font-size:12.5px;line-height:1.3;display:block}}
@@ -1654,7 +1661,9 @@ body.no-fab .ask-fab{display:none}
 }
 
 @media(max-width:700px){.p-media img{max-height:360px;object-fit:cover}.p-more{margin:0 0 14px}}
-.modal-card{max-height:calc(100dvh - 32px);overflow:auto}
+/* окно целиком помещается в бумагу: прокручивается подложка, а не карточка
+   (иначе на телефоне кнопки уезжали за край пергамента и появлялся второй ползунок) */
+.modal-card{max-height:none;overflow:visible}
 
 /* карточка товара: кнопки в один ряд, без съезда по базовой линии */
 .gcard .row{display:flex;gap:8px;align-items:stretch;margin-top:4px}
@@ -1823,6 +1832,9 @@ body.no-fab .ask-fab{display:none}
 .modal-card:has(.ws-grid) .eyebrow,.modal-card:has(.ws-grid) h2{color:#2f2a24!important}
 .ws-item{border-color:rgba(47,42,36,.35)!important}
 .ws-item .ws-ico,.ws-item b,.ws-item small{color:#2f2a24!important}
+/* иконки мастерской — лёгкий карандаш, а не жирная пиктограмма */
+.ws-item .ws-ico{color:rgba(47,42,36,.82)!important}
+.ws-item .ws-ico svg{width:32px;height:32px;stroke-width:1.15}
 .rail-btns .rail-btn{color:#2f2a24!important;border-color:rgba(47,42,36,.45)!important}
 .rail-btns .rail-btn svg{color:#2f2a24!important}
 .rail-btns .rail-btn.active{background:#2f2a24!important;border-color:#2f2a24!important;color:#f7f1e3!important}
@@ -2693,7 +2705,7 @@ function todayHtml(){const st=dash.status||{};if(!window.Hero)return '';
   const left=st.brain_left??3;railBadges();
   return `<div class="today"><div class="today-h">Сегодня</div><div class="today-row">`
     +`<button type="button" class="today-t${left?' hot':' done'}" onclick="openBrain()"><span class="tt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.5 1.2 2.4V18h5v-1.9c0-.9.5-1.8 1.2-2.4A6 6 0 0 0 12 3z"/><path d="M12 7.5v3l2 1.2"/></svg></span><span class="tt-txt"><b>Разминка ума</b><small>${left?left+' '+Hero.plural(left,'задачка','задачки','задачек')+' · до '+left*5+' ⚙':'Пройдена ✓ Завтра — новые'}</small></span></button>`
-    +`<button type="button" class="today-t" onclick="openMemo()"><span class="tt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="10" height="14" rx="1.5" transform="rotate(-8 8 12.5)"/><rect x="11" y="4.5" width="10" height="14" rx="1.5" transform="rotate(7 16 11.5)"/><path d="M16 9.2l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg></span><span class="tt-txt"><b>Мемо</b><small>До 14 ⚙ за победу</small></span></button>`
+    +`<button type="button" class="today-t" onclick="openMemo()"><span class="tt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="10" height="14" rx="1.5" transform="rotate(-8 8 12.5)"/><rect x="11" y="4.5" width="10" height="14" rx="1.5" transform="rotate(7 16 11.5)"/><path d="M16 9.2l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg></span><span class="tt-txt"><b>Мемо</b><small class="tt-earn">До 14 ⚙ за победу</small></span></button>`
     +`</div></div>`}
 // бейджи на кнопках курса: новая лаборатория, доход города
 function railBadges(){const st=dash.status||{},ready=st.city_ready||0;
