@@ -1,7 +1,10 @@
 // Письмо родителям на странице программ: пергамент с печатью, три формата и короткие пояснения.
 // Показывается один раз (localStorage), повторно — ссылкой «Письмо для родителей».
 (function (root) {
-  const KEY = 'parentsLetter';
+  const KEY = 'parentsLetterSeen';
+  // ?letter — показать конверт ещё раз (демонстрация), ?letter=open — сразу открыть письмо
+  const forced = /[?&]letter(?:[=&]|$)/.test(location.search);
+  const askOpen = /[?&]letter=open(?:[=&]|$)/.test(location.search);
   const CSS = `
 .pl-reopen{margin:-14px 0 28px;text-align:center}
 .pl-open{display:inline-flex;align-items:center;gap:11px;padding:9px 18px 9px 11px;border:1px solid rgba(154,58,27,.5);border-radius:3px;background:rgba(255,250,236,.55);color:var(--sanguine);font:600 14px/1.2 Manrope,Arial,sans-serif;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;box-shadow:0 1px 0 rgba(58,35,19,.08)}
@@ -12,6 +15,8 @@
 .pl-open:hover .ic svg{animation:plMailWiggle .6s ease}
 @keyframes plMailWiggle{0%,100%{transform:none}30%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}}
 .pl-open small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+.pl-open.is-read{background:rgba(154,58,27,.05);border-color:rgba(154,58,27,.3)}
+.pl-open.is-read .ic{background:rgba(154,58,27,.13)}
 @media(max-width:560px){.pl-open{width:100%;justify-content:center;text-align:center}}
 .pl-ov{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(12,8,4,.55);backdrop-filter:blur(2px)}
 html.pl-lock,body.pl-lock{overflow:hidden!important}
@@ -138,7 +143,7 @@ ${SEAL}
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     const onKey = (e) => { if (e.key === 'Escape') close(); };
-    const close = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} ov.remove(); const env = document.querySelector('.pl-env'); if (env) env.remove(); document.body.classList.remove('pl-sealed'); document.removeEventListener('keydown', onKey); document.documentElement.classList.remove('pl-lock');document.documentElement.style.overflow = prevOverflow;document.body.style.overflow = ''; };
+    const close = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} ov.remove(); const env = document.querySelector('.pl-env'); if (env) env.remove(); document.body.classList.remove('pl-sealed'); syncLink(); document.removeEventListener('keydown', onKey); document.documentElement.classList.remove('pl-lock');document.documentElement.style.overflow = prevOverflow;document.body.style.overflow = ''; };
     document.addEventListener('keydown', onKey);
     ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
     ov.querySelectorAll('.pl-tab').forEach((b) => (b.onclick = () => {
@@ -152,10 +157,27 @@ ${SEAL}
 
   function maybe() {
     style();
-    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
-    setTimeout(tease, 600);
+    syncLink();
+    if (askOpen) { setTimeout(() => { const env = document.querySelector('.pl-env'); if (env) env.remove(); document.body.classList.remove('pl-sealed'); letter(); }, 400); return; }
+    let seen = false;
+    try { seen = !!localStorage.getItem(KEY); } catch (e) {}
+    if (seen && !forced) return;
+    setTimeout(() => tease(forced), 600);
   }
   function show(force) { if (!force) return; const env = document.querySelector('.pl-env'); if (env) env.remove(); document.body.classList.remove('pl-sealed'); letter(); }
+
+  // Состояние ссылки под вступлением: пока не прочитано — «три формата», после — «прочитано»
+  function syncLink() {
+    const b = document.querySelector('.pl-open');
+    if (!b) return;
+    const s = b.querySelector('small');
+    if (!s) return;
+    let seen = false;
+    try { seen = !!localStorage.getItem(KEY); } catch (e) {}
+    if (!s.dataset.orig) s.dataset.orig = s.textContent;
+    b.classList.toggle('is-read', seen);
+    s.textContent = seen ? 'прочитано · можно перечитать' : s.dataset.orig;
+  }
 
   // Конверт при первом заходе: письмо закрыто, пока его не вскроют
   const ENV = `<svg class="pe" viewBox="0 0 64 44" aria-hidden="true">
@@ -164,10 +186,10 @@ ${SEAL}
 <g class="flapg"><path d="M2.6 5.2L32 25.2 61.4 5.2V4.4H2.6Z" fill="#f0dcb6" stroke="#9a3a1b" stroke-width="1.7" stroke-linejoin="round"/>
 <g class="wax"><circle cx="32" cy="25.6" r="7.6" fill="#9a3a1b"/><circle cx="32" cy="25.6" r="4.6" fill="none" stroke="#f6e2c6" stroke-width="1" opacity=".85"/><path d="M32 21.6v8M28 25.6h8" stroke="#f6e2c6" stroke-width="1" opacity=".8"/></g></g></svg>`;
 
-  function tease() {
+  function tease(force) {
     style();
     if (document.querySelector('.pl-env') || document.querySelector('.pl-ov')) return;
-    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+    if (!force) { try { if (localStorage.getItem(KEY)) return; } catch (e) {} }
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'pl-env';
