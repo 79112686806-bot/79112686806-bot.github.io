@@ -370,7 +370,15 @@ a.mp-btn{text-decoration:none}
   .memo-quests ul::-webkit-scrollbar{display:none}.memo-quests li{scroll-snap-align:start}
   .mp-gears{padding:6px 9px}
 }
-</style></style>
+
+/* единый типографический слой сайта */
+body{font-size:16.5px;line-height:1.7}
+h1{font-size:clamp(30px,4.1vw,52px);line-height:1.08;letter-spacing:-.012em}
+h2{font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:-.01em}
+.lead{font-size:16.5px;line-height:1.65}
+.crumbs{font-size:13px}
+@media(max-width:700px){body{font-size:15.5px}h1{font-size:30px}h2{font-size:28px}.lead{font-size:15.5px}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="tornRough" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="5" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
