@@ -1003,10 +1003,16 @@ nav.topnav{gap:18px;position:relative;z-index:6}
   .nav-burger{display:inline-flex}
   .nav-menu{display:none;position:absolute;left:-6px;right:-6px;top:100%;flex-direction:column;align-items:stretch;gap:0;background:var(--paper-light);border:1.5px solid var(--sanguine);border-radius:6px;box-shadow:0 18px 36px rgba(60,30,10,.3);padding:8px}
   .nav-open .nav-menu{display:flex}
-  .nav-menu>a{padding:14px 12px;font-size:17px;border-bottom:1px solid var(--line)}
+  .nav-menu>a{padding:10px 10px;font-size:16px;border-bottom:1px solid var(--line)}
   .nav-menu>a[aria-current="page"]{border-bottom-color:var(--line);background:rgba(160,60,25,.08)}
   .nav-menu .nav-cab,.nav-user>.btn{margin-top:10px;width:100%;justify-content:center;max-width:none}
   .nav-drop{position:static;display:block;box-shadow:none;border:0;padding:4px 0 0;background:none}
+  /* на телефоне пункты кабинета — компактной сеткой, чтобы меню не растягивалось */
+  .nav-drop{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+  .nav-drop>*{display:flex!important;align-items:center;gap:8px;width:auto!important;padding:8px 9px!important;border:1px solid rgba(58,35,19,.16)!important;border-radius:8px!important;font-size:13.5px!important;line-height:1.15!important;background:rgba(255,252,242,.5)!important}
+  .nav-drop>*:hover{background:rgba(154,58,27,.07)!important}
+  .nav-drop svg{width:17px;height:17px}
+  .nav-drop hr{display:none!important}
   .nav-user>.btn{display:none}
 }
 
@@ -1827,7 +1833,7 @@ body.no-fab .ask-fab{display:none}
 .today-t.hot{background:rgba(154,58,27,.05)!important;border-color:rgba(154,58,27,.55)!important}
 .q-now{background:transparent!important}
 .q-now.q-win{background:transparent!important;border:1.5px dashed #c9a227!important;box-shadow:none!important}
-.review{background:transparent!important;border:0!important;border-top:1px solid rgba(58,35,19,.22)!important;border-radius:0!important;box-shadow:none!important;padding:16px 2px 18px!important}
+.review{background:rgba(255,252,242,.55)!important;border:1px solid rgba(58,35,19,.22)!important;border-radius:8px!important;box-shadow:0 6px 16px rgba(70,35,10,.08)!important;padding:16px 18px!important}
 /* меню пользователя — белая полупрозрачная дымка (как у карточки курса) */
 @media (min-width:901px){
   .nav-drop{background:rgba(255,255,255,.55)!important;background-image:none!important;-webkit-backdrop-filter:blur(12px) saturate(.95);backdrop-filter:blur(12px) saturate(.95)}
@@ -1882,6 +1888,11 @@ body.no-fab .ask-fab{display:none}
 #productBox textarea{border:1px solid rgba(58,35,19,.28);border-radius:6px;background:rgba(255,252,242,.55);padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);resize:vertical}
 #productBox select{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);appearance:none;-webkit-appearance:none;border:1px solid rgba(58,35,19,.28);border-radius:6px;background-color:rgba(255,252,242,.55);background-image:linear-gradient(45deg,transparent 50%,var(--sanguine) 50%),linear-gradient(135deg,var(--sanguine) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding:11px 34px 11px 12px}
 #productBox .cdek-note{margin:7px 0 0}
+/* «незаконченный заказ»: вернуться к оплате в течение 15 минут */
+.draft-chip{position:fixed;left:20px;bottom:20px;z-index:75;display:flex;flex-direction:column;gap:2px;padding:10px 16px;border:1.5px solid rgba(154,58,27,.55);border-radius:10px;background:linear-gradient(180deg,rgba(255,250,236,.97),rgba(244,226,192,.97));color:var(--sanguine);cursor:pointer;text-align:left;font:600 14px/1.2 Manrope,Arial,sans-serif;box-shadow:0 14px 30px rgba(60,30,10,.28)}
+.draft-chip:hover{border-color:var(--sanguine);box-shadow:0 18px 34px rgba(60,30,10,.32)}
+.draft-chip small{font-weight:400;font-size:12px;color:var(--ink-soft)}
+@media(max-width:640px){.draft-chip{left:12px;right:82px;bottom:12px;padding:9px 12px;font-size:13.5px}}
 .pay-prod{display:flex;gap:12px;align-items:flex-start}
 .pay-prod img{width:66px;height:66px;flex:none;object-fit:cover;border-radius:8px;border:1px solid rgba(58,35,19,.22);background:#fff}
 .pay-prod b{display:block;font:700 19px/1.2 "Cormorant Garamond",Georgia,serif}
@@ -2221,7 +2232,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')navClose()});
 async function navAuth(session){navCab.hidden=!!session;navUser.hidden=!session;navAdmin.hidden=true;navTutor.hidden=true;if(!session)return;
   navUserName.textContent='Мой кабинет';
   try{const[{data:prof},{data:isAdmin}]=await Promise.all([sb.from('profiles').select('student_name,role').eq('id',session.user.id).maybeSingle(),sb.rpc('is_admin')]);
-    if(prof&&prof.student_name)navUserName.textContent=prof.student_name;navAdmin.hidden=!isAdmin;navTutor.hidden=!(isAdmin||prof?.role==='tutor')}catch(e){console.error(e)}}
+    if(prof&&prof.student_name)navUserName.textContent=prof.student_name;navAdmin.hidden=!isAdmin;navTutor.hidden=!(prof?.role==='tutor'&&!isAdmin)}catch(e){console.error(e)}}
 function askFrom(){const p=document.querySelector('.page[style*="block"],#homePage:not([style*="none"])');return p?({homePage:'главная',coursesPage:'программы',coursePage:'страница курса',howPage:'как проходят занятия',helpPage:'помощь',gorodPage:'город',myCoursesPage:'cabinet'})[p.id]||'сайт':'сайт'}
 // пробное занятие: страница записи на курс, который уже открыт для записи
 async function startTrial(e){if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1))return true;if(e)e.preventDefault();navClose();
@@ -2369,7 +2380,7 @@ function productDesc(){
 }
 // Заказ товара со страницы товара: заявка в админку
 // Заказ товара целиком на странице оплаты (без окна-буфера)
-function orderProduct(id,title,price,weight,length,width,height,image){
+function orderProduct(id,title,price,weight,length,width,height,image,draft){
   payProduct={id,title,price:Number(price)||0,image:image||'',parcel:{weight,length,width,height}};
   paymentForm.style.display='block';paymentSuccess.style.display='none';payMsg.textContent='';
   paymentH.textContent='Оплата заказа';
@@ -2395,7 +2406,41 @@ function orderProduct(id,title,price,weight,length,width,height,image){
   payBtn.onclick=completeProductPayment;
   showPage('payment');
   window.scrollTo({top:0,behavior:'smooth'});
-  initOrderCdek(Number(price)||0,{weight,length,width,height});
+  saveDraft({});
+  const api=initOrderCdek(Number(price)||0,{weight,length,width,height});
+  if(draft&&api&&api.restore)api.restore(draft);
+}
+// ---------- Неоплаченный заказ: 15 минут, чтобы вернуться и доплатить ----------
+const DRAFT_KEY='cdekDraft', DRAFT_MS=15*60*1000;
+function saveDraft(patch){
+  if(!payProduct)return;
+  const cur=readDraft()||{};
+  const d={...cur,ts:Date.now(),id:payProduct.id,title:payProduct.title,price:payProduct.price,image:payProduct.image,
+    weight:payProduct.parcel?.weight,length:payProduct.parcel?.length,width:payProduct.parcel?.width,height:payProduct.parcel?.height,...patch};
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(d))}catch(e){}
+}
+function readDraft(){
+  try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d||!d.id)return null;
+    if(Date.now()-(d.ts||0)>DRAFT_MS){localStorage.removeItem(DRAFT_KEY);return null}
+    return d}catch(e){return null}
+}
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}const c=document.getElementById('draftChip');if(c)c.remove()}
+function showDraftChip(){
+  const d=readDraft(); if(!d||document.getElementById('draftChip'))return;
+  const left=Math.max(1,Math.round((DRAFT_MS-(Date.now()-d.ts))/60000));
+  const b=document.createElement('button');
+  b.type='button';b.id='draftChip';b.className='draft-chip';
+  b.innerHTML=`<b>Продолжить оформление</b><small>«${escapeHtml(d.title)}» · ещё ${left} мин</small>`;
+  b.onclick=()=>{
+    clearDraft();
+    orderProduct(d.id,d.title,d.price,d.weight,d.length,d.width,d.height,d.image||'',d);
+    setTimeout(()=>{
+      const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v};
+      set('ordName',d.name);set('ordContact',d.contact);set('ordEmail',d.email);set('ordAddress',d.address);
+      const city=document.getElementById('ordCity');if(city&&d.city)city.value=d.city;
+    },120);
+  };
+  document.body.append(b);
 }
 let payProduct=null;
 // итог заказа в левой колонке: товар + доставка
@@ -2419,6 +2464,7 @@ async function completeProductPayment(){
   if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())){payMsg.textContent='Проверьте email — или оставьте поле пустым.';return}
   if(!pvz&&address.trim().length<10){payMsg.textContent='Выберите пункт выдачи или впишите адрес.';return}
   const btn=payBtn;btn.disabled=true;payMsg.textContent='Оформляем…';
+  saveDraft({name:name.trim(),contact:contact.trim(),email:email.trim(),city:cityEl.value.trim(),cityCode:cityEl.dataset.code,pvzCode:pvz,address:address.trim()});
   const body={product_id:payProduct.id,name:name.trim(),contact:contact.trim(),email:email.trim(),city:cityEl.value.trim(),city_code:+cityEl.dataset.code,pvz_code:pvz,address:address.trim(),offer_accepted:true};
   const{data,error}=await sb.functions.invoke('shop-order',{body});
   if(error){btn.disabled=false;let r={};try{r=await error.context.json()}catch(e){}return payMsg.textContent=r.message||'Не получилось создать оплату. Попробуйте ещё раз или напишите нам.'}
@@ -2434,7 +2480,7 @@ async function payReturnGoods(id){
     st=(data&&data.status)||'pending';
     if(st==='pending')await new Promise(r=>setTimeout(r,3000));
   }
-  if(st==='paid')return box('🎉 Оплата прошла!','Заказ принят: соберём и отправим СДЭК, трек-номер пришлём на телефон. Чек от ЮKassa придёт отдельно.','<button class="btn primary" onclick="closeModal()">Хорошо</button>');
+  if(st==='paid'){clearDraft();return box('🎉 Оплата прошла!','Заказ принят: соберём и отправим СДЭК, трек-номер пришлём на телефон. Чек от ЮKassa придёт отдельно.','<button class="btn primary" onclick="closeModal()">Хорошо</button>')}
   if(st==='canceled')return box('Оплата не прошла','Деньги не списаны. Можно попробовать ещё раз — другой картой или через СБП.','<button class="btn primary" onclick="closeModal()">Хорошо</button>');
   box('Оплата обрабатывается','Обычно это занимает пару минут. Если статус не изменился — напишите нам, проверим платёж.','<button class="btn primary" onclick="closeModal()">Хорошо</button>');
 }
@@ -2510,8 +2556,7 @@ function initOrderCdek(productPrice,parcel){
   const base=cdekEndpoint(); if(!base){wrap.hidden=true;return}
   const price=Number(productPrice)||0;
   const pcl=parcel||{};
-  const parcelQ='&w='+(Number(pcl.weight)||1500)+'&l='+(Number(pcl.length)||30)+'&a='+(Number(pcl.width)||20)+'&b='+(Number(pcl.height)||15);
-  const cost=document.getElementById('ordCost'), deliv=document.getElementById('ordDeliv'), term=document.getElementById('ordDelivTerm');
+  const parcelQ='&w='+(Number(pcl.weight)||1500)+'&l='+(Number(pcl.length)||30)+'&a='+(Number(pcl.width)||20)+'&b='+(Number(pcl.height)||15);  const cost=document.getElementById('ordCost'), deliv=document.getElementById('ordDeliv'), term=document.getElementById('ordDelivTerm');
   const total=document.getElementById('ordTotal'), totalRow=document.getElementById('ordTotalRow');
   const RUB=(n)=>Number(n).toLocaleString('ru-RU')+' ₽';
   const hideCost=()=>{ if(cost)cost.hidden=true; delete addr.dataset.delivery; delete addr.dataset.total; if(typeof productPlan==='function')productPlan(0,0,''); };
@@ -2593,6 +2638,19 @@ function initOrderCdek(productPrice,parcel){
     note.textContent=`ПВЗ ${p.code}${p.work?' · '+p.work:''}`;
     calcDelivery(city.dataset.code,true);
   });
+  // вернуться к незаконченному заказу: город, пункт и доставка восстанавливаются
+  return {
+    async restore(d){
+      if(!d||!d.cityCode)return;
+      city.value=d.city||'';city.dataset.code=d.cityCode;
+      await loadPvz({code:d.cityCode,city:d.city});
+      if(d.pvzCode&&[...sel.options].some(o=>o.value===d.pvzCode)){
+        sel.value=d.pvzCode;sel.dispatchEvent(new Event('change',{bubbles:true}));
+      }else{
+        calcDelivery(d.cityCode,false);
+      }
+    },
+  };
 }
 async function submitOrder(id,title){
   const msg=document.getElementById('ordMsg');
@@ -3428,8 +3486,9 @@ if(new URLSearchParams(location.search).has('kabinet')){history.replaceState({},
   if(pay&&/^[0-9a-f-]{36}$/i.test(pay)){history.replaceState({},'',location.pathname);payReturn(pay)}
   else if(gp&&/^[0-9a-f-]{36}$/i.test(gp)){history.replaceState({},'',location.pathname);payReturnGoods(gp)}
   else if(inv&&/^[0-9a-f-]{36}$/i.test(inv)){history.replaceState({},'',location.pathname);invoiceOpen(inv)}}
-function speak(text){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=.95;speechSynthesis.speak(u)}}
-function speakWelcome(){speak(document.getElementById('welcomeText').textContent)}
+// незаконченный заказ товара: 15 минут, чтобы вернуться и оплатить
+setTimeout(()=>{try{showDraftChip()}catch(e){}},900);
+function speak(text){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=.95;speechSynthesis.speak(u)}}function speakWelcome(){speak(document.getElementById('welcomeText').textContent)}
 
 // ---------- Мобильные анимации появления ----------
 (function(){
