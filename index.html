@@ -1549,6 +1549,39 @@ body.no-fab .ask-fab{display:none}
   .route-fold summary::after{display:none}
   .route-fold>p{padding:0;margin:0}
 }
+
+.honest-toggle{display:none}
+/* ---------- Главная на телефоне: компактнее ---------- */
+@media(max-width:700px){
+  .hero h1{font-size:clamp(32px,9.2vw,40px)}
+  .founders{gap:8px;margin-top:18px}
+  .founder-photo img{width:100%;height:190px;object-fit:cover}
+  .founders-caption{font-size:13px;margin-top:8px}
+  .honest{margin-top:16px;padding:16px 14px}
+  .honest p{font-size:14.5px;line-height:1.55}
+  .honest.m-clamp p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .honest-toggle{display:none}
+  .honest-toggle{display:inline-block;margin:8px 0 0;border:0;background:none;padding:0;color:var(--sanguine);font:700 13px/1.2 Manrope,Arial,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .benefits{grid-template-columns:1fr 1fr;gap:10px}
+  .benefits .feature{padding:12px 11px}
+  .benefits .bf-ico{width:36px;height:36px;margin-bottom:6px;box-shadow:0 0 0 2px rgba(242,228,196,.45)}
+  .benefits .bf-ico svg{width:19px;height:19px}
+  .benefits .bf-num{font-size:18px;top:7px;right:9px}
+  .benefits .feature h3{font-size:17px;line-height:1.15}
+  .benefits .feature p{font-size:13.5px;line-height:1.45}
+  .home-play{grid-template-columns:1fr 1fr;gap:10px}
+  .home-play .feature{padding:12px 11px}
+  .home-play .feature h3{font-size:17px}
+  .home-play .feature p{font-size:13.5px;line-height:1.45}
+  .home-play .feature:nth-child(3){grid-column:1 / -1;display:grid;grid-template-columns:36px 1fr;column-gap:11px;align-items:center}
+  .home-play .feature:nth-child(3) .bf-ico{grid-row:1 / span 2;margin:0}
+  .home-play .feature:nth-child(3) h3{grid-column:2;margin:0}
+  .home-play .feature:nth-child(3) p{grid-column:2;margin:0}
+  .home-play .feature:nth-child(3) .hp-go{grid-column:2}
+  .video-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+  .video-card{flex:0 0 84%;scroll-snap-align:start}
+  .video-card h3{font-size:18px}
+}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -1864,7 +1897,8 @@ const ROUTES={home:'/',courses:'/programmy/',goods:'/tovary/',how:'/kak-prohodya
 function showPage(p,push=true){['home','how','courses','goods','product','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
   if(ROUTES[p]){if(push&&location.pathname!==ROUTES[p])history.pushState({},'',ROUTES[p]);setMeta(p)}
   if(p==='courses')need('parents-letter').then(()=>window.ParentsLetter&&ParentsLetter.maybe()).catch(()=>{});
-  if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='how'){if(window.foldHow)foldHow();requestAnimationFrame(drawRoutes);}if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p)}
+  if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='home'&&window.homeCompact)homeCompact();
+  if(p==='how'){if(window.foldHow)foldHow();requestAnimationFrame(drawRoutes);}if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p)}
 // ---------- меню сайта ----------
 // отмечает текущий раздел; в курсе (там свой чат) кнопка «Есть вопрос?» не нужна; на странице курса — кнопка записи внизу
 function navMark(p){document.querySelectorAll('#navMenu [data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===p||(p==='course'&&a.dataset.nav==='courses')));
@@ -2881,6 +2915,20 @@ function speakWelcome(){speak(document.getElementById('welcomeText').textContent
   mo.observe(document.body,{childList:true,subtree:true});
 })();
 
+
+// ---------- Главная: компактное письмо и раскрытие ----------
+function homeCompact(){
+  if(!window.matchMedia('(max-width:700px)').matches)return;
+  const q=document.querySelector('.honest');
+  if(!q||q.dataset.mc)return;
+  q.dataset.mc='1';
+  q.classList.add('m-clamp');
+  const b=document.createElement('button');
+  b.type='button'; b.className='honest-toggle'; b.textContent='Читать письмо →';
+  q.after(b);
+  b.onclick=()=>{const clamped=q.classList.toggle('m-clamp');b.textContent=clamped?'Читать письмо →':'Свернуть';};
+}
+
 // ---------- Пилот: сворачиваем шаги «Как проходят занятия» на телефоне ----------
 (function(){
   const mq=window.matchMedia('(max-width:700px)');
@@ -2897,6 +2945,7 @@ function speakWelcome(){speak(document.getElementById('welcomeText').textContent
   }
   function sync(){const open=!mq.matches;document.querySelectorAll('.route-fold').forEach((d,i)=>{d.open=open||i===0})}
   window.foldHow=foldHow;
+  if(/^\/(index\.html)?$/.test(location.pathname)){setTimeout(homeCompact,0)}
   if(/^\/kak-prohodyat-zanyatiya\/?$/.test(location.pathname)){setTimeout(()=>{foldHow();if(window.drawRoutes)requestAnimationFrame(drawRoutes)},0)}
   window.addEventListener('resize',()=>{clearTimeout(window.__howT);window.__howT=setTimeout(()=>{sync();if(window.drawRoutes)requestAnimationFrame(drawRoutes)},200)});
 })();
