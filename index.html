@@ -1642,6 +1642,35 @@ body.no-fab .ask-fab{display:none}
   #myCoursesPage .cab-row{font-size:17px;padding:9px 13px}
   #myCoursesPage .cab-foot{margin-top:14px}
 }
+
+/* ---------- Помощь и документы на телефоне ---------- */
+@media(max-width:700px){
+  .help-lead{font-size:15.5px;line-height:1.55}
+  .help-jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:12px 0 4px;padding:4px 0 8px;position:sticky;top:58px;z-index:3;background:linear-gradient(180deg,rgba(242,228,196,.96),rgba(242,228,196,.86) 70%,transparent);-webkit-overflow-scrolling:touch}
+  .help-jump a{flex:none;padding:7px 12px;font-size:13px}
+  .help-h{font-size:22px;margin:24px 0 2px}
+  .help-q summary{font-size:17.5px;padding:12px 30px 12px 0}
+  .help-q summary::after{font-size:22px;top:9px}
+  .help-q .faq-a,.faq-a{font-size:14.5px;line-height:1.6}
+  .help-end{margin-top:28px;padding:16px 15px}
+  .help-end b{font-size:20px}
+  .doc h2{font-size:22px;margin:22px 0 8px}
+  .doc h3{font-size:18px;margin:18px 0 6px}
+  .doc p,.doc li{font-size:15.5px;line-height:1.65}
+  .doc ul,.doc ol{padding-left:20px}
+  .doc table{display:block;overflow-x:auto}
+  .doc-toc{margin:0 0 16px;padding:10px 12px}
+  .doc-toc ol{grid-template-columns:1fr;gap:4px}
+}
+.doc-toc{border:1px dashed rgba(90,52,20,.35);border-radius:4px;background:rgba(255,250,236,.55);margin:0 0 20px;padding:12px 16px}
+.doc-toc summary{cursor:pointer;font:700 16px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--sanguine);list-style:none}
+.doc-toc summary::-webkit-details-marker{display:none}
+.doc-toc summary::after{content:"▾";float:right;font-size:13px;color:var(--sanguine)}
+.doc-toc[open] summary::after{content:"▴"}
+.doc-toc ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 18px}
+.doc-toc a{color:var(--ink);text-decoration:none;font-size:14px;line-height:1.4}
+.doc-toc a:hover{color:var(--sanguine);text-decoration:underline}
+.help-jump::-webkit-scrollbar{display:none}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -1958,6 +1987,7 @@ function showPage(p,push=true){['home','how','courses','goods','product','help',
   if(ROUTES[p]){if(push&&location.pathname!==ROUTES[p])history.pushState({},'',ROUTES[p]);setMeta(p)}
   if(p==='courses')need('parents-letter').then(()=>window.ParentsLetter&&ParentsLetter.maybe()).catch(()=>{});
   if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='home'&&window.homeCompact)homeCompact();
+  if(p==='doc'&&window.docToc)docToc();
   if(p==='how'){if(window.foldHow)foldHow();requestAnimationFrame(drawRoutes);}if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p)}
 // ---------- меню сайта ----------
 // отмечает текущий раздел; в курсе (там свой чат) кнопка «Есть вопрос?» не нужна; на странице курса — кнопка записи внизу
@@ -2989,6 +3019,22 @@ function homeCompact(){
   b.onclick=()=>{const clamped=q.classList.toggle('m-clamp');b.textContent=clamped?'Читать письмо →':'Свернуть';};
 }
 
+
+// ---------- Документы: оглавление ----------
+function docToc(){
+  const body=document.getElementById('docBody');
+  if(!body||!body.dataset.path||body.querySelector('.doc-toc'))return;
+  const hs=[...body.querySelectorAll('h2')];
+  if(hs.length<2)return;
+  hs.forEach((h,i)=>{if(!h.id)h.id='doc-sec-'+i});
+  const d=document.createElement('details');
+  d.className='doc-toc';
+  d.open=!window.matchMedia('(max-width:700px)').matches;
+  d.innerHTML='<summary>Содержание</summary><ol>'+hs.map(h=>'<li><a href="#'+h.id+'">'+h.textContent+'</a></li>').join('')+'</ol>';
+  hs[0].before(d);
+  d.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(window.matchMedia('(max-width:700px)').matches)d.open=false}));
+}
+
 // ---------- Пилот: сворачиваем шаги «Как проходят занятия» на телефоне ----------
 (function(){
   const mq=window.matchMedia('(max-width:700px)');
@@ -3005,6 +3051,7 @@ function homeCompact(){
   }
   function sync(){const open=!mq.matches;document.querySelectorAll('.route-fold').forEach((d,i)=>{d.open=open||i===0})}
   window.foldHow=foldHow;
+  if(/^\/dokumenty\//.test(location.pathname)){setTimeout(docToc,0)}
   if(/^\/(index\.html)?$/.test(location.pathname)){setTimeout(homeCompact,0)}
   if(/^\/kak-prohodyat-zanyatiya\/?$/.test(location.pathname)){setTimeout(()=>{foldHow();if(window.drawRoutes)requestAnimationFrame(drawRoutes)},0)}
   window.addEventListener('resize',()=>{clearTimeout(window.__howT);window.__howT=setTimeout(()=>{sync();if(window.drawRoutes)requestAnimationFrame(drawRoutes)},200)});
