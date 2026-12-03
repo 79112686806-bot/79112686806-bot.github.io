@@ -14,6 +14,8 @@ for (const line of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
 const API = (env.CDEK_API_URL || 'https://api.cdek.ru/v2').replace(/\/+$/, '');
 const ACCOUNT = env.CDEK_ACCOUNT || '';
 const SECRET = env.CDEK_SECURE_PASSWORD || '';
+const FROM_CITY = Number(env.CDEK_FROM_CITY || 137);
+const PARCEL = (env.CDEK_PARCEL || '1500,30,20,15').split(',').map((x) => Number(x) || 0);
 const PORT = Number(process.env.PORT || 3001);
 
 const cors = {
@@ -77,6 +79,35 @@ http
             full: p.location?.address_full || '',
             work: p.work_time || '',
           })),
+        });
+      }
+      if (action === 'tariffs') {
+        const city = Number(url.searchParams.get('city'));
+        if (!city) return json(res, { error: 'city' }, 400);
+        const toPvz = url.searchParams.get('to') === 'pvz';
+        const tariff = toPvz ? 136 : 137;
+        const day = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+        const r = await fetch(`${API}/calculator/tariff`, {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 1,
+            date: `${day}T00:00:00+0300`,
+            currency: 1,
+            tariff_code: tariff,
+            from_location: { code: FROM_CITY },
+            to_location: { code: city },
+            packages: [{ weight: PARCEL[0], length: PARCEL[1], width: PARCEL[2], height: PARCEL[3] }],
+          }),
+        });
+        if (!r.ok) return json(res, { error: 'cdek', status: r.status }, 502);
+        const j = await r.json();
+        if (Array.isArray(j.errors) && j.errors.length) return json(res, { error: 'cdek', message: j.errors[0]?.message || '' }, 502);
+        return json(res, {
+          sum: Math.round(j.total_sum ?? j.delivery_sum ?? 0),
+          daysMin: j.period_min ?? 0,
+          daysMax: j.period_max ?? 0,
+          tariff,
         });
       }
       return json(res, { error: 'action' }, 400);

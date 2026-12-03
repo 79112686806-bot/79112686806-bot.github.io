@@ -1728,6 +1728,12 @@ body.no-fab .ask-fab{display:none}
 .cdek-list small{display:block;font-size:12.5px;color:var(--ink-soft)}
 .pform select{width:100%;font:inherit;color:var(--ink);appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sanguine) 50%),linear-gradient(135deg,var(--sanguine) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
 .cdek-note{font-size:13px;line-height:1.4;color:var(--ink-soft);margin:7px 0 0}
+.cdek-cost{margin:12px 0 0;padding:10px 12px;border:1px dashed rgba(58,35,19,.3);border-radius:6px;background:rgba(255,252,242,.5)}
+.cdek-cost .cdek-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.cdek-cost b{font-size:17px}
+.cdek-cost small{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+.cdek-cost .cdek-total{margin-top:8px;padding-top:8px;border-top:1px solid rgba(58,35,19,.22)}
+.cdek-cost .cdek-total b{font-size:19px;color:var(--sanguine)}
 /* кабинет: строки одной высоты, текст и подсказки в одних колонках */
 .cab-actions .cab-more summary,.cab-actions .cab-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto 18px;align-items:center;gap:11px;min-height:78px;padding:14px 16px;font-size:21px}
 .cab-actions .cab-more summary .fact-icon,.cab-actions .cab-row .fact-icon{grid-column:1;width:34px;height:34px}
@@ -2338,7 +2344,7 @@ function renderGoods(){
 <div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<a class="gt" href="${href}">${escapeHtml(g.title)}</a>${g.description?`<p>${escapeHtml(g.description)}</p>`:''}
 <div class="gp">${g.price!=null?g.price.toLocaleString('ru-RU')+' ₽':'Цена по запросу'}${g.old_price?`<s>${g.old_price.toLocaleString('ru-RU')} ₽</s>`:''}</div>
 ${g.stock===0?'<span class="gstock">нет в наличии</span>':''}
-<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')})">Купить</button></div></div></article>`;
+<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')},${g.price ?? 'null'})">Купить</button></div></div></article>`;
   }).join('');
 }
 // Описание товара: длинный текст — в пергаментном окне, как письмо
@@ -2348,9 +2354,9 @@ function productDesc(){
   show(`<div class="eyebrow">Описание товара</div><h2>${escapeHtml(t)}</h2><p style="white-space:pre-line;line-height:1.7">${escapeHtml(d)}</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Понятно</button></div>`);
 }
 // Заказ товара со страницы товара: заявка в админку
-function orderProduct(id,title){
+function orderProduct(id,title,price){
   show(`<div class="eyebrow">Заказ товара</div><h2>${escapeHtml(title)}</h2>
-<p>Оформление заказа. Доставка СДЭК — рассчитаем стоимость по городу и пришлём ссылку на оплату.</p>
+<p>Оформление заказа. Доставка СДЭК — стоимость посчитаем сразу по вашему городу.</p>
 <div class="form pform">
 <label>Имя</label><input id="ordName" maxlength="100" placeholder="Как к вам обращаться">
 <label>Телефон или Telegram</label><input id="ordContact" maxlength="200" placeholder="+7 ... или @ник">
@@ -2358,13 +2364,14 @@ function orderProduct(id,title){
 <div class="cdek-city"><input id="ordCity" maxlength="100" placeholder="Начните набирать город" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ordCityList" aria-autocomplete="list"><div class="cdek-list" id="ordCityList" role="listbox" hidden></div></div>
 <div id="ordPvzWrap" hidden><label for="ordPvz">Пункт выдачи СДЭК</label><select id="ordPvz"><option value="">Выберите пункт выдачи</option></select><p class="cdek-note" id="ordPvzNote"></p></div>
 <label for="ordAddress">Адрес или пункт выдачи СДЭК</label><input id="ordAddress" maxlength="300" placeholder="Улица, дом, индекс или адрес ПВЗ">
+<div class="cdek-cost" id="ordCost" hidden><div class="cdek-row"><span>Доставка СДЭК</span><b id="ordDeliv">—</b></div><small id="ordDelivTerm"></small><div class="cdek-row cdek-total" id="ordTotalRow"><span>Итого</span><b id="ordTotal"></b></div></div>
 <label>Комментарий</label><textarea id="ordComment" rows="2" maxlength="1000" placeholder="Количество, удобное время"></textarea>
 <input id="ordSite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <label class="consent"><input type="checkbox" id="ordConsent"><span>Я даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="/dokumenty/politika-konfidencialnosti/" target="_blank">политику</a></span></label>
 <p class="note" id="ordMsg"></p>
 <div class="modal-actions"><button type="button" class="btn primary" onclick="submitOrder(${id},${JSON.stringify(title).replace(/"/g,'&quot;')})">Отправить заказ</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div>
 </div>`);
-  initOrderCdek();
+  initOrderCdek(price);
 }
 // ---------- СДЭК: подсказки городов и пункты выдачи в форме заказа ----------
 function cdekEndpoint(){
@@ -2386,12 +2393,36 @@ function cdekFetch(url){
   const key=(window.APP_CONFIG&&APP_CONFIG.supabaseKey)||'';
   return fetch(url,key?{headers:{apikey:key,Authorization:'Bearer '+key}}:undefined);
 }
-function initOrderCdek(){
+function initOrderCdek(productPrice){
   const city=document.getElementById('ordCity'), list=document.getElementById('ordCityList');
   const wrap=document.getElementById('ordPvzWrap'), sel=document.getElementById('ordPvz'), note=document.getElementById('ordPvzNote');
   const addr=document.getElementById('ordAddress');
   if(!city||!list||!wrap||!sel||!addr) return;
   const base=cdekEndpoint(); if(!base){wrap.hidden=true;return}
+  const price=Number(productPrice)||0;
+  const cost=document.getElementById('ordCost'), deliv=document.getElementById('ordDeliv'), term=document.getElementById('ordDelivTerm');
+  const total=document.getElementById('ordTotal'), totalRow=document.getElementById('ordTotalRow');
+  const RUB=(n)=>Number(n).toLocaleString('ru-RU')+' ₽';
+  const hideCost=()=>{ if(cost)cost.hidden=true; delete addr.dataset.delivery; delete addr.dataset.total; };
+  const setCost=(sum,days,isPvz)=>{
+    if(!cost) return;
+    cost.hidden=false;deliv.textContent=RUB(sum);
+    term.textContent=(days?'до '+days+' дн. · ':'')+(isPvz?'до пункта выдачи':'курьером до двери');
+    addr.dataset.delivery=sum;
+    if(price>0){totalRow.hidden=false;total.textContent=RUB(price+sum);addr.dataset.total=price+sum}
+    else{totalRow.hidden=true;delete addr.dataset.total}
+  };
+  const calcDelivery=async(code,isPvz)=>{
+    if(!code) return hideCost();
+    if(!cost) return;
+    cost.hidden=false;deliv.textContent='…';term.textContent='Считаем доставку';totalRow.hidden=true;
+    try{
+      const r=await cdekFetch(base+'?action=tariffs&city='+encodeURIComponent(code)+'&to='+(isPvz?'pvz':'door'));
+      const j=await r.json();
+      if(!j||!j.sum) throw new Error('no-sum');
+      setCost(j.sum,j.daysMax,isPvz);
+    }catch(e){hideCost()}
+  };
   let found=[], pvz=[], timer=0;
   const close=()=>{list.hidden=true;city.setAttribute('aria-expanded','false')};
   const draw=()=>{
@@ -2415,7 +2446,7 @@ function initOrderCdek(){
   };
   const pick=(i)=>{
     const c=found[i];if(!c)return;
-    city.value=c.city;city.dataset.code=c.code;close();loadPvz(c);
+    city.value=c.city;city.dataset.code=c.code;close();loadPvz(c);calcDelivery(c.code,false);
   };
   const search=async()=>{
     const all=await loadCdekCities();
@@ -2432,7 +2463,7 @@ function initOrderCdek(){
     draw();
   };
   city.addEventListener('input',()=>{
-    delete addr.dataset.pvz;wrap.hidden=true;clearTimeout(timer);
+    delete addr.dataset.pvz;wrap.hidden=true;hideCost();clearTimeout(timer);
     timer=setTimeout(search,140);
   });
   city.addEventListener('keydown',(e)=>{
@@ -2444,9 +2475,10 @@ function initOrderCdek(){
   city.addEventListener('blur',()=>setTimeout(close,160));
   sel.addEventListener('change',()=>{
     const p=pvz.find(x=>x.code===sel.value);
-    if(!p){addr.value='';delete addr.dataset.pvz;note.textContent=`Пунктов в городе: ${pvz.length}.`;return}
+    if(!p){addr.value='';delete addr.dataset.pvz;note.textContent=`Пунктов в городе: ${pvz.length}.`;calcDelivery(city.dataset.code,false);return}
     addr.value=p.address;addr.dataset.pvz=p.code;
     note.textContent=`ПВЗ ${p.code}${p.work?' · '+p.work:''}`;
+    calcDelivery(city.dataset.code,true);
   });
 }
 async function submitOrder(id,title){
@@ -2458,9 +2490,11 @@ async function submitOrder(id,title){
   const city=document.getElementById('ordCity')?.value.trim()||'';
   const address=document.getElementById('ordAddress').value.trim();
   const pvz=document.getElementById('ordAddress')?.dataset.pvz||'';
+  const deliv=document.getElementById('ordAddress')?.dataset.delivery||'';
+  const total=document.getElementById('ordAddress')?.dataset.total||'';
   const comment=document.getElementById('ordComment').value.trim();
   msg.textContent='Отправляем…';
-  const{error}=await sb.from('leads').insert({course_id:null,parent_name:document.getElementById('ordName').value.trim().slice(0,100)||null,contact:contact.slice(0,200),comment:('Заказ товара: '+title+(city?'\nГород: '+city:'')+(address?'\nАдрес/ПВЗ: '+address:'')+(pvz?'\nКод ПВЗ СДЭК: '+pvz:'')+(comment?'\n'+comment:'')).slice(0,2000)});
+  const{error}=await sb.from('leads').insert({course_id:null,parent_name:document.getElementById('ordName').value.trim().slice(0,100)||null,contact:contact.slice(0,200),comment:('Заказ товара: '+title+(city?'\nГород: '+city:'')+(address?'\nАдрес/ПВЗ: '+address:'')+(pvz?'\nКод ПВЗ СДЭК: '+pvz:'')+(deliv?'\nДоставка СДЭК: '+deliv+' ₽':'')+(total?'\nИтого: '+total+' ₽':'')+(comment?'\n'+comment:'')).slice(0,2000)});
   if(error){msg.textContent='Не удалось отправить. Попробуйте ещё раз или напишите в чат.';return}
   show('<div class="eyebrow">Заказ</div><h2>Заявка отправлена</h2><p>Спасибо! Свяжемся с вами, подтвердим наличие и доставку.</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Хорошо</button></div>');
 }

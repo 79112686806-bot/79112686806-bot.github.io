@@ -8,10 +8,14 @@
 //
 // GET ?action=cities&q=Мос  → { items: [{ code, city, region, sub_region }] }
 // GET ?action=pvz&city=44   → { items: [{ code, name, address, work }] }
+// GET ?action=tariffs&city=44&to=pvz|door → { sum, daysMin, daysMax, tariff }
 
 const API = (Deno.env.get('CDEK_API_URL') ?? 'https://api.cdek.ru/v2').replace(/\/+$/, '');
 const ACCOUNT = Deno.env.get('CDEK_ACCOUNT') ?? '';
 const SECRET = Deno.env.get('CDEK_SECURE_PASSWORD') ?? '';
+// откуда отправляем и что за посылка по умолчанию: «вес,длина,ширина,высота»
+const FROM_CITY = Number(Deno.env.get('CDEK_FROM_CITY') ?? 137);
+const PARCEL = (Deno.env.get('CDEK_PARCEL') ?? '1500,30,20,15').split(',').map((x) => Number(x) || 0);
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -103,6 +107,39 @@ Deno.serve(async (req) => {
         };
       });
       return json({ items });
+    }
+
+    if (action === 'tariffs') {
+      const city = Number(url.searchParams.get('city'));
+      if (!city) return json({ error: 'city', message: 'Не указан город' }, 400);
+      const toPvz = url.searchParams.get('to') === 'pvz';
+      const tariff = toPvz ? 136 : 137; // 136 — склад-склад (ПВЗ), 137 — дверь-дверь
+      const date = new Date(Date.now() + 86400000);
+      const day = date.toISOString().slice(0, 10);
+      const r = await fetch(`${API}/calculator/tariff`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 1,
+          date: `${day}T00:00:00+0300`,
+          currency: 1,
+          tariff_code: tariff,
+          from_location: { code: FROM_CITY },
+          to_location: { code: city },
+          packages: [{ weight: PARCEL[0], length: PARCEL[1], width: PARCEL[2], height: PARCEL[3] }],
+        }),
+      });
+      if (!r.ok) return json({ error: 'cdek', status: r.status }, 502);
+      const res = await r.json();
+      if (Array.isArray(res.errors) && res.errors.length) {
+        return json({ error: 'cdek', message: res.errors[0]?.message ?? '' }, 502);
+      }
+      return json({
+        sum: Math.round(res.total_sum ?? res.delivery_sum ?? 0),
+        daysMin: res.period_min ?? 0,
+        daysMax: res.period_max ?? 0,
+        tariff,
+      });
     }
 
     return json({ error: 'action', message: 'Неизвестное действие' }, 400);
