@@ -160,7 +160,8 @@
     // на телефоне список заданий можно свернуть; по умолчанию открыт, выбор запоминаем
     const pq = el.querySelector('.pb-q'), tg = el.querySelector('.pb-tg');
     const setQ = (open) => { pq.classList.toggle('open', open); tg.textContent = open ? 'Скрыть ▴' : 'Показать ▾'; tg.setAttribute('aria-expanded', open); };
-    let qOpen = true; try { qOpen = localStorage.getItem('pbQuests') !== '0'; } catch (e) {}
+    const compact = el.closest('.dash-rail') && window.matchMedia('(max-width:900px)').matches;
+    let qOpen = !compact; try { const v = localStorage.getItem('pbQuests'); qOpen = v === null ? !compact : v !== '0'; } catch (e) {}
     setQ(qOpen);
     el.querySelector('.pb-q h4').onclick = () => { const open = !pq.classList.contains('open'); setQ(open); try { localStorage.setItem('pbQuests', open ? '1' : '0'); } catch (e) {} };
     const b = el.querySelector('[data-a=box]');
