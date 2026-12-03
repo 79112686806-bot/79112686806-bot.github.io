@@ -122,12 +122,15 @@ label.filebtn{display:inline-block;border:1px solid var(--accent);color:var(--ac
 .net-toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2000;width:min(440px,calc(100% - 32px));padding:12px 16px;border-radius:8px;background:#222;color:#fff;font-size:14px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center}
 .net-toast[hidden]{display:none}.net-toast button{margin-left:auto;flex:none;border:1px solid #fff;background:none;color:inherit;border-radius:20px;padding:6px 12px;font:inherit;cursor:pointer}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}
+#adminSearch{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font:inherit;font-size:13px;min-width:210px}
+@media(max-width:700px){#adminSearch{display:none}}
 </style>
 </head>
 <body>
 <header id="top" hidden>
   <button type="button" id="navToggle" onclick="document.body.classList.toggle('menu-open')">☰ <span id="navNow">Разделы</span></button>
   <b>Инженерный клуб · админ</b>
+  <input id="adminSearch" type="search" placeholder="Найти ученика по имени или почте" onkeydown="if(event.key==='Enter')adminQuickSearch()">
   <span class="me" id="meEmail"></span>
   <a href="./" title="Открыть сайт">← На сайт</a>
   <button onclick="logout()">Выйти</button>
@@ -258,6 +261,7 @@ async function countPendingReviews(){const{count}=await sb.from('reviews').selec
 function setBadge(id,n){const el=document.getElementById(id);el.hidden=!n;el.textContent=n}
 async function countNewLeads(){const{count}=await sb.from('leads').select('id',{count:'exact',head:true}).eq('status','new');return count||0}
 function threadPreview(t){if(t.last_deleted)return 'Сообщение удалено';return (t.last_from_student?'':'Вы: ')+((t.last_body||'').slice(0,140)||(t.last_has_files?'📎 Вложение':''))}
+async function adminQuickSearch(){const q=(document.getElementById('adminSearch').value||'').trim().toLowerCase();if(!q)return;await loadStudents();const s=students.find(x=>[x.student_name,x.email,x.parent_name,x.contact].filter(Boolean).join(' ').toLowerCase().includes(q));if(!s)return alert('Ученик не найден');location.hash='student/'+s.id;}
 async function showQueue(){if(!app.querySelector('#queueView'))app.innerHTML='<p class="muted">Загрузка очереди…</p>';
   const[{threads,subs},cd,newLeads,pendRev,newRuns,newIdeas,newSup,prizes]=await Promise.all([loadQueueData(),loadCalls(),countNewLeads(),countPendingReviews(),countNewRuns(),countNewIdeas(),countSupportUnread(),countPrizes()]);const unread=threads.filter(t=>t.unread>0);
   const today=todayCalls(cd.calls);setQueueCount(unread.length+subs.length+newLeads+pendRev+newRuns+newSup+prizes);setBadge('pCount',prizes);setBadge('sCount',newSup);setBadge('cCount',today.length);setBadge('lCount',newLeads);setBadge('rCount',pendRev);setBadge('eCount',newRuns);

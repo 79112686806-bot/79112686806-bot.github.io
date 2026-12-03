@@ -1791,6 +1791,23 @@ body.no-fab .ask-fab{display:none}
 /* меню: полупрозрачная бумага вместо плоской плашки */
 .nav-menu{background-color:#efdbb8!important;background-image:linear-gradient(180deg,rgba(255,248,232,.72),rgba(236,216,178,.82)),var(--parchment)!important;background-size:auto,260px,700px,100% 100%!important;box-shadow:0 18px 36px rgba(60,30,10,.3),inset 0 0 36px rgba(120,70,20,.10)!important}
 @supports not (backdrop-filter:blur(1px)){.nav-menu{background:rgba(242,228,196,.96)!important}}
+
+/* «Сегодня», поздравление и отзывы — на бумаге, без заливок */
+.today-t{background:transparent!important;border-color:rgba(58,35,19,.24)!important;border-radius:8px!important}
+.today-t.hot{background:rgba(154,58,27,.05)!important;border-color:rgba(154,58,27,.55)!important}
+.q-now{background:transparent!important}
+.q-now.q-win{background:transparent!important;border:1.5px dashed #c9a227!important;box-shadow:none!important}
+.review{background:transparent!important;border:0!important;border-top:1px solid rgba(58,35,19,.22)!important;border-radius:0!important;box-shadow:none!important;padding:16px 2px 18px!important}
+/* меню пользователя — бумага, а не плоская плашка */
+.nav-drop{background-color:var(--paper-light)!important;background-image:linear-gradient(180deg,rgba(255,248,232,.72),rgba(236,216,178,.82)),var(--parchment)!important;background-size:auto,260px,700px,100% 100%!important}
+/* активная ссылка в шапке без длинной линии */
+.nav-menu>a[aria-current="page"]{border-bottom-color:transparent!important}
+/* карточки мастерской — прозрачные, иконки-чертежи дорисовываются */
+.ws-item{background:transparent!important}
+.ws-item:hover{background:rgba(154,58,27,.06)!important}
+.ws-item .ws-ico svg,.today-t .tt-ico svg{stroke-dasharray:160;stroke-dashoffset:0}
+.ws-item:hover .ws-ico svg,.today-t:hover .tt-ico svg{animation:blueprintDraw .9s ease}
+@keyframes blueprintDraw{from{stroke-dashoffset:160}to{stroke-dashoffset:0}}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -2651,8 +2668,8 @@ async function barRefresh(){const st=await Path.bar(dashBar,{sb,userId:dash.user
 // Мой город (city.js): строится за шестерёнки, растёт с каждым пройденным блоком
 // Мастерская: лаборатория, город и лавка в одном месте
 function railWorkshop(){
-  const lab=(window.dash&&dash.slug==='wheel')?'<button type="button" class="ws-item" onclick="closeModal();openLab()"><span class="ws-ico">⚗</span><b>Лаборатория</b><small>Опыты с машинкой и настоящим автомобилем</small></button>':'';
-  show('<div class="eyebrow">Мастерская</div><h2>Что будем делать?</h2><p>Игры и опыты клуба — в одном месте.</p><div class="ws-grid">'+lab+'<button type="button" class="ws-item" onclick="closeModal();openCity()"><span class="ws-ico">🏘</span><b>Мой город</b><small>Стройте и расширяйте город изобретателя</small></button><button type="button" class="ws-item" onclick="closeModal();openShop()"><span class="ws-ico">🎁</span><b>Лавка мастера</b><small>Шестерёнки, украшения и настоящие призы</small></button></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Закрыть</button></div>');
+  const lab=(document.getElementById('railLab')&&!document.getElementById('railLab').hidden)?'<button type="button" class="ws-item" onclick="closeModal();openLab()"><span class="ws-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></span><b>Лаборатория</b><small>Опыты с машинкой и настоящим автомобилем</small></button>':'';
+  show('<div class="eyebrow">Мастерская</div><h2>Что будем делать?</h2><p>Игры и опыты клуба — в одном месте.</p><div class="ws-grid">'+lab+'<button type="button" class="ws-item" onclick="closeModal();openCity()"><span class="ws-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21v-8l4-3 4 3v8"/><path d="M13 21V9l4-3 4 3v12"/><path d="M8 21v-3h2v3"/></svg></span><b>Мой город</b><small>Стройте и расширяйте город изобретателя</small></button><button type="button" class="ws-item" onclick="closeModal();openShop()"><span class="ws-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M2.5 9h19v4h-19z"/><path d="M12 9v11"/><path d="M12 9c-3 0-4.5-1-4.5-3a2 2 0 0 1 4 0c.3 1.6.5 3 .5 3M12 9c3 0 4.5-1 4.5-3a2 2 0 0 0-4 0c-.3 1.6-.5 3-.5 3"/></svg></span><b>Лавка мастера</b><small>Шестерёнки, украшения и настоящие призы</small></button></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Закрыть</button></div>');
 }
 function openCity(){if(!window.City)return void need('city').then(()=>window.City&&openCity(),()=>{});flushSave();closeChat();stopEpisode();dash.current=null;++openToken;railMark('city','Мой город');
   lessonArea.innerHTML='<div id="cityBox"></div>';City.open(cityBox,{sb,onChange:barRefresh,onEarn:{memo:openMemo,brain:openBrain},onGarage:openGarage});lessonIn()}

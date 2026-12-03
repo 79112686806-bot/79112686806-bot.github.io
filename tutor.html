@@ -63,6 +63,7 @@ button.link{border:0;background:none;color:var(--accent);padding:0;text-decorati
   aside a{white-space:nowrap;padding:8px 10px}
   main{padding:14px}
 }
+.tstats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.tstats span{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px;color:var(--muted);background:var(--card)}.tstats b{color:var(--text);font-size:15px;margin-right:3px}
 </style>
 </head>
 <body>
@@ -149,7 +150,7 @@ async function go(p){
 // ---------- Ученики ----------
 async function showStudents(){
   const app=$('#app');
-  app.innerHTML='<h1>Мои ученики</h1><p class="muted small">Добавляйте ученика по почте, на которую он регистрировался на сайте. Дальше видно его темы, исследования и работы.</p><div class="card"><div class="row"><input id="addEmail" type="email" placeholder="Почта ученика" style="flex:1;min-width:220px"><button class="primary" type="button" id="addBtn">Добавить</button></div><p class="msg" id="addMsg"></p></div><div class="students" id="students"></div><div id="studentBox"></div>';
+  app.innerHTML='<h1>Мои ученики</h1><p class="muted small">Добавляйте ученика по почте, на которую он регистрировался на сайте. Дальше видно его темы, исследования и работы.</p><div class="tstats" id="tutorStats"></div><div class="card"><div class="row"><input id="studentSearch" placeholder="Найти по имени или почте" style="flex:1;min-width:180px"><input id="addEmail" type="email" placeholder="Почта нового ученика" style="flex:1;min-width:180px"><button class="primary" type="button" id="addBtn">Добавить</button></div><p class="msg" id="addMsg"></p></div><div class="students" id="students"></div><div id="studentBox"></div>';
   const err=await loadStudents();
   if(err){$('#students').innerHTML='<p class="msg">Ошибка: '+esc(err.message)+'</p>';return}
   renderStudentList();
@@ -164,9 +165,14 @@ async function showStudents(){
   };
 }
 function renderStudentList(){
+  const q=($('#studentSearch')?.value||'').trim().toLowerCase();
+  const list=q?studentsCache.filter(s=>[s.name,s.email].filter(Boolean).join(' ').toLowerCase().includes(q)):studentsCache;
+  if($('#tutorStats')){const sub=studentsCache.reduce((n,s)=>n+(s.submitted||0),0);const appr=studentsCache.reduce((n,s)=>n+(s.approved||0),0);$('#tutorStats').innerHTML=`<span><b>${studentsCache.length}</b> учеников</span><span><b>${sub}</b> на проверке</span><span><b>${appr}</b> подтверждено</span>`}
   if(!studentsCache.length){$('#students').innerHTML='<p class="muted">Пока никого. Добавьте ученика по почте выше.</p>';$('#studentBox').innerHTML='';return}
-  $('#students').innerHTML=studentsCache.map(s=>`<button type="button" class="student" data-id="${s.student_id}"><b>${esc(s.name||s.email)}</b><span class="small muted">${esc(s.email)}</span><br><span class="small">на проверке: ${s.submitted} · подтверждено: ${s.approved}</span></button>`).join('');
+  if(!list.length){$('#students').innerHTML='<p class="muted">Ничего не найдено. Попробуйте другое имя или почту.</p>';return}
+  $('#students').innerHTML=list.map(s=>`<button type="button" class="student" data-id="${s.student_id}"><b>${esc(s.name||s.email)}</b><span class="small muted">${esc(s.email)}</span><br><span class="small">на проверке: ${s.submitted} · подтверждено: ${s.approved}</span></button>`).join('');
   $('#students').querySelectorAll('.student').forEach(b=>b.onclick=()=>openStudent(b.dataset.id));
+  const sInput=$('#studentSearch'); if(sInput&&!sInput.dataset.b){sInput.dataset.b='1';sInput.addEventListener('input',renderStudentList)}
 }
 async function openStudent(id){
   document.querySelectorAll('.student').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
