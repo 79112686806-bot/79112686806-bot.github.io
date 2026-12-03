@@ -2232,7 +2232,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')navClose()});
 async function navAuth(session){navCab.hidden=!!session;navUser.hidden=!session;navAdmin.hidden=true;navTutor.hidden=true;if(!session)return;
   navUserName.textContent='Мой кабинет';
   try{const[{data:prof},{data:isAdmin}]=await Promise.all([sb.from('profiles').select('student_name,role').eq('id',session.user.id).maybeSingle(),sb.rpc('is_admin')]);
-    if(prof&&prof.student_name)navUserName.textContent=prof.student_name;navAdmin.hidden=!isAdmin;navTutor.hidden=!(prof?.role==='tutor'&&!isAdmin)}catch(e){console.error(e)}}
+    if(prof&&prof.student_name)navUserName.textContent=prof.student_name;navAdmin.hidden=!isAdmin;navTutor.hidden=!(isAdmin||prof?.role==='tutor')}catch(e){console.error(e)}}
 function askFrom(){const p=document.querySelector('.page[style*="block"],#homePage:not([style*="none"])');return p?({homePage:'главная',coursesPage:'программы',coursePage:'страница курса',howPage:'как проходят занятия',helpPage:'помощь',gorodPage:'город',myCoursesPage:'cabinet'})[p.id]||'сайт':'сайт'}
 // пробное занятие: страница записи на курс, который уже открыт для записи
 async function startTrial(e){if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1))return true;if(e)e.preventDefault();navClose();
