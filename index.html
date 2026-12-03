@@ -2124,7 +2124,7 @@ function renderGoods(){
 <div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<a class="gt" href="${href}">${escapeHtml(g.title)}</a>${g.description?`<p>${escapeHtml(g.description)}</p>`:''}
 <div class="gp">${g.price!=null?g.price.toLocaleString('ru-RU')+' ₽':'Цена по запросу'}${g.old_price?`<s>${g.old_price.toLocaleString('ru-RU')} ₽</s>`:''}</div>
 ${g.stock===0?'<span class="gstock">нет в наличии</span>':''}
-<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><a class="btn gbtn" href="${href}">Купить</a></div></div></article>`;
+<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')})">Купить</button></div></div></article>`;
   }).join('');
 }
 // Описание товара: длинный текст — в пергаментном окне, как письмо
