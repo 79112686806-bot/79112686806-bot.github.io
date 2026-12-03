@@ -1514,6 +1514,41 @@ body.no-fab .ask-fab{display:none}
   .cab-foot{font-size:12.5px;line-height:1.7}
   #cabHero:not(:empty){margin-top:14px}
 }
+
+/* ---------- Пилот: вкладки «Формат / Программа / Стоимость» на телефоне ---------- */
+.ct-r{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ct-bar{display:none}
+@media(max-width:700px){
+  .ct-bar{display:flex;gap:6px;margin:2px 0 14px;padding:4px;background:rgba(255,252,242,.55);border:1px solid rgba(58,35,19,.22);border-radius:26px}
+  .ct-bar label{flex:1;text-align:center;font:600 12.5px/1.2 Manrope,Arial,sans-serif;color:var(--ink-soft);padding:8px 4px;border-radius:20px;cursor:pointer;transition:background .18s,color .18s}
+  .ct-r:nth-of-type(1):checked ~ .ct-bar label:nth-of-type(1),
+  .ct-r:nth-of-type(2):checked ~ .ct-bar label:nth-of-type(2),
+  .ct-r:nth-of-type(3):checked ~ .ct-bar label:nth-of-type(3){background:var(--sanguine);color:#fdf3e2}
+  .ct-panels{grid-template-columns:1fr!important;gap:0!important}
+  .ct-panels .feature{display:none;padding:16px 15px}
+  .ct-r:nth-of-type(1):checked ~ .ct-panels .feature:nth-child(1),
+  .ct-r:nth-of-type(2):checked ~ .ct-panels .feature:nth-child(2),
+  .ct-r:nth-of-type(3):checked ~ .ct-panels .feature:nth-child(3){display:flex}
+}
+
+/* пилот: компактные карточки вкладок и сворачиваемые шаги «Как проходят» */
+@media(max-width:700px){
+  .ct-panels .feature>.fact-icon,.ct-panels .feature>strong{display:none}
+  .ct-panels .feature{padding:14px 13px}
+  .route-card:has(.route-fold){padding:0}
+  .route-fold summary{display:block;list-style:none;cursor:pointer;position:relative;padding:30px 34px 10px 14px}
+  .route-fold summary::-webkit-details-marker{display:none}
+  .route-fold summary h3{margin:0}
+  .route-fold summary::after{content:"+";position:absolute;right:14px;top:30px;font:700 18px/1 Manrope,Arial,sans-serif;color:var(--sanguine)}
+  .route-fold[open] summary::after{content:"–"}
+  .route-fold>p{padding:0 14px 14px;margin:0}
+}
+@media(min-width:701px){
+  .route-fold summary{display:block;list-style:none;padding:0;pointer-events:none}
+  .route-fold summary::-webkit-details-marker{display:none}
+  .route-fold summary::after{display:none}
+  .route-fold>p{padding:0;margin:0}
+}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -1829,7 +1864,7 @@ const ROUTES={home:'/',courses:'/programmy/',goods:'/tovary/',how:'/kak-prohodya
 function showPage(p,push=true){['home','how','courses','goods','product','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
   if(ROUTES[p]){if(push&&location.pathname!==ROUTES[p])history.pushState({},'',ROUTES[p]);setMeta(p)}
   if(p==='courses')need('parents-letter').then(()=>window.ParentsLetter&&ParentsLetter.maybe()).catch(()=>{});
-  if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='how')requestAnimationFrame(drawRoutes);if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p)}
+  if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='how'){if(window.foldHow)foldHow();requestAnimationFrame(drawRoutes);}if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p)}
 // ---------- меню сайта ----------
 // отмечает текущий раздел; в курсе (там свой чат) кнопка «Есть вопрос?» не нужна; на странице курса — кнопка записи внизу
 function navMark(p){document.querySelectorAll('#navMenu [data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===p||(p==='course'&&a.dataset.nav==='courses')));
@@ -2844,5 +2879,25 @@ function speakWelcome(){speak(document.getElementById('welcomeText').textContent
   scan();
   const mo=new MutationObserver(()=>{clearTimeout(window.__mScan);window.__mScan=setTimeout(scan,120)});
   mo.observe(document.body,{childList:true,subtree:true});
+})();
+
+// ---------- Пилот: сворачиваем шаги «Как проходят занятия» на телефоне ----------
+(function(){
+  const mq=window.matchMedia('(max-width:700px)');
+  function foldHow(){
+    document.querySelectorAll('.route-stop').forEach((stop,i)=>{
+      const card=stop.querySelector('.route-card'); if(!card||card.querySelector('.route-fold'))return;
+      const h3=card.querySelector('h3'), p=card.querySelector('p'); if(!h3||!p)return;
+      const d=document.createElement('details'); d.className='route-fold';
+      const s=document.createElement('summary');
+      const kind=card.querySelector('.route-kind');
+      if(kind)s.append(kind); s.append(h3); d.append(s,p); card.append(d);
+      d.open=!mq.matches||i===0;
+    });
+  }
+  function sync(){const open=!mq.matches;document.querySelectorAll('.route-fold').forEach((d,i)=>{d.open=open||i===0})}
+  window.foldHow=foldHow;
+  if(/^\/kak-prohodyat-zanyatiya\/?$/.test(location.pathname)){setTimeout(()=>{foldHow();if(window.drawRoutes)requestAnimationFrame(drawRoutes)},0)}
+  window.addEventListener('resize',()=>{clearTimeout(window.__howT);window.__howT=setTimeout(()=>{sync();if(window.drawRoutes)requestAnimationFrame(drawRoutes)},200)});
 })();
 </script></body></html>

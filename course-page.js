@@ -58,7 +58,12 @@
 <div class="eyebrow">${c.slug === 'intro' ? 'Пробный курс' : 'Программа ' + (idx + 1)}</div>
 <h1 class="course-title">Курс «${esc(c.title)}» — ${esc(lower(c.subtitle))}</h1>
 <p class="section-intro">${esc(c.description)}${c.slug === 'intro' ? ' Это первое занятие: смотрим серию о том, как думает инженер, разбираем, чем он отличается от изобретателя, и пробуем свои силы в сборке. Один час с преподавателем и чат для вопросов.' : ' Онлайн-курс для школьников 9–14 лет: самостоятельные видеоуроки и исследования, встречи с преподавателем на исследованиях и собственный инженерный проект.'}</p>
-<div class="features how-steps course-facts">
+<div class="course-tabs">
+<input class="ct-r" type="radio" name="ct-${c.slug}" id="ct-${c.slug}-1" checked>
+<input class="ct-r" type="radio" name="ct-${c.slug}" id="ct-${c.slug}-2">
+<input class="ct-r" type="radio" name="ct-${c.slug}" id="ct-${c.slug}-3">
+<div class="ct-bar" role="tablist" aria-label="О курсе"><label for="ct-${c.slug}-1">Формат</label><label for="ct-${c.slug}-2">Программа</label><label for="ct-${c.slug}-3">Стоимость</label></div>
+<div class="features how-steps course-facts ct-panels">
   <div class="feature">${icon(ICON_FORMAT)}<strong>Формат</strong><p class="fact-lead">Онлайн, через личный кабинет:</p>
     <ul class="fact-list">${c.slug === 'intro' ? '<li>одно занятие с преподавателем</li><li>видео и материалы темы</li><li>чат для вопросов</li>' : '<li>самостоятельные видеоуроки и задания</li><li>встречи с преподавателем на темах с исследованиями</li><li>чат по каждому модулю</li>'}</ul></div>
   <div class="feature">${icon(ICON_PROGRAM)}<strong>Программа</strong>${program}
@@ -68,6 +73,7 @@
     <ul class="fact-prices">
       <li class="fact-best"><span>${c.slug === 'intro' ? 'Пробное занятие' : 'Весь курс'}</span><b>${rub(c.price, 9500)}</b><small>${c.slug === 'intro' ? 'первое занятие и встреча с преподавателем' : 'уже оплаченное вычитается'}</small></li>
     </ul></div>
+</div>
 </div>
 ${available
     ? `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">${c.slug === 'intro' ? 'Записаться на пробное занятие' : 'Записаться на курс'}</button></div>`
