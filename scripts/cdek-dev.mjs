@@ -86,6 +86,16 @@ http
         if (!city) return json(res, { error: 'city' }, 400);
         const toPvz = url.searchParams.get('to') === 'pvz';
         const tariff = toPvz ? 136 : 137;
+        const num = (v, min, max, def) => {
+          const n = Number(v);
+          return Number.isFinite(n) && n >= min && n <= max ? Math.round(n) : def;
+        };
+        const pack = [
+          num(url.searchParams.get('w'), 100, 50000, PARCEL[0]),
+          num(url.searchParams.get('l'), 1, 200, PARCEL[1]),
+          num(url.searchParams.get('a'), 1, 200, PARCEL[2]),
+          num(url.searchParams.get('b'), 1, 200, PARCEL[3]),
+        ];
         const day = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
         const r = await fetch(`${API}/calculator/tariff`, {
           method: 'POST',
@@ -97,7 +107,7 @@ http
             tariff_code: tariff,
             from_location: { code: FROM_CITY },
             to_location: { code: city },
-            packages: [{ weight: PARCEL[0], length: PARCEL[1], width: PARCEL[2], height: PARCEL[3] }],
+            packages: [{ weight: pack[0], length: pack[1], width: pack[2], height: pack[3] }],
           }),
         });
         if (!r.ok) return json(res, { error: 'cdek', status: r.status }, 502);

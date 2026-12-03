@@ -2344,7 +2344,7 @@ function renderGoods(){
 <div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<a class="gt" href="${href}">${escapeHtml(g.title)}</a>${g.description?`<p>${escapeHtml(g.description)}</p>`:''}
 <div class="gp">${g.price!=null?g.price.toLocaleString('ru-RU')+' ₽':'Цена по запросу'}${g.old_price?`<s>${g.old_price.toLocaleString('ru-RU')} ₽</s>`:''}</div>
 ${g.stock===0?'<span class="gstock">нет в наличии</span>':''}
-<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')},${g.price ?? 'null'})">Купить</button></div></div></article>`;
+<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')},${g.price ?? 'null'},${g.weight || 1500},${g.length || 30},${g.width || 20},${g.height || 15})">Купить</button></div></div></article>`;
   }).join('');
 }
 // Описание товара: длинный текст — в пергаментном окне, как письмо
@@ -2354,7 +2354,7 @@ function productDesc(){
   show(`<div class="eyebrow">Описание товара</div><h2>${escapeHtml(t)}</h2><p style="white-space:pre-line;line-height:1.7">${escapeHtml(d)}</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Понятно</button></div>`);
 }
 // Заказ товара со страницы товара: заявка в админку
-function orderProduct(id,title,price){
+function orderProduct(id,title,price,weight,length,width,height){
   show(`<div class="eyebrow">Заказ товара</div><h2>${escapeHtml(title)}</h2>
 <p>Оформление заказа. Доставка СДЭК — стоимость посчитаем сразу по вашему городу.</p>
 <div class="form pform">
@@ -2371,7 +2371,7 @@ function orderProduct(id,title,price){
 <p class="note" id="ordMsg"></p>
 <div class="modal-actions"><button type="button" class="btn primary" onclick="submitOrder(${id},${JSON.stringify(title).replace(/"/g,'&quot;')})">Отправить заказ</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div>
 </div>`);
-  initOrderCdek(price);
+  initOrderCdek(price,{weight,length,width,height});
 }
 // ---------- СДЭК: подсказки городов и пункты выдачи в форме заказа ----------
 function cdekEndpoint(){
@@ -2393,13 +2393,15 @@ function cdekFetch(url){
   const key=(window.APP_CONFIG&&APP_CONFIG.supabaseKey)||'';
   return fetch(url,key?{headers:{apikey:key,Authorization:'Bearer '+key}}:undefined);
 }
-function initOrderCdek(productPrice){
+function initOrderCdek(productPrice,parcel){
   const city=document.getElementById('ordCity'), list=document.getElementById('ordCityList');
   const wrap=document.getElementById('ordPvzWrap'), sel=document.getElementById('ordPvz'), note=document.getElementById('ordPvzNote');
   const addr=document.getElementById('ordAddress');
   if(!city||!list||!wrap||!sel||!addr) return;
   const base=cdekEndpoint(); if(!base){wrap.hidden=true;return}
   const price=Number(productPrice)||0;
+  const pcl=parcel||{};
+  const parcelQ='&w='+(Number(pcl.weight)||1500)+'&l='+(Number(pcl.length)||30)+'&a='+(Number(pcl.width)||20)+'&b='+(Number(pcl.height)||15);
   const cost=document.getElementById('ordCost'), deliv=document.getElementById('ordDeliv'), term=document.getElementById('ordDelivTerm');
   const total=document.getElementById('ordTotal'), totalRow=document.getElementById('ordTotalRow');
   const RUB=(n)=>Number(n).toLocaleString('ru-RU')+' ₽';
@@ -2417,7 +2419,7 @@ function initOrderCdek(productPrice){
     if(!cost) return;
     cost.hidden=false;deliv.textContent='…';term.textContent='Считаем доставку';totalRow.hidden=true;
     try{
-      const r=await cdekFetch(base+'?action=tariffs&city='+encodeURIComponent(code)+'&to='+(isPvz?'pvz':'door'));
+      const r=await cdekFetch(base+'?action=tariffs&city='+encodeURIComponent(code)+'&to='+(isPvz?'pvz':'door')+parcelQ);
       const j=await r.json();
       if(!j||!j.sum) throw new Error('no-sum');
       setCost(j.sum,j.daysMax,isPvz);

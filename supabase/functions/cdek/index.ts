@@ -114,6 +114,17 @@ Deno.serve(async (req) => {
       if (!city) return json({ error: 'city', message: 'Не указан город' }, 400);
       const toPvz = url.searchParams.get('to') === 'pvz';
       const tariff = toPvz ? 136 : 137; // 136 — склад-склад (ПВЗ), 137 — дверь-дверь
+      // вес и габариты конкретного товара (если не передали — берём значения по умолчанию)
+      const num = (v: string | null, min: number, max: number, def: number) => {
+        const n = Number(v);
+        return Number.isFinite(n) && n >= min && n <= max ? Math.round(n) : def;
+      };
+      const pack = [
+        num(url.searchParams.get('w'), 100, 50000, PARCEL[0]),
+        num(url.searchParams.get('l'), 1, 200, PARCEL[1]),
+        num(url.searchParams.get('a'), 1, 200, PARCEL[2]),
+        num(url.searchParams.get('b'), 1, 200, PARCEL[3]),
+      ];
       const date = new Date(Date.now() + 86400000);
       const day = date.toISOString().slice(0, 10);
       const r = await fetch(`${API}/calculator/tariff`, {
@@ -126,7 +137,7 @@ Deno.serve(async (req) => {
           tariff_code: tariff,
           from_location: { code: FROM_CITY },
           to_location: { code: city },
-          packages: [{ weight: PARCEL[0], length: PARCEL[1], width: PARCEL[2], height: PARCEL[3] }],
+          packages: [{ weight: pack[0], length: pack[1], width: pack[2], height: pack[3] }],
         }),
       });
       if (!r.ok) return json({ error: 'cdek', status: r.status }, 502);

@@ -782,6 +782,10 @@ function renderGoodsForm(g={}){
     '<div class="grid"><label>Остаток, шт<input id="gStock" type="number" min="0" value="'+(g.stock??0)+'"></label>'+
     '<label>Порядок<input id="gSort" type="number" value="'+(g.sort??0)+'"></label>'+
     '<label>Доп. покупка к курсу<select id="gCourse"><option value="">— без привязки —</option>'+goodsCourses.map(c=>'<option value="'+c.id+'" '+(g.course_id===c.id?'selected':'')+'>'+esc(c.title)+'</option>').join('')+'</select></label></div>'+
+    '<div class="grid"><label>Вес посылки, г<input id="gWeight" type="number" min="1" value="'+(g.weight??1500)+'"></label>'+
+    '<label>Длина, см<input id="gLen" type="number" min="1" value="'+(g.length??30)+'"></label>'+
+    '<label>Ширина, см<input id="gWid" type="number" min="1" value="'+(g.width??20)+'"></label>'+
+    '<label>Высота, см<input id="gHei" type="number" min="1" value="'+(g.height??15)+'"></label></div>'+
     '<label>Фото<input type="file" id="gFile" accept="image/*"></label>'+
     '<label>Ссылка на фото (https://)<input id="gImg" value="'+esc(g.image_url||'')+'" placeholder="https://..."></label>'+
     (g.image_url?'<div style="margin:6px 0 10px"><img src="'+esc(g.image_url)+'" alt="" style="max-width:180px;border-radius:8px;border:1px solid var(--line)"></div>':'')+
@@ -810,6 +814,10 @@ async function saveGoods(id){
     old_price:document.getElementById('gOld').value!==''?+document.getElementById('gOld').value:null,
     sort:+document.getElementById('gSort').value||0,
     stock:+document.getElementById('gStock').value||0,
+    weight:Math.max(1,+document.getElementById('gWeight').value||1500),
+    length:Math.max(1,+document.getElementById('gLen').value||30),
+    width:Math.max(1,+document.getElementById('gWid').value||20),
+    height:Math.max(1,+document.getElementById('gHei').value||15),
     course_id:document.getElementById('gCourse').value?+document.getElementById('gCourse').value:null,
     slug:slugify(document.getElementById('gSlug').value||title)||null,
     image_url:document.getElementById('gImg').value.trim()||null,
