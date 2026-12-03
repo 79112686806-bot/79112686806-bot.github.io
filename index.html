@@ -1726,7 +1726,9 @@ body.no-fab .ask-fab{display:none}
 .cdek-list button:hover,.cdek-list button.on{background:rgba(154,58,27,.09);color:var(--sanguine)}
 .cdek-list b{display:block;font-weight:700}
 .cdek-list small{display:block;font-size:12.5px;color:var(--ink-soft)}
-.pform select{width:100%;font:inherit;color:var(--ink);appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sanguine) 50%),linear-gradient(135deg,var(--sanguine) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+.pform select,#productBox select{width:100%;font:inherit;color:var(--ink);appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sanguine) 50%),linear-gradient(135deg,var(--sanguine) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+#productBox label{display:block;margin:12px 0 4px;font-size:13.5px;color:var(--ink-soft)}
+#productBox input,#productBox textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 2px}
 .cdek-note{font-size:13px;line-height:1.4;color:var(--ink-soft);margin:7px 0 0}
 .cdek-map{height:240px;margin:10px 0 0;border-radius:6px;overflow:hidden;border:1px solid rgba(58,35,19,.25);background:rgba(255,252,242,.4)}
 .cdek-map [class*="ymaps-2"][class*="-map"]{font-family:"PT Serif",Georgia,serif}
@@ -1874,6 +1876,12 @@ body.no-fab .ask-fab{display:none}
 .rail-btns .rail-btn.active{background:rgba(255,255,255,.20)!important;color:#2f2a24!important;border-color:#2f2a24!important;box-shadow:inset 0 0 0 1px #2f2a24!important}
 .rail-btns .rail-btn svg{stroke-dasharray:160;stroke-dashoffset:0}
 .rail-btns .rail-btn:hover svg{animation:blueprintDraw .9s ease}
+/* форма заказа товара на странице оплаты */
+#productBox label{display:block;margin:12px 0 4px;font:inherit;font-size:13.5px;line-height:1.3;color:var(--ink-soft)}
+#productBox input,#productBox textarea{display:block;width:100%;box-sizing:border-box}
+#productBox textarea{border:1px solid rgba(58,35,19,.28);border-radius:6px;background:rgba(255,252,242,.55);padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);resize:vertical}
+#productBox select{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);appearance:none;-webkit-appearance:none;border:1px solid rgba(58,35,19,.28);border-radius:6px;background-color:rgba(255,252,242,.55);background-image:linear-gradient(45deg,transparent 50%,var(--sanguine) 50%),linear-gradient(135deg,var(--sanguine) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding:11px 34px 11px 12px}
+#productBox .cdek-note{margin:7px 0 0}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -2037,7 +2045,7 @@ body.no-fab .ask-fab{display:none}
 <section class="section page" id="goodsPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Товары</span></nav><div class="eyebrow">Товары клуба</div><h1 class="course-title">Наборы и вещи для юных инженеров</h1><p class="section-intro">Наборы для исследований, детали и мелочи для проектов. Если чего-то не нашли — напишите, подскажем, что подойдёт.</p><div class="gfilter" id="goodsFilter"></div><div class="goods" id="goodsGrid"><p class="note">Загружаем товары…</p></div></section>
 <section class="section page" id="signupPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <a id="signupCrumb" href="/programmy/" onclick="return go(event,'course',this.dataset.slug)"></a> › <span>Заявка</span></nav><div class="eyebrow" id="signupEyebrow">Заявка на курс</div><h2 class="course-title"><span id="signupTitlePrefix">Курс</span> «<span id="signupCourseName"></span>»</h2><p class="section-intro">Онлайн-формат: часть тем школьник проходит самостоятельно — видеоуроки, материалы и задания в личном кабинете, а на темах с исследованиями занимается с преподавателем. На протяжении всего курса мы на связи в чате.</p><div class="features course-facts su-grid"><div class="feature su-form-box"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/><path d="M12 20h8"/></svg></span><strong id="suFormTitle">Оставьте контакт</strong><div id="chosenForm"></div></div><div class="feature"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5V4h8.5L20 12.5 12.5 20z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span><strong>Стоимость</strong><ul class="fact-prices"><li class="fact-best"><span id="signupLabel">Весь курс</span><b id="signupPrice">9 500 ₽</b><small id="signupNote">уже оплаченное вычитается</small></li></ul><p class="fact-small su-ask">Есть вопрос? <a href="#" onclick="Support.open({from:'заявка на курс'});return false">Напишите нам в чат →</a></p></div></div><div class="bottom"><a class="btn" href="/programmy/" onclick="return go(event,'courses')">Назад к программам</a></div></section>
 <section class="section page" id="requestSentPage" style="display:none"><div class="eyebrow">Заявка на курс</div><h2 class="course-title">Заявка отправлена</h2><div class="features course-facts su-sent"><div class="feature"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16.2 9.3"/></svg></span><strong>Спасибо!</strong><p>Мы получили вашу заявку на курс «<span id="reqCourseName"></span>» и свяжемся с вами по указанному контакту в ближайшее время, чтобы ответить на вопросы и подобрать удобное время занятий.</p><div class="su-actions"><a class="btn primary" href="/" onclick="return go(event,'home')">На главную</a></div></div></div></section>
-<section class="section page" id="paymentPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <span>Оплата</span></nav><div class="eyebrow">Оплата</div><h2 class="course-title" id="paymentH">Оплата курса</h2><div class="pay-wrap"><div class="payment pay-card" id="paymentForm"><div class="pay-head"><h3 id="paymentTitle"></h3><p id="paymentText"></p></div><div class="pay-grid"><div class="pay-summary"><div class="pay-sum-label">Ваш заказ</div><div id="planBox"></div><div id="addonBox"></div><div class="pay-trust"><span>Оплата через ЮKassa</span><span>Чек на почту</span></div></div><div class="pay-form"><h4 class="pay-sub" id="paySub">Данные для входа в кабинет</h4><div id="accountFields"></div><div id="deliveryBox" hidden><label>Адрес доставки товаров</label><input id="payAddress" maxlength="300" placeholder="Город, улица, дом, квартира, индекс"><p class="note">Товары из заказа отправим по этому адресу. Стоимость доставки уточним перед отправкой.</p></div><label class="consent"><input type="checkbox" id="payConsent"><span>Я принимаю условия <a href="/dokumenty/oferta/" target="_blank">публичной оферты</a> и даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> — своих и ребёнка</span></label><p class="note" id="payMsg"></p><button class="btn primary pay-btn" id="payBtn" onclick="completePayment()">Оплатить</button><p class="note pay-secure">Оплата — на защищённой странице ЮKassa: банковская карта, СБП или SberPay. Кассовый чек придёт на почту.</p></div></div></div></div><div class="payment pay-card" id="paymentSuccess" style="display:none"><div class="pay-head"><h3>Оплата прошла успешно</h3><p>Доступ открыт в личном кабинете. Письмо с логином для входа отправлено вам на почту.</p></div><p class="note">Если письмо не пришло в течение нескольких минут — проверьте папку «Спам» или напишите нам.</p><button class="btn primary pay-btn" onclick="enterDashboard()">Войти в личный кабинет</button></div></section>
+<section class="section page" id="paymentPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <span>Оплата</span></nav><div class="eyebrow">Оплата</div><h2 class="course-title" id="paymentH">Оплата курса</h2><div class="pay-wrap"><div class="payment pay-card" id="paymentForm"><div class="pay-head"><h3 id="paymentTitle"></h3><p id="paymentText"></p></div><div class="pay-grid"><div class="pay-summary"><div class="pay-sum-label">Ваш заказ</div><div id="planBox"></div><div id="addonBox"></div><div class="pay-trust"><span>Оплата через ЮKassa</span><span>Чек на почту</span></div></div><div class="pay-form"><h4 class="pay-sub" id="paySub">Данные для входа в кабинет</h4><div id="accountFields"></div><div id="productBox" hidden></div><div id="deliveryBox" hidden><label>Адрес доставки товаров</label><input id="payAddress" maxlength="300" placeholder="Город, улица, дом, квартира, индекс"><p class="note">Товары из заказа отправим по этому адресу. Стоимость доставки уточним перед отправкой.</p></div><label class="consent"><input type="checkbox" id="payConsent"><span>Я принимаю условия <a href="/dokumenty/oferta/" target="_blank">публичной оферты</a> и даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> — своих и ребёнка</span></label><p class="note" id="payMsg"></p><button class="btn primary pay-btn" id="payBtn" onclick="completePayment()">Оплатить</button><p class="note pay-secure">Оплата — на защищённой странице ЮKassa: банковская карта, СБП или SberPay. Кассовый чек придёт на почту.</p></div></div></div></div><div class="payment pay-card" id="paymentSuccess" style="display:none"><div class="pay-head"><h3>Оплата прошла успешно</h3><p>Доступ открыт в личном кабинете. Письмо с логином для входа отправлено вам на почту.</p></div><p class="note">Если письмо не пришло в течение нескольких минут — проверьте папку «Спам» или напишите нам.</p><button class="btn primary pay-btn" onclick="enterDashboard()">Войти в личный кабинет</button></div></section>
 <section class="section page" id="myCoursesPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Мои курсы</span></nav><h2 class="course-title" id="myHello">Мои курсы</h2><p class="section-intro cab-intro">Выберите курс — продолжим с того места, где остановились.</p><div id="cabHero"></div><div class="features course-facts cab-courses" id="myCourseGrid"></div><div class="cab-actions">
 <details class="feature cab-more" id="myMatsBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg></span><span class="cab-t">Мои материалы</span><small class="cab-hint" id="cabMatsHint">все курсы</small></summary><div id="myMats"><p class="note">Загружаем…</p></div></details><details class="feature cab-more" id="myProfileBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg></span><span class="cab-t">Мои данные</span><small class="cab-hint" id="cabProfHint">имя и контакт</small></summary><div id="myProfile"></div></details><button type="button" class="feature cab-more cab-row" onclick="Support.open({from:'cabinet'})"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01"/></svg></span><span class="cab-t">Написать нам</span><small class="cab-hint">ответим в чате</small><i class="cab-dot" id="cabSupDot" hidden></i></button><details class="feature cab-more" id="myReviewBox"><summary><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span><span class="cab-t">Отзыв о курсе</span></summary><div id="myReview"></div></details>
 </div>
@@ -2356,67 +2364,56 @@ function productDesc(){
   show(`<div class="eyebrow">Описание товара</div><h2>${escapeHtml(t)}</h2><p style="white-space:pre-line;line-height:1.7">${escapeHtml(d)}</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Понятно</button></div>`);
 }
 // Заказ товара со страницы товара: заявка в админку
+// Заказ товара целиком на странице оплаты (без окна-буфера)
 function orderProduct(id,title,price,weight,length,width,height){
-  show(`<div class="eyebrow">Заказ товара</div><h2>${escapeHtml(title)}</h2>
-<p>Оформление заказа. Доставка СДЭК — стоимость посчитаем сразу по вашему городу.</p>
-<div class="form pform">
-<label>Имя</label><input id="ordName" maxlength="100" placeholder="Как к вам обращаться">
-<label>Телефон или Telegram</label><input id="ordContact" maxlength="200" placeholder="+7 ... или @ник">
+  payProduct={id,title,price:Number(price)||0,parcel:{weight,length,width,height}};
+  paymentForm.style.display='block';paymentSuccess.style.display='none';payMsg.textContent='';
+  paymentH.textContent='Оплата заказа';
+  paymentTitle.textContent='«'+title+'»';
+  paymentText.textContent='Доставка СДЭК — стоимость посчитаем сразу по вашему городу.';
+  if(paySub)paySub.textContent='Данные заказа';
+  accountFields.hidden=true;
+  if(deliveryBox)deliveryBox.hidden=true;
+  productBox.hidden=false;
+  productBox.innerHTML=`<label for="ordName">Имя</label><input id="ordName" maxlength="100" placeholder="Как к вам обращаться">
+<label for="ordContact">Телефон</label><input id="ordContact" type="tel" maxlength="40" placeholder="+7 ... — нужен для чека и доставки">
 <label for="ordCity">Город</label>
 <div class="cdek-city"><input id="ordCity" maxlength="100" placeholder="Начните набирать город" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ordCityList" aria-autocomplete="list"><div class="cdek-list" id="ordCityList" role="listbox" hidden></div></div>
 <div id="ordPvzWrap" hidden><label for="ordPvz">Пункт выдачи СДЭК</label><select id="ordPvz"><option value="">Выберите пункт выдачи</option></select><p class="cdek-note" id="ordPvzNote"></p><div class="cdek-map" id="ordMap" hidden></div></div>
 <label for="ordAddress">Адрес или пункт выдачи СДЭК</label><input id="ordAddress" maxlength="300" placeholder="Улица, дом, индекс или адрес ПВЗ">
-<div class="cdek-cost" id="ordCost" hidden><div class="cdek-row"><span>Доставка СДЭК</span><b id="ordDeliv">—</b></div><small id="ordDelivTerm"></small><div class="cdek-row cdek-total" id="ordTotalRow"><span>Итого</span><b id="ordTotal"></b></div></div>
-<label>Комментарий</label><textarea id="ordComment" rows="2" maxlength="1000" placeholder="Количество, удобное время"></textarea>
-<input id="ordSite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-<p class="note" id="ordMsg"></p>
-<div class="modal-actions"><button type="button" class="btn primary" onclick="beginProductPayment(${id},${JSON.stringify(title).replace(/"/g,'&quot;')},${price ?? 'null'})">Перейти к оплате</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div>
-</div>`);
-  initOrderCdek(price,{weight,length,width,height});
-}
-// Заказ товара: проверяем данные и переходим на страницу оплаты (товар + доставка)
-function beginProductPayment(id,title,price){
-  const msg=document.getElementById('ordMsg');
-  const cityEl=document.getElementById('ordCity');
-  const contact=document.getElementById('ordContact').value.trim();
-  const name=document.getElementById('ordName').value.trim();
-  const address=document.getElementById('ordAddress').value.trim();
-  const pvz=document.getElementById('ordAddress').dataset.pvz||'';
-  const delivery=Number(document.getElementById('ordAddress').dataset.delivery||0);
-  const total=Number(document.getElementById('ordAddress').dataset.total||0);
-  if(!cityEl.dataset.code){msg.textContent='Выберите город из подсказок — от него зависит доставка.';return}
-  if(!price){msg.textContent='Цена по запросу — напишите нам, подскажем стоимость и доставку.';return}
-  if((contact.replace(/\D/g,'').length<10)){msg.textContent='Укажите телефон — он нужен для чека и доставки.';return}
-  if(!pvz&&address.length<10){msg.textContent='Выберите пункт выдачи или впишите адрес.';return}
-  const p={id,title,price:Number(price)||0,name,contact,city:cityEl.value.trim(),cityCode:cityEl.dataset.code,pvzCode:pvz,pvzAddress:pvz?address:'',address,delivery,amount:(Number(price)||0)+delivery};
-  closeModal();
-  startProductPayment(p);
-}
-let payProduct=null;
-function startProductPayment(p){
-  payProduct=p;
-  paymentH.textContent='Оплата заказа';
-  paymentTitle.textContent='«'+p.title+'»';
-  paymentText.textContent=p.pvzCode?'Доставка до пункта выдачи СДЭК. После оплаты заказ уйдёт в сборку.':'Доставка курьером СДЭК. После оплаты заказ уйдёт в сборку.';
-  paymentForm.style.display='block';paymentSuccess.style.display='none';payMsg.textContent='';
-  if(paySub)paySub.textContent='Данные заказа';
-  accountFields.innerHTML=`<p class="note" style="margin-bottom:10px">Получатель: <b>${escapeHtml(p.name||p.contact)}</b>, ${escapeHtml(p.contact)}</p>`+
-    `<p class="note" style="margin-bottom:10px">Город: <b>${escapeHtml(p.city)}</b>${p.address?', '+escapeHtml(p.address):''}</p>`+
-    `<p class="note">Чек ЮKassa придёт на ваш телефон или в письме. Кабинет для покупки товара не нужен.</p>`;
-  if(deliveryBox)deliveryBox.hidden=true;
-  payConsent.checked=false;
-  planBox.innerHTML=`<div class="plan" style="cursor:default"><b>${escapeHtml(p.title)}</b><p class="note">Товар — ${RUB(p.price)}<br>Доставка СДЭК — ${p.delivery?RUB(p.delivery):'уточним'}</p></div><p class="plan-total">К оплате: <b>${RUB(p.amount)}</b></p>`;
+<label for="ordComment">Комментарий</label><textarea id="ordComment" rows="2" maxlength="1000" placeholder="Количество, удобное время"></textarea>`;
+  planBox.innerHTML=`<div class="plan" style="cursor:default"><b>${escapeHtml(title)}</b><p class="note">Товар — ${RUB(Number(price)||0)}<br>Доставка — выберите город</p></div>`;
   addonBox.innerHTML='';
-  payBtn.textContent='Оплатить '+RUB(p.amount);
+  payConsent.checked=false;
+  payBtn.disabled=false;
+  payBtn.textContent='Оплатить '+RUB(Number(price)||0);
   payBtn.onclick=completeProductPayment;
   showPage('payment');
   window.scrollTo({top:0,behavior:'smooth'});
+  initOrderCdek(Number(price)||0,{weight,length,width,height});
+}
+let payProduct=null;
+// итог заказа в левой колонке: товар + доставка
+function productPlan(sum,days,cityName){
+  if(!payProduct||!planBox)return;
+  const price=payProduct.price||0;
+  const deliv=sum?RUB(sum)+(days?' · до '+days+' дн.':''):'выберите город';
+  planBox.innerHTML=`<div class="plan" style="cursor:default"><b>${escapeHtml(payProduct.title)}</b><p class="note">Товар — ${RUB(price)}<br>Доставка${cityName?' в '+escapeHtml(cityName):''} — ${deliv}</p></div><p class="plan-total">К оплате: <b>${RUB(price+sum)}</b></p>`;
+  if(payBtn)payBtn.textContent='Оплатить '+RUB(price+sum);
 }
 async function completeProductPayment(){
   if(!payProduct)return;
+  const cityEl=document.getElementById('ordCity');
+  const val=(id)=>{const el=document.getElementById(id);return el?el.value:''};
+  const contact=val('ordContact'),name=val('ordName'),address=val('ordAddress');
+  const addrEl=document.getElementById('ordAddress');
+  const pvz=addrEl&&addrEl.dataset?addrEl.dataset.pvz||'':'';
   if(!payConsent.checked){payMsg.textContent='Чтобы продолжить, примите условия оферты и дайте согласие на обработку персональных данных.';return}
+  if(!cityEl||!cityEl.dataset.code){payMsg.textContent='Выберите город из подсказок — от него зависит доставка.';return}
+  if(contact.replace(/\D/g,'').length<10){payMsg.textContent='Укажите телефон — он нужен для чека и доставки.';return}
+  if(!pvz&&address.trim().length<10){payMsg.textContent='Выберите пункт выдачи или впишите адрес.';return}
   const btn=payBtn;btn.disabled=true;payMsg.textContent='Оформляем…';
-  const body={product_id:payProduct.id,name:payProduct.name,contact:payProduct.contact,city:payProduct.city,city_code:payProduct.cityCode,pvz_code:payProduct.pvzCode||'',address:payProduct.address||'',offer_accepted:true};
+  const body={product_id:payProduct.id,name:name.trim(),contact:contact.trim(),city:cityEl.value.trim(),city_code:+cityEl.dataset.code,pvz_code:pvz,address:address.trim(),offer_accepted:true};
   const{data,error}=await sb.functions.invoke('shop-order',{body});
   if(error){btn.disabled=false;let r={};try{r=await error.context.json()}catch(e){}return payMsg.textContent=r.message||'Не получилось создать оплату. Попробуйте ещё раз или напишите нам.'}
   if(data&&data.confirmation_url){payMsg.textContent='Переходим к оплате…';location.href=data.confirmation_url;return}
@@ -2438,7 +2435,6 @@ async function payReturnGoods(id){
 // ---------- СДЭК: подсказки городов и пункты выдачи в форме заказа ----------
 function cdekEndpoint(){
   if(window.CDEK_BASE) return String(window.CDEK_BASE).replace(/\/+$/,'');
-  if(location.hostname==='localhost'||location.hostname==='127.0.0.1') return 'http://localhost:3001';
   const u=window.APP_CONFIG&&APP_CONFIG.supabaseUrl;
   return u?String(u).replace(/\/+$/,'')+'/functions/v1/cdek':'';
 }
@@ -2507,19 +2503,19 @@ function initOrderCdek(productPrice,parcel){
   const cost=document.getElementById('ordCost'), deliv=document.getElementById('ordDeliv'), term=document.getElementById('ordDelivTerm');
   const total=document.getElementById('ordTotal'), totalRow=document.getElementById('ordTotalRow');
   const RUB=(n)=>Number(n).toLocaleString('ru-RU')+' ₽';
-  const hideCost=()=>{ if(cost)cost.hidden=true; delete addr.dataset.delivery; delete addr.dataset.total; };
+  const hideCost=()=>{ if(cost)cost.hidden=true; delete addr.dataset.delivery; delete addr.dataset.total; if(typeof productPlan==='function')productPlan(0,0,''); };
   const setCost=(sum,days,isPvz)=>{
-    if(!cost) return;
-    cost.hidden=false;deliv.textContent=RUB(sum);
-    term.textContent=(days?'до '+days+' дн. · ':'')+(isPvz?'до пункта выдачи':'курьером до двери');
+    if(cost){cost.hidden=false;deliv.textContent=RUB(sum);
+      term.textContent=(days?'до '+days+' дн. · ':'')+(isPvz?'до пункта выдачи':'курьером до двери');
+    }
     addr.dataset.delivery=sum;
-    if(price>0){totalRow.hidden=false;total.textContent=RUB(price+sum);addr.dataset.total=price+sum}
-    else{totalRow.hidden=true;delete addr.dataset.total}
+    if(price>0){addr.dataset.total=price+sum;if(cost)totalRow.hidden=false;if(cost)total.textContent=RUB(price+sum);}
+    else{delete addr.dataset.total;if(cost)totalRow.hidden=true;}
+    if(typeof productPlan==='function')productPlan(sum,days,city.value.trim());
   };
   const calcDelivery=async(code,isPvz)=>{
     if(!code) return hideCost();
-    if(!cost) return;
-    cost.hidden=false;deliv.textContent='…';term.textContent='Считаем доставку';totalRow.hidden=true;
+    if(cost){cost.hidden=false;deliv.textContent='…';term.textContent='Считаем доставку';totalRow.hidden=true;}
     try{
       const r=await cdekFetch(base+'?action=tariffs&city='+encodeURIComponent(code)+'&to='+(isPvz?'pvz':'door')+parcelQ);
       const j=await r.json();
@@ -2670,6 +2666,8 @@ async function goPayment(){if(window.signupParent)buyer={parent_name:signupParen
   payProduct=null;
   if(payBtn)payBtn.onclick=completePayment;
   if(paySub)paySub.textContent='Данные для входа в кабинет';
+  if(productBox)productBox.hidden=true;
+  if(accountFields)accountFields.hidden=false;
   const trial=programTrial,title=programName||courses[selectedCourse][1];
   paymentTitle.textContent=(trial?'«':'Онлайн-курс — «')+title+'»';
   paymentH.textContent=trial?'Пробное занятие':'Оплата курса';
