@@ -8,7 +8,9 @@
     "memo:import": "node scripts/memo-import.mjs",
     "memo:images": "node scripts/memo-images.mjs",
     "memo:qr": "node scripts/memo-qr.mjs",
-    "video:thumbs": "node scripts/video-thumbs.mjs"
+    "video:thumbs": "node scripts/video-thumbs.mjs",
+    "cdek:dev": "node scripts/cdek-dev.mjs",
+    "cdek:cities": "node scripts/cdek-cities.mjs"
   },
   "devDependencies": {
     "qrcode": "1.5",
