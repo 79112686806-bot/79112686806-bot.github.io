@@ -1896,13 +1896,14 @@ body.no-fab .ask-fab{display:none}
 .draft-chip .dc-txt{display:flex;flex-direction:column;gap:2px}
 .draft-chip small{font-weight:400;font-size:12px;color:var(--ink-soft)}
 .draft-chip .dc-badge{display:none}
-/* на телефоне — круглая кнопка корзины с остатком минут, чтобы ничего не перекрывать */
+/* на телефоне — круглая кнопка корзины в стиле кнопки чата */
 @media(max-width:640px){
-  .draft-chip{width:56px;height:56px;padding:0;border-radius:50%;left:12px;bottom:12px;justify-content:center}
-  body.has-sticky .draft-chip{bottom:calc(74px + env(safe-area-inset-bottom))}
+  .draft-chip{width:50px;height:50px;padding:0;border-radius:50%;border-width:2px;left:12px;bottom:14px;justify-content:center;background:var(--paper-light);box-shadow:0 10px 24px rgba(60,30,10,.3)}
+  body.has-sticky .draft-chip{bottom:86px}
   .draft-chip .dc-txt{display:none}
-  .draft-chip .dc-ico{width:26px;height:26px}
-  .draft-chip .dc-badge{display:grid;place-items:center;position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--sanguine);color:#fff;font:700 12px/1 Manrope,Arial,sans-serif;font-style:normal}
+  .draft-chip .dc-ico{width:22px;height:22px}
+  .draft-chip .dc-ico svg{width:22px;height:22px}
+  .draft-chip .dc-badge{display:grid;place-items:center;position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--sanguine);color:#fff;font:700 12px/1 Manrope,Arial,sans-serif;font-style:normal;border:2px solid var(--paper-light)}
 }
 .pay-prod{display:flex;gap:12px;align-items:flex-start}
 .pay-prod img{width:66px;height:66px;flex:none;object-fit:cover;border-radius:8px;border:1px solid rgba(58,35,19,.22);background:#fff}
@@ -2425,28 +2426,51 @@ function orderProduct(id,title,price,weight,length,width,height,image,draft){
 }
 // ---------- Неоплаченный заказ: 15 минут, чтобы вернуться и доплатить ----------
 const DRAFT_KEY='cdekDraft', DRAFT_MS=15*60*1000;
+// в корзине может быть несколько незаконченных заказов — храним списком
+function readDrafts(){
+  let raw=null; try{raw=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null')}catch(e){raw=null}
+  const list=Array.isArray(raw)?raw:(raw&&raw.id?[raw]:[]);
+  const now=Date.now();
+  return list.filter(d=>d&&d.id&&now-(d.ts||0)<=DRAFT_MS);
+}
+function writeDrafts(list){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(list))}catch(e){}}
 function saveDraft(patch){
   if(!payProduct)return;
-  const cur=readDraft()||{};
-  const d={...cur,ts:Date.now(),id:payProduct.id,title:payProduct.title,price:payProduct.price,image:payProduct.image,
-    weight:payProduct.parcel?.weight,length:payProduct.parcel?.length,width:payProduct.parcel?.width,height:payProduct.parcel?.height,...patch};
-  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(d))}catch(e){}
+  const list=readDrafts().filter(d=>d.id!==payProduct.id);
+  list.push({...patch,ts:Date.now(),id:payProduct.id,title:payProduct.title,price:payProduct.price,image:payProduct.image,
+    weight:payProduct.parcel?.weight,length:payProduct.parcel?.length,width:payProduct.parcel?.width,height:payProduct.parcel?.height});
+  writeDrafts(list);
+  try{showDraftChip()}catch(e){}
 }
-function readDraft(){
-  try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d||!d.id)return null;
-    if(Date.now()-(d.ts||0)>DRAFT_MS){localStorage.removeItem(DRAFT_KEY);return null}
-    return d}catch(e){return null}
+function clearDraft(id){
+  if(id)writeDrafts(readDrafts().filter(d=>d.id!==id));
+  else writeDrafts([]);
+  const c=document.getElementById('draftChip');
+  if(readDrafts().length){try{showDraftChip()}catch(e){}}
+  else if(c)c.remove();
 }
-function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}const c=document.getElementById('draftChip');if(c)c.remove()}
 function showDraftChip(){
-  const d=readDraft(); if(!d||document.getElementById('draftChip'))return;
-  const left=Math.max(1,Math.round((DRAFT_MS-(Date.now()-d.ts))/60000));
+  const drafts=readDrafts();
+  const old=document.getElementById('draftChip');
+  if(!drafts.length){if(old)old.remove();return}
+  const newest=drafts.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  const left=Math.max(1,Math.round((DRAFT_MS-(Date.now()-newest.ts))/60000));
+  // кнопка уже есть — просто обновляем счётчик и подпись
+  if(old){
+    const bd=old.querySelector('.dc-badge'),ttl=old.querySelector('b'),sm=old.querySelector('small');
+    if(bd)bd.textContent=String(drafts.length);
+    if(ttl)ttl.textContent=drafts.length>1?'Незаконченные заказы: '+drafts.length:'Продолжить оформление';
+    if(sm)sm.textContent=drafts.length>1?'вернуться к последнему':`«${newest.title}» · ещё ${left} мин`;
+    return;
+  }
   const b=document.createElement('button');
   b.type='button';b.id='draftChip';b.className='draft-chip';
-  b.setAttribute('aria-label','Продолжить оформление заказа');
-  b.innerHTML=`<span class="dc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></span><span class="dc-txt"><b>Продолжить оформление</b><small>«${escapeHtml(d.title)}» · ещё ${left} мин</small></span><i class="dc-badge">${left}</i>`;
+  b.setAttribute('aria-label','Вернуться к оформлению заказа');
+  b.innerHTML=`<span class="dc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></span><span class="dc-txt"><b>${drafts.length>1?'Незаконченные заказы: '+drafts.length:'Продолжить оформление'}</b><small>${drafts.length>1?'вернуться к последнему':`«${escapeHtml(newest.title)}» · ещё ${left} мин`}</small></span><i class="dc-badge">${drafts.length}</i>`;
   b.onclick=()=>{
-    clearDraft();
+    const list=readDrafts().sort((a,c)=>(c.ts||0)-(a.ts||0));
+    const d=list[0]; if(!d)return;
+    clearDraft(d.id);
     orderProduct(d.id,d.title,d.price,d.weight,d.length,d.width,d.height,d.image||'',d);
     setTimeout(()=>{
       const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v};
@@ -2455,16 +2479,22 @@ function showDraftChip(){
     },120);
   };
   document.body.append(b);
-  // раз в 20 секунд обновляем остаток; когда время вышло — убираем
+  // раз в 20 секунд: обновляем число заказов и остаток, по истечении — убираем
   const tick=setInterval(()=>{
     if(!document.body.contains(b)){clearInterval(tick);return}
-    const cur=readDraft();
-    if(!cur){clearInterval(tick);b.remove();return}
-    const m=Math.max(1,Math.round((DRAFT_MS-(Date.now()-cur.ts))/60000));
-    const sm=b.querySelector('small');if(sm)sm.textContent=`«${cur.title}» · ещё ${m} мин`;
-    const bd=b.querySelector('.dc-badge');if(bd)bd.textContent=String(m);
+    const cur=readDrafts();
+    const bd=b.querySelector('.dc-badge');
+    const sm=b.querySelector('small');
+    const ttl=b.querySelector('b');
+    if(!cur.length){clearInterval(tick);b.remove();return}
+    const n=cur.slice().sort((a,c)=>(c.ts||0)-(a.ts||0))[0];
+    const m=Math.max(1,Math.round((DRAFT_MS-(Date.now()-n.ts))/60000));
+    if(bd)bd.textContent=String(cur.length);
+    if(ttl)ttl.textContent=cur.length>1?'Незаконченные заказы: '+cur.length:'Продолжить оформление';
+    if(sm)sm.textContent=cur.length>1?'вернуться к последнему':`«${n.title}» · ещё ${m} мин`;
   },20000);
 }
+
 let payProduct=null;
 // итог заказа в левой колонке: товар + доставка
 function productPlan(sum,days,cityName){
