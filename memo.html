@@ -167,10 +167,12 @@ footer a{color:var(--ink-soft)}
 @keyframes starPop{from{transform:scale(0) rotate(-40deg)}}
 
 /* окно призов */
-dialog.memo-prizes{border:0;padding:0;width:min(820px,calc(100% - 20px));max-height:calc(100% - 20px);border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+dialog.memo-prizes{border:0;padding:0;width:min(820px,calc(100% - 20px));max-height:none;border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden}
+dialog.memo-prizes .story-scroll{max-height:calc(100dvh - 16px);overscroll-behavior:contain}
 dialog.memo-prizes::backdrop{background:rgba(20,10,3,.75)}
 /* окно открыто — страница под ним стоит, чтобы не было двух ползунков */
 html.memo-lock,body.memo-lock{overflow:hidden!important}
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden!important}
 .memo-prizes h2{margin:0 0 6px}.memo-prizes h3{font-size:24px;margin:22px 0 8px}
 .pz-sub{margin:-4px 0 8px;font-size:15px;color:var(--ink-soft)}
 .pz-ranks{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
