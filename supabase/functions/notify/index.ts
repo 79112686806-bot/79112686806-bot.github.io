@@ -18,7 +18,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-notify-secret',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 const json = (body: unknown, status = 200) =>
@@ -28,6 +28,13 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
   auth: { persistSession: false, autoRefreshToken: false },
 });
 const PUB = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
+
+// Секрет из app_config: триггеры базы передают его заголовком x-notify-secret.
+// Без него функцию нельзя дёрнуть снаружи и разослать уведомление по чужому событию.
+async function notifySecret(): Promise<string> {
+  const { data } = await db.from('app_config').select('value').eq('key', 'notify_secret').maybeSingle();
+  return data?.value ?? '';
+}
 const SITE_URL = (Deno.env.get('SITE_URL') ?? '').replace(/\/$/, '');
 const PRIV = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
 const SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@example.com';
@@ -196,6 +203,9 @@ Deno.serve(async (req) => {
     note = { dedupe: '', title: '🔔 Проверка уведомлений', body: 'Всё работает — так будут приходить события с сайта.', url: '/admin.html' };
   } else {
     if (!body.table || !body.key) return json({ error: 'bad_request' }, 400);
+    const secret = await notifySecret();
+    if (!secret) return json({ error: 'not_configured' }, 503);
+    if (req.headers.get('x-notify-secret') !== secret) return json({ error: 'forbidden' }, 403);
     note = await compose(body.table, body.key);
     if (!note) return json({ ok: true, skipped: true });
     // одно событие — одно уведомление
