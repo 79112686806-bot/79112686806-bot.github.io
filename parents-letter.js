@@ -12,11 +12,12 @@
 .pl-open small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
 @media(max-width:560px){.pl-open{width:100%;justify-content:center;text-align:center}}
 .pl-ov{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(12,8,4,.55);backdrop-filter:blur(2px)}
-.pl-x{position:fixed;top:14px;left:14px;z-index:90;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,248,230,.5);background:rgba(255,248,230,.92);color:var(--sanguine,#9a3a1b);font:400 24px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(20,10,4,.3)}
-.pl-x:hover{background:#fff}
+.pl-x{position:absolute;top:10px;right:12px;z-index:5;width:34px;height:34px;border:0;border-radius:0;background:none;color:#2f2a24;font:400 26px/1 Arial,sans-serif;cursor:pointer;padding:0}
+.pl-x:hover{color:#000;transform:scale(1.08)}
 .pl-letter{width:min(760px,100%);max-height:calc(100dvh - 28px);overflow:hidden;position:relative;padding:0!important}
-.pl-scroll{max-height:calc(100dvh - 28px);overflow:auto;padding:36px 40px 28px;scrollbar-width:thin;scrollbar-color:rgba(154,58,27,.45) transparent}
-.pl-scroll::-webkit-scrollbar{width:8px}
+.pl-letter{box-shadow:inset 0 0 90px rgba(255,255,255,.28)}
+.pl-scroll{max-height:calc(100dvh - 28px);overflow:auto;padding:36px 40px 28px;scrollbar-width:none}
+.pl-scroll::-webkit-scrollbar{width:0;height:0}
 .pl-scroll::-webkit-scrollbar-thumb{background:rgba(154,58,27,.35);border-radius:8px}
 .pl-letter .eyebrow{margin-bottom:8px}
 .pl-letter p,.pl-letter li,.pl-letter summary{overflow-wrap:break-word}
@@ -90,9 +91,9 @@
     style();
     const ov = document.createElement('div');
     ov.className = 'pl-ov';
-    ov.innerHTML = `<button type="button" class="pl-x" aria-label="Закрыть письмо">×</button>
-<div class="modal-card pl-letter" role="dialog" aria-modal="true" aria-labelledby="plTitle">
+    ov.innerHTML = `<div class="modal-card pl-letter" role="dialog" aria-modal="true" aria-labelledby="plTitle">
 ${SEAL}
+<button type="button" class="pl-x" aria-label="Закрыть письмо">×</button>
 <div class="pl-scroll">
 <p class="eyebrow">Инженерный клуб</p>
 <h2 id="plTitle">Письмо родителям</h2>
@@ -104,10 +105,14 @@ ${SEAL}
 <details class="pl-more"><summary>Что это даёт, кроме инженерии</summary><p>Инженерия здесь — узкое направление, но навык получается шире: логика, понимание сути процессов, работа над проектом от идеи до результата. Рядом — дизайн, психология, экономика, управление.</p></details>
 <div class="pl-actions"><button type="button" class="btn primary" data-a="ok">Понятно</button><button type="button" class="btn" data-a="to">К программам</button></div>
 </div>
-</div>`;
+</div>html.pl-lock,body.pl-lock{overflow:hidden!important}`;
+    let prevOverflow = document.documentElement.style.overflow;
     document.body.append(ov);
+    document.documentElement.classList.add('pl-lock');
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
     const onKey = (e) => { if (e.key === 'Escape') close(); };
-    const close = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} ov.remove(); document.removeEventListener('keydown', onKey); };
+    const close = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} ov.remove(); document.removeEventListener('keydown', onKey); document.documentElement.classList.remove('pl-lock');document.documentElement.style.overflow = prevOverflow;document.body.style.overflow = ''; };
     document.addEventListener('keydown', onKey);
     ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
     ov.querySelectorAll('.pl-tab').forEach((b) => (b.onclick = () => {
