@@ -1660,6 +1660,14 @@ body.no-fab .ask-fab{display:none}
 .gcard .row{display:flex;gap:8px;align-items:stretch;margin-top:4px}
 .gcard .row .gbtn{margin-top:0;flex:1;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;padding:9px 10px}
 @media(max-width:560px){.gcard .row{gap:6px}.gcard .row .gbtn{padding:8px 5px;font-size:12.5px}}
+
+/* цены товаров — как цены курсов: Cormorant, сангвина, старые — PT Serif */
+.gcard .gp{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1;color:var(--sanguine);gap:10px}
+.gcard .gp s{font-family:"PT Serif",Georgia,serif;font-size:15px;color:var(--ink-soft)}
+.pprice{font-size:28px;line-height:1.1}
+.pprice s{font-family:"PT Serif",Georgia,serif;font-size:15px;color:var(--ink-soft)}
+@media(max-width:560px){.gcard .gp{font-size:22px}.gcard .gp s{font-size:13px}}
+@media(max-width:760px){.pprice{font-size:26px}}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="torn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
