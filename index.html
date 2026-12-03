@@ -1798,8 +1798,11 @@ body.no-fab .ask-fab{display:none}
 .q-now{background:transparent!important}
 .q-now.q-win{background:transparent!important;border:1.5px dashed #c9a227!important;box-shadow:none!important}
 .review{background:transparent!important;border:0!important;border-top:1px solid rgba(58,35,19,.22)!important;border-radius:0!important;box-shadow:none!important;padding:16px 2px 18px!important}
-/* меню пользователя — бумага, а не плоская плашка */
-.nav-drop{background-color:var(--paper-light)!important;background-image:linear-gradient(180deg,rgba(255,248,232,.72),rgba(236,216,178,.82)),var(--parchment)!important;background-size:auto,260px,700px,100% 100%!important}
+/* меню пользователя — белая полупрозрачная дымка (как у карточки курса) */
+@media (min-width:901px){
+  .nav-drop{background:rgba(255,255,255,.55)!important;background-image:none!important;-webkit-backdrop-filter:blur(12px) saturate(.95);backdrop-filter:blur(12px) saturate(.95)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav-drop{background:rgba(255,250,238,.93)!important}}
+}
 /* активная ссылка в шапке без длинной линии */
 .nav-menu>a[aria-current="page"]{border-bottom-color:transparent!important}
 /* карточки мастерской — прозрачные, иконки-чертежи дорисовываются */
@@ -1834,7 +1837,7 @@ body.no-fab .ask-fab{display:none}
 .today-t{background:rgba(255,255,255,.12)!important}
 .today-t.hot{background:rgba(255,255,255,.18)!important}
 .q-now{background:rgba(255,255,255,.12)!important}
-.nav-drop{box-shadow:inset 0 0 50px rgba(255,255,255,.22),0 14px 30px rgba(60,30,10,.25)!important}
+.nav-drop{box-shadow:0 14px 30px rgba(60,30,10,.25)!important}
 /* правая колонка: без чёрной заливки, по центру, чертежи */
 .rail-btns .rail-btn{justify-content:center;text-align:center;color:#2f2a24!important;border-color:rgba(47,42,36,.45)!important}
 .rail-btns .rail-btn.active{background:rgba(255,255,255,.20)!important;color:#2f2a24!important;border-color:#2f2a24!important;box-shadow:inset 0 0 0 1px #2f2a24!important}
