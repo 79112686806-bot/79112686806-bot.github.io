@@ -2436,8 +2436,12 @@ function readDrafts(){
 function writeDrafts(list){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(list))}catch(e){}}
 function saveDraft(patch){
   if(!payProduct)return;
-  const list=readDrafts().filter(d=>d.id!==payProduct.id);
-  list.push({...patch,ts:Date.now(),id:payProduct.id,title:payProduct.title,price:payProduct.price,image:payProduct.image,
+  const all=readDrafts();
+  const prev=all.find(d=>d.id===payProduct.id);
+  // срок считается от первого оформления: перезаход и повторное открытие его не продлевают
+  const ts=(patch&&patch.ts)||(prev&&prev.ts)||Date.now();
+  const list=all.filter(d=>d.id!==payProduct.id);
+  list.push({...patch,ts,id:payProduct.id,title:payProduct.title,price:payProduct.price,image:payProduct.image,
     weight:payProduct.parcel?.weight,length:payProduct.parcel?.length,width:payProduct.parcel?.width,height:payProduct.parcel?.height});
   writeDrafts(list);
   try{showDraftChip()}catch(e){}
@@ -2470,7 +2474,7 @@ function showDraftChip(){
   b.onclick=()=>{
     const list=readDrafts().sort((a,c)=>(c.ts||0)-(a.ts||0));
     const d=list[0]; if(!d)return;
-    clearDraft(d.id);
+    // черновик не удаляем: пока заказ не оплачен, срок его жизни не начинается заново
     orderProduct(d.id,d.title,d.price,d.weight,d.length,d.width,d.height,d.image||'',d);
     setTimeout(()=>{
       const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v};
