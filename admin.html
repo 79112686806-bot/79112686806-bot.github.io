@@ -727,8 +727,25 @@ async function invCancel(id){if(!confirm('Отменить счёт? Ссылк�
 // ---------- Товары ----------
 let goodsCache=[], goodsCourses=[];
 async function showGoods(){
-  app.innerHTML='<h1>Товары</h1><p class="small muted">Наборы, детали и сувениры. Опубликованные товары видны на <a href="/tovary/" target="_blank">/tovary/</a>. Фото можно загрузить сюда — они попадут в хранилище.</p><div id="goodsForm"></div><div id="goodsList"><p class="muted">Загрузка…</p></div><h2>Заказы с товарами</h2><div id="addonOrders"><p class="muted">Загрузка…</p></div>';
+  app.innerHTML='<h1>Товары</h1><p class="small muted">Наборы, детали и сувениры. Опубликованные товары видны на <a href="/tovary/" target="_blank">/tovary/</a>. Фото можно загрузить сюда — они попадут в хранилище.</p><div id="goodsForm"></div><div id="goodsList"><p class="muted">Загрузка…</p></div><h2>Заказы товаров с доставкой</h2><div id="productOrders"><p class="muted">Загрузка…</p></div><h2>Заказы с товарами</h2><div id="addonOrders"><p class="muted">Загрузка…</p></div>';
   await loadGoodsAdmin();
+  loadAddonOrders();
+  loadProductOrders();
+}
+
+// Заказы товаров с доставкой СДЭК (оплата через ЮKassa)
+async function loadProductOrders(){
+  const box=document.getElementById('productOrders'); if(!box)return;
+  const{data,error}=await sb.from('product_orders').select('id,created_at,status,title,price,delivery_sum,amount,name,contact,city,address,pvz_code').order('created_at',{ascending:false}).limit(100);
+  if(error){box.innerHTML='<p class="small muted">Заказы не загрузились: '+esc(error.message)+'</p>';return}
+  const list=data||[];
+  if(!list.length){box.innerHTML='<p class="muted">Пока нет заказов товаров.</p>';return}
+  box.innerHTML='<table><thead><tr><th>Дата</th><th>Кто</th><th>Товар</th><th>Куда</th><th>Сумма</th><th>Статус</th></tr></thead><tbody>'+list.map(o=>{
+    const sum=(o.amount||0)+' ₽'+(o.delivery_sum?'<br><span class="small muted">доставка '+o.delivery_sum+' ₽</span>':'');
+    const st=o.status==='paid'?'b-ok':'b-warn';
+    const where=[o.city,o.pvz_code?'ПВЗ '+o.pvz_code:'',o.address].filter(Boolean).map(esc).join('<br>')||'—';
+    return '<tr><td class="small">'+esc(new Date(o.created_at).toLocaleString('ru-RU'))+'</td><td class="small">'+esc(o.name||'')+(o.contact?'<br>'+esc(o.contact):'')+'</td><td class="small">'+esc(o.title)+'</td><td class="small">'+where+'</td><td class="small">'+sum+'</td><td><span class="badge '+st+'">'+esc(o.status)+'</span></td></tr>';
+  }).join('')+'</tbody></table>';
 }
 
 async function loadAddonOrders(){

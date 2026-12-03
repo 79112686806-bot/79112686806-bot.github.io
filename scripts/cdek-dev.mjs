@@ -78,6 +78,7 @@ http
             address: [p.location?.city, p.location?.address].filter(Boolean).join(', '),
             full: p.location?.address_full || '',
             work: p.work_time || '',
+            coords: p.location?.latitude && p.location?.longitude ? [Number(p.location.latitude), Number(p.location.longitude)] : null,
           })),
         });
       }

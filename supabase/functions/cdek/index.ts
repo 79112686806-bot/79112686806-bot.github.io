@@ -104,6 +104,7 @@ Deno.serve(async (req) => {
           address,
           full: loc.address_full ?? '',
           work: p.work_time ?? '',
+          coords: loc.latitude && loc.longitude ? [Number(loc.latitude), Number(loc.longitude)] : null,
         };
       });
       return json({ items });

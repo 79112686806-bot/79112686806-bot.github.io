@@ -241,7 +241,7 @@ async function main() {
   }
   if (existsSync('assets')) cpSync('assets', `${OUT}/assets`, { recursive: true });
   cpSync('vendor', `${OUT}/vendor`, { recursive: true });   // supabase-js со своего сайта, без внешнего CDN
-  writeFileSync(`${OUT}/config.js`, `window.APP_CONFIG=${JSON.stringify({ supabaseUrl: url, supabaseKey: key, siteEmail: INFO.email || '' })};\n`);
+  writeFileSync(`${OUT}/config.js`, `window.APP_CONFIG=${JSON.stringify({ supabaseUrl: url, supabaseKey: key, siteEmail: INFO.email || '', ymapsKey: process.env.YANDEX_MAPS_KEY || '' })};\n`);
 
   const [courses, videos, reviews, memoVideoList, products] = await Promise.all([
     loadCourses(),

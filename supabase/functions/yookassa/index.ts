@@ -52,7 +52,12 @@ async function syncPayment(paymentId: string): Promise<{ status: string; order?:
   const { data: order } = await admin.from('orders')
     .select('id, user_id, course_id, amount, status, kind, items, provider_payment_id, invoice_id')
     .eq('provider_payment_id', p.id).maybeSingle<Order>();
-  if (!order) { console.warn('платёж без заказа', p.id); return { status: 'unknown' }; }
+  if (!order) {
+    const st = await syncProductOrder(p);
+    if (st) return { status: st };
+    console.warn('платёж без заказа', p.id);
+    return { status: 'unknown' };
+  }
   if (p.metadata?.order_id && p.metadata.order_id !== order.id) { console.error('order_id не совпадает', p.id); return { status: order.status, order }; }
 
   if (p.status === 'succeeded' && p.paid) {
@@ -80,11 +85,42 @@ async function syncPayment(paymentId: string): Promise<{ status: string; order?:
   return { status: order.status, order }; // pending / waiting_for_capture
 }
 
+// Заказ товара (с доставкой СДЭК): своя таблица и свой статус, сумма сверяется с заказом.
+async function syncProductOrder(p: { id: string; status?: string; paid?: boolean; amount?: { value: string; currency: string }; metadata?: { order_id?: string } }): Promise<string | null> {
+  const { data: order } = await admin.from('product_orders')
+    .select('id, amount, status')
+    .eq('provider_payment_id', p.id)
+    .maybeSingle<{ id: string; amount: number; status: string }>();
+  if (!order) return null;
+  if (p.metadata?.order_id && p.metadata.order_id !== order.id) {
+    console.error('order_id не совпадает (товар)', p.id);
+    return order.status;
+  }
+  if (p.status === 'succeeded' && p.paid) {
+    const paid = Math.round(Number(p.amount?.value) * 100);
+    if (paid !== order.amount * 100 || p.amount?.currency !== 'RUB') {
+      console.error('сумма не совпадает (товар)', p.id, p.amount, order.amount);
+      return order.status;
+    }
+    if (order.status === 'pending') {
+      const { error } = await admin.rpc('mark_product_order_paid', { p_order_id: order.id });
+      if (error) throw error;
+    }
+    return 'paid';
+  }
+  if (p.status === 'canceled') {
+    await admin.from('product_orders').update({ status: 'canceled' }).eq('id', order.id).eq('status', 'pending');
+    return 'canceled';
+  }
+  return order.status;
+}
+
 // Возврат: проверяем у ЮKassa и отмечаем заказ. Доступ к курсу админ решает сам (возвраты бывают частичными).
 async function syncRefund(refundId: string) {
   const r = await yk('refunds/' + encodeURIComponent(refundId));
   if (r.status !== 'succeeded') return;
   await admin.from('orders').update({ status: 'refunded' }).eq('provider_payment_id', r.payment_id).eq('status', 'paid');
+  await admin.from('product_orders').update({ status: 'refunded' }).eq('provider_payment_id', r.payment_id).eq('status', 'paid');
 }
 
 // ---------- Счёт из админки ----------
@@ -191,7 +227,14 @@ Deno.serve(async (req) => {
   // 2) покупатель вернулся на сайт: только статус заказа (id заказа знает лишь сам покупатель)
   if (typeof body?.order_id === 'string' && UUID.test(body.order_id)) {
     const { data: o } = await admin.from('orders').select('status, provider_payment_id').eq('id', body.order_id).maybeSingle();
-    if (!o) return json({ error: 'not_found' }, 404);
+    if (!o) {
+      // может быть заказ товара — у него своя таблица
+      const { data: po } = await admin.from('product_orders').select('status, provider_payment_id').eq('id', body.order_id).maybeSingle();
+      if (!po) return json({ error: 'not_found' }, 404);
+      if (po.status !== 'pending' || !po.provider_payment_id) return json({ status: po.status });
+      try { return json({ status: (await syncPayment(po.provider_payment_id)).status }); }
+      catch (e) { console.error('check product', e); return json({ status: 'pending' }); }
+    }
     if (o.status !== 'pending' || !o.provider_payment_id) return json({ status: o.status });
     try { return json({ status: (await syncPayment(o.provider_payment_id)).status }); }
     catch (e) { console.error('check', e); return json({ status: 'pending' }); }

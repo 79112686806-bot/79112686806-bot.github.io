@@ -124,8 +124,17 @@
   assets/cdek-cities.json (`npm run cdek:cities` собирает города с пунктами выдачи из API СДЭК,
   сортировка по числу пунктов), пункты выдачи — Edge Function cdek (supabase/functions/cdek;
   секреты CDEK_ACCOUNT / CDEK_SECURE_PASSWORD / CDEK_API_URL, деплой
-  `supabase functions deploy cdek --no-verify-jwt`). Локально вместо функции — `npm run cdek:dev`
+  `supabase functions deploy cdek --no-verify-jwt`). На карте (Яндекс, ключ YANDEX_MAPS_KEY →
+  dist/config.js) — метки пунктов, клик выбирает ПВЗ. Локально вместо функции — `npm run cdek:dev`
   (порт 3001, ключи из .env). Выбранный ПВЗ подставляется в адрес, его код уходит в заявку.
+- Оплата товара: кнопка «Перейти к оплате» → страница оплаты (как у курсов) → ЮKassa.
+  Сумму считает сервер: Edge Function shop-order берёт цену и вес/габариты товара
+  (products.weight/length/width/height — задаются в админке), сама спрашивает СДЭК тариф
+  (136 — до ПВЗ, 137 — курьером), складывает с ценой и создаёт платёж с чеком «товар + доставка»
+  (customer.phone — из контакта). Заказы — таблица product_orders (миграция 62), оплату отмечает
+  вебхук yookassa (mark_product_order_paid), возврат — refund.succeeded. Возврат с оплаты —
+  /?goods_pay=<заказ> → payReturnGoods. Смотреть заказы: админка → «Товары» → «Заказы товаров
+  с доставкой». Деплой: `supabase functions deploy shop-order`, затем передеплой `yookassa`.
 - Кнопки «Выбрать курс» / «Записаться» ведут сразу на страницу оплаты (goPayment), без формы контакта;
   на главной рядом с «Записаться на пробное занятие» — «Заявка на консультацию» (openConsult → leads,
   comment начинается с «Консультация»).
