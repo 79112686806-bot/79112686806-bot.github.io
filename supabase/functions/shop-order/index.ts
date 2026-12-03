@@ -95,7 +95,9 @@ Deno.serve(async (req) => {
   const cityCode = Number(body.city_code);
   const contact = clean(body.contact, 200);
   const name = clean(body.name, 100);
+  const email = clean(body.email, 120);
   const tel = phone(contact);
+  const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
   if (!productId || !cityCode) return fail('bad_request', 'Выберите город доставки');
   if (!tel) return fail('phone_required', 'Укажите телефон — он нужен для чека и доставки');
 
@@ -150,7 +152,8 @@ Deno.serve(async (req) => {
   }
 
   const receipt = {
-    customer: { phone: tel },
+    // чек уйдёт на почту, если покупатель её указал, иначе на телефон
+    customer: emailOk ? { email, phone: tel } : { phone: tel },
     items: [
       {
         description: product.title.slice(0, 128),

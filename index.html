@@ -2381,6 +2381,7 @@ function orderProduct(id,title,price,weight,length,width,height,image){
   productBox.hidden=false;
   productBox.innerHTML=`<label for="ordName">Имя</label><input id="ordName" maxlength="100" placeholder="Как к вам обращаться">
 <label for="ordContact">Телефон</label><input id="ordContact" type="tel" maxlength="40" placeholder="+7 ... — нужен для чека и доставки">
+<label for="ordEmail">Email для чека (необязательно)</label><input id="ordEmail" type="email" maxlength="120" placeholder="вы@почта.ру — тогда чек придёт на почту">
 <label for="ordCity">Город</label>
 <div class="cdek-city"><input id="ordCity" maxlength="100" placeholder="Начните набирать город" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ordCityList" aria-autocomplete="list"><div class="cdek-list" id="ordCityList" role="listbox" hidden></div></div>
 <div id="ordPvzWrap" hidden><label for="ordPvz">Пункт выдачи СДЭК</label><select id="ordPvz"><option value="">Выберите пункт выдачи</option></select><p class="cdek-note" id="ordPvzNote"></p><div class="cdek-map" id="ordMap" hidden></div></div>
@@ -2409,15 +2410,16 @@ async function completeProductPayment(){
   if(!payProduct)return;
   const cityEl=document.getElementById('ordCity');
   const val=(id)=>{const el=document.getElementById(id);return el?el.value:''};
-  const contact=val('ordContact'),name=val('ordName'),address=val('ordAddress');
+  const contact=val('ordContact'),name=val('ordName'),address=val('ordAddress'),email=val('ordEmail');
   const addrEl=document.getElementById('ordAddress');
   const pvz=addrEl&&addrEl.dataset?addrEl.dataset.pvz||'':'';
   if(!payConsent.checked){payMsg.textContent='Чтобы продолжить, примите условия оферты и дайте согласие на обработку персональных данных.';return}
   if(!cityEl||!cityEl.dataset.code){payMsg.textContent='Выберите город из подсказок — от него зависит доставка.';return}
   if(contact.replace(/\D/g,'').length<10){payMsg.textContent='Укажите телефон — он нужен для чека и доставки.';return}
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())){payMsg.textContent='Проверьте email — или оставьте поле пустым.';return}
   if(!pvz&&address.trim().length<10){payMsg.textContent='Выберите пункт выдачи или впишите адрес.';return}
   const btn=payBtn;btn.disabled=true;payMsg.textContent='Оформляем…';
-  const body={product_id:payProduct.id,name:name.trim(),contact:contact.trim(),city:cityEl.value.trim(),city_code:+cityEl.dataset.code,pvz_code:pvz,address:address.trim(),offer_accepted:true};
+  const body={product_id:payProduct.id,name:name.trim(),contact:contact.trim(),email:email.trim(),city:cityEl.value.trim(),city_code:+cityEl.dataset.code,pvz_code:pvz,address:address.trim(),offer_accepted:true};
   const{data,error}=await sb.functions.invoke('shop-order',{body});
   if(error){btn.disabled=false;let r={};try{r=await error.context.json()}catch(e){}return payMsg.textContent=r.message||'Не получилось создать оплату. Попробуйте ещё раз или напишите нам.'}
   if(data&&data.confirmation_url){payMsg.textContent='Переходим к оплате…';location.href=data.confirmation_url;return}

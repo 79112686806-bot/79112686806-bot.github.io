@@ -175,6 +175,17 @@ async function compose(table: string, key: Record<string, unknown>): Promise<Not
       const name = await studentName(o.user_id);
       return { dedupe: `so:${o.id}`, title: `🎁 Приз из лавки · ${name}`, body: cut(`${o.title} (${o.price} ⚙)${o.note ? ' — ' + o.note : ''}`), url: '/admin.html#shop' };
     }
+    case 'product_orders': {
+      const { data: o } = await db.from('product_orders').select('id,title,amount,status,city,pvz_code,address,name,contact').eq('id', key.id).maybeSingle();
+      if (!o || o.status !== 'paid') return null;
+      const where = o.pvz_code ? `ПВЗ ${o.pvz_code}` : o.address || '';
+      return {
+        dedupe: `po:${o.id}`,
+        title: `📦 Заказ товара · ${RUB(o.amount)}`,
+        body: cut([o.title, o.city, where, o.contact].filter(Boolean).join(' · ')),
+        url: '/admin.html#goods',
+      };
+    }
     case 'memo_ideas': {
       const { data: i } = await db.from('memo_ideas').select('id,child_name,age,idea_title').eq('id', key.id).maybeSingle();
       if (!i) return null;

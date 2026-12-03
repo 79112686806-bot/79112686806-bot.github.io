@@ -734,18 +734,25 @@ async function showGoods(){
 }
 
 // Заказы товаров с доставкой СДЭК (оплата через ЮKassa)
+const PO_STATUS={pending:'Ожидает оплаты',paid:'Оплачен',canceled:'Отменён',refunded:'Возврат'};
 async function loadProductOrders(){
   const box=document.getElementById('productOrders'); if(!box)return;
   const{data,error}=await sb.from('product_orders').select('id,created_at,status,title,price,delivery_sum,amount,name,contact,city,address,pvz_code').order('created_at',{ascending:false}).limit(100);
   if(error){box.innerHTML='<p class="small muted">Заказы не загрузились: '+esc(error.message)+'</p>';return}
   const list=data||[];
   if(!list.length){box.innerHTML='<p class="muted">Пока нет заказов товаров.</p>';return}
-  box.innerHTML='<table><thead><tr><th>Дата</th><th>Кто</th><th>Товар</th><th>Куда</th><th>Сумма</th><th>Статус</th></tr></thead><tbody>'+list.map(o=>{
+  box.innerHTML='<table><thead><tr><th>Дата</th><th>Кто</th><th>Товар</th><th>Куда</th><th>Сумма</th><th>Статус</th><th></th></tr></thead><tbody>'+list.map(o=>{
     const sum=(o.amount||0)+' ₽'+(o.delivery_sum?'<br><span class="small muted">доставка '+o.delivery_sum+' ₽</span>':'');
-    const st=o.status==='paid'?'b-ok':'b-warn';
+    const st=o.status==='paid'?'b-ok':o.status==='canceled'||o.status==='refunded'?'b-bad':'b-warn';
     const where=[o.city,o.pvz_code?'ПВЗ '+o.pvz_code:'',o.address].filter(Boolean).map(esc).join('<br>')||'—';
-    return '<tr><td class="small">'+esc(new Date(o.created_at).toLocaleString('ru-RU'))+'</td><td class="small">'+esc(o.name||'')+(o.contact?'<br>'+esc(o.contact):'')+'</td><td class="small">'+esc(o.title)+'</td><td class="small">'+where+'</td><td class="small">'+sum+'</td><td><span class="badge '+st+'">'+esc(o.status)+'</span></td></tr>';
+    return '<tr><td class="small">'+esc(new Date(o.created_at).toLocaleString('ru-RU'))+'</td><td class="small">'+esc(o.name||'')+(o.contact?'<br>'+esc(o.contact):'')+'</td><td class="small">'+esc(o.title)+'</td><td class="small">'+where+'</td><td class="small">'+sum+'</td><td><span class="badge '+st+'">'+esc(PO_STATUS[o.status]||o.status)+'</span></td><td><button class="link" onclick="delProductOrder(\''+o.id+'\')" title="Удалить заказ">Удалить</button></td></tr>';
   }).join('')+'</tbody></table>';
+}
+async function delProductOrder(id){
+  if(!confirm('Удалить заказ товара? Действие необратимо.'))return;
+  const{error}=await sb.from('product_orders').delete().eq('id',id);
+  if(error)return toast('Не удалось удалить: '+error.message);
+  toast('Заказ удалён'); loadProductOrders();
 }
 
 async function loadAddonOrders(){
