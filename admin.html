@@ -810,29 +810,47 @@ function renderGoodsForm(g={}){
     '<label>Длина, см<input id="gLen" type="number" min="1" value="'+(g.length??30)+'"></label>'+
     '<label>Ширина, см<input id="gWid" type="number" min="1" value="'+(g.width??20)+'"></label>'+
     '<label>Высота, см<input id="gHei" type="number" min="1" value="'+(g.height??15)+'"></label></div>'+
-    '<label>Фото<input type="file" id="gFile" accept="image/*"></label>'+
-    '<label>Ссылка на фото (https://)<input id="gImg" value="'+esc(g.image_url||'')+'" placeholder="https://..."></label>'+
-    (g.image_url?'<div style="margin:6px 0 10px"><img src="'+esc(g.image_url)+'" alt="" style="max-width:180px;border-radius:8px;border:1px solid var(--line)"></div>':'')+
+    '<label>Фото товара — можно несколько (первое станет обложкой)<input type="file" id="gFile" accept="image/*" multiple></label>'+
+    '<div id="gImgs" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px"></div>'+
+    '<div class="grid"><label>Или ссылка на фото (https://)<input id="gImg" placeholder="https://..."></label><label>&nbsp;<button type="button" id="gImgAdd">Добавить по ссылке</button></label></div>'+
     '<label>Описание<textarea id="gDesc" rows="3" maxlength="2000">'+esc(g.description||'')+'</textarea></label>'+
     '<label class="row" style="gap:8px"><input type="checkbox" id="gPub" style="width:auto" '+(g.is_published?'checked':'')+'> Показывать на сайте</label>'+
     '<div class="row" style="margin-top:10px"><button class="primary" id="gSave">Сохранить</button><button id="gReset">'+(g.id?'Отмена':'Очистить')+'</button><span class="small" id="gMsg"></span></div></div>';
-  document.getElementById('gSave').onclick=()=>saveGoods(g.id||null);
+  let gImgs=(Array.isArray(g.images)&&g.images.length?g.images:(g.image_url?[g.image_url]:[])).filter(Boolean);
+  const drawImgs=()=>{
+    const box=document.getElementById('gImgs'); if(!box)return;
+    box.innerHTML=gImgs.length?gImgs.map((u,i)=>'<div style="position:relative"><img src="'+esc(u)+'" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:'+(i===0?'2px solid var(--sanguine)':'1px solid var(--line)')+'"><div class="small muted" style="text-align:center;margin-top:2px">'+(i===0?'обложка':'фото '+(i+1))+'</div><button type="button" data-rm="'+i+'" title="Удалить" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;line-height:1">×</button></div>').join(''):'<p class="small muted" style="margin:0">Фото пока нет — обложкой станет первое загруженное.</p>';
+    box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{gImgs.splice(+b.dataset.rm,1);drawImgs()});
+  };
+  drawImgs();
+  document.getElementById('gSave').onclick=()=>saveGoods(g.id||null,()=>gImgs);
   document.getElementById('gReset').onclick=()=>renderGoodsForm();
   document.getElementById('gFile').onchange=async(e)=>{
-    const f=e.target.files&&e.target.files[0]; if(!f)return;
-    const msg=document.getElementById('gMsg'); msg.textContent='Загружаем фото…';
-    const ext=(f.name.split('.').pop()||'jpg').toLowerCase();
-    const path=Date.now()+'-'+slugify(f.name.replace(/\.[^.]+$/,''))+'.'+ext;
-    const {error}=await sb.storage.from('products').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
-    if(error){msg.textContent='Ошибка загрузки: '+error.message;return}
-    const {data}=sb.storage.from('products').getPublicUrl(path);
-    document.getElementById('gImg').value=data.publicUrl; msg.textContent='Фото загружено — сохраните товар';
+    const files=[...(e.target.files||[])]; if(!files.length)return;
+    const msg=document.getElementById('gMsg');
+    for(const f of files){
+      msg.textContent='Загружаем '+f.name+'…';
+      const ext=(f.name.split('.').pop()||'jpg').toLowerCase();
+      const path=Date.now()+'-'+Math.random().toString(36).slice(2,6)+'-'+slugify(f.name.replace(/\.[^.]+$/,''))+'.'+ext;
+      const {error}=await sb.storage.from('products').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
+      if(error){msg.textContent='Ошибка загрузки: '+error.message;return}
+      const {data}=sb.storage.from('products').getPublicUrl(path);
+      gImgs.push(data.publicUrl);
+    }
+    drawImgs(); msg.textContent='Фото загружены — сохраните товар'; e.target.value='';
+  };
+  document.getElementById('gImgAdd').onclick=()=>{
+    const el=document.getElementById('gImg'), v=el.value.trim(), msg=document.getElementById('gMsg');
+    if(!v)return;
+    if(!/^https:\/\//i.test(v)){msg.textContent='Ссылка должна начинаться с https://';return}
+    gImgs.push(v); el.value=''; drawImgs(); msg.textContent='Ссылка добавлена — сохраните товар';
   };
 }
-async function saveGoods(id){
+async function saveGoods(id,getImgs){
   const title=document.getElementById('gTitle').value.trim();
   const msg=document.getElementById('gMsg');
   if(!title){msg.textContent='Нужно название';return}
+  const imgs=(typeof getImgs==='function'?getImgs():[]).filter(Boolean);
   const row={title,category:document.getElementById('gCat').value.trim()||null,
     price:document.getElementById('gPrice').value!==''?+document.getElementById('gPrice').value:null,
     old_price:document.getElementById('gOld').value!==''?+document.getElementById('gOld').value:null,
@@ -844,12 +862,20 @@ async function saveGoods(id){
     height:Math.max(1,+document.getElementById('gHei').value||15),
     course_id:document.getElementById('gCourse').value?+document.getElementById('gCourse').value:null,
     slug:slugify(document.getElementById('gSlug').value||title)||null,
-    image_url:document.getElementById('gImg').value.trim()||null,
+    images:imgs,
+    image_url:imgs[0]||null,
     description:document.getElementById('gDesc').value.trim()||null,
     is_published:document.getElementById('gPub').checked};
   msg.textContent='Сохраняем…';
-  const q=id?sb.from('products').update(row).eq('id',id):sb.from('products').insert(row);
-  const{error}=await q;
+  let q=id?sb.from('products').update(row).eq('id',id):sb.from('products').insert(row);
+  let{error}=await q;
+  // колонка images появляется миграцией 65 — без неё сохраняем хотя бы обложку
+  if(error&&/images/i.test(error.message||'')){
+    const row2={...row};delete row2.images;
+    const r2=id?await sb.from('products').update(row2).eq('id',id):await sb.from('products').insert(row2);
+    error=r2.error;
+    if(!error)toast('Сохранено без галереи: примените миграцию 65 (несколько фото)');
+  }
   if(error){msg.textContent='Ошибка: '+error.message;return}
   toast(id?'Товар обновлён':'Товар добавлен');
   await loadGoodsAdmin();

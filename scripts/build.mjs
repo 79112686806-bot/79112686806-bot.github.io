@@ -109,7 +109,13 @@ async function loadPublic(path) {
 
 // ---------- Страница товара /tovary/<slug>/ ----------
 function productPageHtml(p) {
-  const img = p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy">` : '<div class="pnoimg">Фото скоро появится</div>';
+  const imgs = (Array.isArray(p.images) && p.images.length ? p.images : p.image_url ? [p.image_url] : []).filter(Boolean);
+  const main = imgs.length
+    ? `<img src="${esc(imgs[0])}" alt="${esc(p.title)}" id="pMainImg" loading="lazy">`
+    : '<div class="pnoimg">Фото скоро появится</div>';
+  const thumbs = imgs.length > 1
+    ? `<div class="p-thumbs">${imgs.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" aria-label="Фото ${i + 1}" onclick="productThumb(this,'${esc(u)}')"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`
+    : '';
   const price = p.price != null ? Number(p.price).toLocaleString('ru-RU') + ' ₽' : 'Цена по запросу';
   const old = p.old_price ? ` <s>${Number(p.old_price).toLocaleString('ru-RU')} ₽</s>` : '';
   const stock = p.stock > 0 ? 'Есть в наличии' : 'Нет в наличии — спросите, когда будет';
@@ -118,11 +124,11 @@ function productPageHtml(p) {
   const descHtml = fullDesc ? `<p class="pdesc">${esc(shortDesc)}</p>${fullDesc.length > 240 ? '<button type="button" class="btn p-more" onclick="productDesc()">Читать описание</button>' : ''}` : '';
   const descTpl = fullDesc.length > 240 ? `<template id="pdesc">${esc(fullDesc)}</template>` : '';
   return `<nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a> › <a href="/tovary/">Товары</a> › <span>${esc(p.title)}</span></nav>
-<div class="p-page"><div class="p-media">${img}</div><div class="p-info">
+<div class="p-page"><div class="p-media">${main}${thumbs}</div><div class="p-info">
 ${p.category ? `<span class="gcat">${esc(p.category)}</span>` : ''}<h1 class="course-title">${esc(p.title)}</h1>
 ${descHtml}
 <div class="pprice">${price}${old}</div><p class="pstock">${stock}</p>
-<div class="p-actions"><button type="button" class="btn primary" onclick="orderProduct(${p.id},${JSON.stringify(p.title).replace(/"/g, '&quot;')})">Купить</button><a class="btn" href="/tovary/">Все товары</a></div>
+<div class="p-actions"><button type="button" class="btn primary" onclick="orderProduct(${p.id},${JSON.stringify(p.title).replace(/"/g, '&quot;')},${p.price ?? 'null'},${p.weight || 1500},${p.length || 30},${p.width || 20},${p.height || 15},${JSON.stringify(imgs[0] || '').replace(/"/g, '&quot;')})">Купить</button><a class="btn" href="/tovary/">Все товары</a></div>
 <p class="note">Доставка СДЭК: выберем пункт выдачи и рассчитаем стоимость после оформления.</p>
 ${descTpl}
 </div></div>`;
@@ -199,12 +205,19 @@ function pageHtml(template, { head, show, courseBody, courseSlug, docBody, docPa
   if (docBody) h = h.replace('<div id="docBody" class="doc"></div>', `<div id="docBody" class="doc" data-path="${esc(docPath)}">${docBody}</div>`);
   if (topicBody) h = h.replace('<div id="topicBody" data-path=""></div>', `<div id="topicBody" data-path="${esc(topicPath)}">${topicBody}</div>`);
   if (productBody) h = h.replace('<div id="productBody" data-path=""></div>', `<div id="productBody" data-path="${esc(productPath)}">${productBody}</div>`);
-  // один H1 на страницу: заголовки скрытых разделов становятся H2 (стили у них те же)
+  // один H1 на страницу: заголовки скрытых разделов становятся H2 (стили у них те же).
+  // Скрипты прячем: в их строках тоже бывает <h1>, и замена ломала HTML, который рисуется на лету.
+  const scripts = [];
+  h = h.replace(/<script\b[\s\S]*?<\/script>/gi, (m) => {
+    scripts.push(m);
+    return `\u0000S${scripts.length - 1}\u0000`;
+  });
   h = h.replace(/<h1([\s>][\s\S]*?)<\/h1>/g, (m, rest, off, all) => {
     const before = all.slice(0, off);
     const i = Math.max(before.lastIndexOf('<main id="homePage"'), before.lastIndexOf('<section class="section page"'));
     return i >= 0 && /display:none/.test(all.slice(i, all.indexOf('>', i))) ? `<h2${rest}</h2>` : m;
   });
+  h = h.replace(/\u0000S(\d+)\u0000/g, (m, i) => scripts[+i]);
   return h;
 }
 
@@ -248,7 +261,7 @@ async function main() {
     loadPublic('site_videos?select=title,description,url,thumbnail_url,created_at&published=eq.true&order=sort,id'),
     loadPublic('reviews?select=author_name,author_role,text,courses(title)&status=eq.approved&order=approved_at.desc&limit=12'),
     loadPublic('memo_videos?select=slug,url'),
-    loadPublic('products?select=id,slug,title,description,price,old_price,image_url,category,stock,is_published&is_published=eq.true&order=sort,id'),
+    loadPublic('products?select=*&is_published=eq.true&order=sort,id'),
   ]);
   let template = fillInfo(readFileSync('index.html', 'utf8')); // реквизиты в подвале
   // каталог на /programmy/ — дерево «Путь инженера» в готовом HTML (видят поисковики и телефоны без JS);

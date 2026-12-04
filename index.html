@@ -1403,6 +1403,12 @@ body.no-fab .ask-fab{display:none}
 .gcard .gstock{font-size:12px;color:var(--ink-soft)}
 .p-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start;margin:26px 0 10px}
 .p-media img{width:100%;border-radius:8px;border:1px solid rgba(58,35,19,.28);display:block}
+/* несколько фото: миниатюры под основной картинкой */
+.p-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.p-thumbs button{width:72px;height:72px;padding:0;border:1.5px solid rgba(58,35,19,.25);border-radius:6px;background:none;cursor:pointer;overflow:hidden}
+.p-thumbs button.on{border-color:var(--sanguine);box-shadow:0 0 0 2px rgba(154,58,27,.18)}
+.p-thumbs img{width:100%;height:100%;object-fit:cover;display:block;border:0;border-radius:0}
+@media(max-width:560px){.p-thumbs button{width:58px;height:58px}}
 .pnoimg{aspect-ratio:4/3;display:grid;place-items:center;border:1px dashed rgba(58,35,19,.3);border-radius:8px;color:var(--ink-soft);font-size:14px}
 .p-info .gcat{display:block;margin-bottom:6px}
 .p-info h1{margin:0 0 10px}
@@ -2302,6 +2308,8 @@ function routePath(path){const pb=document.getElementById('productBody');if(pb&&
   if(/^\/pomoshch\/?$/.test(path))return showPage('help',false);
   if(/^\/gorod\/?$/.test(path))return showPage('gorod',false);
   // неизвестный адрес (GitHub Pages отдаёт 404.html) — страница «Такой страницы нет»
+  const pm=path.match(/^\/tovary\/([a-zA-Z0-9_-]+)\/?$/);
+  if(pm&&!document.querySelector('#productBody[data-path="'+path+'"]'))return showProductBySlug(pm[1]).then(ok=>{if(!ok)showPage('notFound',false)}).catch(()=>showPage('notFound',false));
   return showPage(/^\/(index\.html)?$/.test(path)?'home':'notFound',false)}
 window.addEventListener('popstate',()=>routePath(location.pathname));function show(html){modalContent.innerHTML=html;modal.classList.add('open')}function closeModal(){modal.classList.remove('open')}
 // Программа «Пути инженера»: клик по карточке на /programmy/ открывает окно с описанием и одной ценой
@@ -2391,6 +2399,50 @@ function productDesc(){
   const t=document.querySelector('#productBody h1')?.textContent||'Товар';
   const d=document.getElementById('pdesc')?.content?.textContent||'';
   show(`<div class="eyebrow">Описание товара</div><h2>${escapeHtml(t)}</h2><p style="white-space:pre-line;line-height:1.7">${escapeHtml(d)}</p><div class="modal-actions"><button type="button" class="btn primary" onclick="closeModal()">Понятно</button></div>`);
+}
+// ---------- Страница товара на лету (товар добавили после сборки — статической страницы нет) ----------
+function productThumb(btn,src){
+  const main=document.getElementById('pMainImg');if(main)main.src=src;
+  const box=btn&&btn.parentElement;
+  if(box)box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));
+}
+function productHtmlClient(p){
+  const imgs=(Array.isArray(p.images)&&p.images.length?p.images:p.image_url?[p.image_url]:[]).filter(Boolean);
+  const main=imgs.length?`<img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(p.title)}" id="pMainImg">`:'<div class="pnoimg">Фото скоро появится</div>';
+  const thumbs=imgs.length>1?`<div class="p-thumbs">${imgs.map((u,i)=>`<button type="button" class="${i===0?'on':''}" aria-label="Фото ${i+1}" onclick="productThumb(this,'${escapeHtml(u)}')"><img src="${escapeHtml(u)}" alt="" loading="lazy"></button>`).join('')}</div>`:'';
+  const price=p.price!=null?Number(p.price).toLocaleString('ru-RU')+' ₽':'Цена по запросу';
+  const old=p.old_price?` <s>${Number(p.old_price).toLocaleString('ru-RU')} ₽</s>`:'';
+  const stock=p.stock>0?'Есть в наличии':'Нет в наличии — спросите, когда будет';
+  const full=p.description||'';
+  const short=full.length>240?full.slice(0,240).replace(/\s+\S*$/,'')+'…':full;
+  const desc=full?`<p class="pdesc">${escapeHtml(short)}</p>${full.length>240?'<button type="button" class="btn p-more" onclick="productDesc()">Читать описание</button>':''}`:'';
+  const tpl=full.length>240?`<template id="pdesc">${escapeHtml(full)}</template>`:'';
+  return `<nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/tovary/" onclick="return go(event,'goods')">Товары</a> › <span>${escapeHtml(p.title)}</span></nav>
+<div class="p-page"><div class="p-media">${main}${thumbs}</div><div class="p-info">
+${p.category?`<span class="gcat">${escapeHtml(p.category)}</span>`:''}<h1 class="course-title">${escapeHtml(p.title)}</h1>
+${desc}
+<div class="pprice">${price}${old}</div><p class="pstock">${stock}</p>
+<div class="p-actions"><button type="button" class="btn primary" onclick="orderProduct(${p.id},${JSON.stringify(p.title).replace(/"/g,'&quot;')},${p.price ?? 'null'},${p.weight || 1500},${p.length || 30},${p.width || 20},${p.height || 15},${JSON.stringify(imgs[0] || '').replace(/"/g,'&quot;')})">Купить</button><a class="btn" href="/tovary/" onclick="return go(event,'goods')">Все товары</a></div>
+<p class="note">Доставка СДЭК: выберем пункт выдачи и рассчитаем стоимость после оформления.</p>
+${tpl}
+</div></div>`;
+}
+async function showProductBySlug(slug){
+  const body=document.getElementById('productBody'); if(!body)return false;
+  let p=null;
+  try{
+    if(/^tovar-\d+$/.test(slug)){
+      const{data}=await sb.from('products').select('*').eq('id',+slug.slice(6)).eq('is_published',true).maybeSingle();p=data||null;
+    }else{
+      const{data}=await sb.from('products').select('*').eq('slug',slug).eq('is_published',true).maybeSingle();p=data||null;
+    }
+  }catch(e){console.warn('Товар:',e)}
+  if(!p)return false;
+  body.dataset.path=location.pathname;
+  body.innerHTML=productHtmlClient(p);
+  showPage('product',false);
+  document.title=p.title+' — Инженерный клуб';
+  return true;
 }
 // Заказ товара со страницы товара: заявка в админку
 // Заказ товара целиком на странице оплаты (без окна-буфера)
