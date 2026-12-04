@@ -1148,6 +1148,8 @@ nav.topnav{gap:18px;position:relative;z-index:6}
 .help-end-btns,.nf-btns{display:flex;gap:12px;flex-wrap:wrap}
 .login-help{display:inline-block;margin-top:8px;font-weight:400!important;color:var(--ink-soft)!important}
 .nf{max-width:640px;margin:40px auto;text-align:center}
+/* 404 не мелькает: на странице из GitHub Pages она скрыта, пока роутер не решил, есть ли товар */
+body.nf-pending #notFoundPage{visibility:hidden}
 .nf-num{font:700 120px/1 "Cormorant Garamond",Georgia,serif;color:var(--sanguine);opacity:.85;transform:rotate(-3deg)}
 .nf p{color:var(--ink-soft);font-size:18px}
 .nf-btns{justify-content:center;margin-top:20px}
@@ -2230,7 +2232,7 @@ if(grid&&!grid.querySelector('.ptree')&&PROGRAMS.length&&typeof programsTreeHtml
 
 // Публичные разделы имеют свои адреса — их индексируют поисковики (готовые HTML-страницы собирает scripts/build.mjs)
 const ROUTES={home:'/',courses:'/programmy/',goods:'/tovary/',how:'/kak-prohodyat-zanyatiya/',help:'/pomoshch/',gorod:'/gorod/'};
-function showPage(p,push=true){['home','how','courses','goods','product','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
+function showPage(p,push=true){if(document.body.classList.contains('nf-pending'))document.body.classList.remove('nf-pending');['home','how','courses','goods','product','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
   if(ROUTES[p]){if(push&&location.pathname!==ROUTES[p])history.pushState({},'',ROUTES[p]);setMeta(p)}
   if(p==='courses')need('parents-letter').then(()=>window.ParentsLetter&&ParentsLetter.maybe()).catch(()=>{});
   if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='home'&&window.homeCompact)homeCompact();

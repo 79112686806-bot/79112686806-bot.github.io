@@ -326,8 +326,13 @@ async function main() {
     },
   };
 
-  // Страница «Такой страницы нет»: GitHub Pages отдаёт 404.html на любой неизвестный адрес
-  writeFileSync(`${OUT}/404.html`, pageHtml(template, { head: seoHead({ title: `Такой страницы нет — ${SITE_NAME}`, description: 'Такой страницы нет. Перейдите на главную или в каталог программ инженерного клуба для детей 9–14 лет.', path: '/404.html', hide: true }), show: 'notFound' }));
+  // Страница «Такой страницы нет»: GitHub Pages отдаёт 404.html на любой неизвестный адрес.
+  // Пока роутер не решил, есть ли по этому адресу товар, страницу 404 не показываем —
+  // иначе при переходе на новый товар она мелькает на секунду.
+  const nfHtml = pageHtml(template, { head: seoHead({ title: `Такой страницы нет — ${SITE_NAME}`, description: 'Такой страницы нет. Перейдите на главную или в каталог программ инженерного клуба для детей 9–14 лет.', path: '/404.html', hide: true }), show: 'notFound' })
+    .replace('<body>', '<body class="nf-pending">')
+    .replace('</body>', '<script>setTimeout(function(){document.body.classList.remove("nf-pending")},3500)</script></body>');
+  writeFileSync(`${OUT}/404.html`, nfHtml);
 
   // Данные для смены title/description при переходах без перезагрузки
   const seoPages = {};
