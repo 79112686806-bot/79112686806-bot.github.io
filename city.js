@@ -320,6 +320,14 @@
 .cw-side button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(74,44,20,.35);background:#fffaf0;font:700 22px/1 Georgia,serif;color:var(--ink,#3a2313);cursor:pointer;box-shadow:0 3px 0 rgba(74,44,20,.25)}
 .cw-side button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(74,44,20,.25)}
 .cw-land{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #5d8a48;background:#eef6e6;color:#2f5f2a;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(47,95,42,.25)}
+.cw-part{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #8a6d1f;background:#fff3cf;color:#6b4a17;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(138,109,31,.22)}
+.cw-part[hidden]{display:none}
+.pt-list{display:grid;gap:6px;margin:10px 0}
+.pt-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border:1px solid rgba(58,35,19,.22);border-radius:8px;background:rgba(255,248,230,.55);text-align:left}
+.pt-row b{min-width:96px;font:700 15px "PT Serif",Georgia,serif}
+.pt-row span{font-size:14px;color:#5a3414}
+.pt-row .pt-empty{color:#9a8a70}
+.pt-note{font-size:13px;color:#8a6d1f;margin:4px 0 0}
 .cw-tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 90px);padding:8px 14px;border-radius:18px;background:rgba(58,35,19,.9);color:#fff6e6;font-size:13.5px;line-height:1.35;text-align:center;z-index:3;pointer-events:none}
 .cw-act{position:absolute;z-index:4;display:flex;gap:8px;transform:translate(-50%,-100%);pointer-events:auto;animation:cwPop .18s ease-out}
 @keyframes cwPop{from{opacity:0;transform:translate(-50%,-80%) scale(.8)}}
@@ -408,18 +416,22 @@
 
   async function open(el, { sb, onChange, onEarn, guest, onGarage }) {
     style();
-    let S = null, mode = null, cat = 'home', fresh = null, cam = null, busy = false, touched = false, racing = false;
+    let S = null, mode = null, cat = 'home', fresh = null, cam = null, busy = false, touched = false, racing = false, made = null;
     const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message || 'Ошибка'); return data; };
     const load = async () => {
       S = await rpc('city_state');
       S.radius = S.radius ?? ERAS[S.era].r;
       S.plots = Array.isArray(S.plots) ? S.plots : [];
       S.plot_options = Array.isArray(S.plot_options) ? S.plot_options : [];
+      S.jobs = Array.isArray(S.jobs) ? S.jobs : [];
+      S.parts = Array.isArray(S.parts) ? S.parts : [];
     };
     el.innerHTML = '<p class="note" style="text-align:center;padding:40px 0">Строим город…</p>';
     try { await load(); } catch (e) { el.innerHTML = `<p class="note">Город пока не открылся: ${esc(e.message)}</p>`; return; }
     // первый заход: природа города (река, озеро, холмы, горы) — один раз, на сервере по seed
     try { const land = await rpc('city_make_land'); if (land && land.added > 0) await load(); } catch (e) { /* миграция ещё не применена */ }
+    // мастера работали, пока город был закрыт
+    try { const pr = await rpc('city_produce'); if (pr && pr.produced > 0) { await load(); made = pr; } } catch (e) { /* миграция ещё не применена */ }
     const key = (x, y) => x + ':' + y;
     let occ = {};
     // ---------- участки 4×4 ----------
@@ -427,11 +439,13 @@
     const hasPlots = () => S.plots.length > 0;
     const plotOf = (v) => Math.floor((v + 2) / 4);
     let plotMap = {};                       // "px:py" → 1, собран в index()
+    let jobMap = {};                        // "x:y" → рабочее место, собрано в index()
     const plotOwned = (px, py) => !!plotMap[px + ':' + py];
     const plotRect = (p) => { const x0 = p.px * 4 - 2, y0 = p.py * 4 - 2; return { x0, y0, x1: x0 + 3, y1: y0 + 3 }; };
     const index = () => {
       occ = Object.fromEntries((S.tiles || []).map((t) => [key(t.x, t.y), t]));
       plotMap = Object.fromEntries(S.plots.map((p) => [p.px + ':' + p.py, 1]));
+      jobMap = Object.fromEntries((S.jobs || []).map((j) => [key(j.x, j.y), j]));
       netCache = null;
       groups();
     };
@@ -487,6 +501,16 @@
     const income = (t) => { const it = item(t.c); return (it.income || 0) + (it.merge && near(t) ? it.merge : 0); };
     const built = (c) => (S.tiles || []).some((t) => t.c === c);
     const hasRoads = () => (S.tiles || []).some((t) => t.c === 'road' || t.c === 'bridge');
+    // мастерские: куда можно нанять жителей и что они делают
+    const WORKSHOP = new Set(['wheelshop', 'smithy', 'garage', 'sawmill']);
+    const WORK_KIND = { wheelshop: 'Колёса', smithy: 'Ось', garage: 'Двигатель', sawmill: 'Кузов' };
+    const jobAt = (x, y) => jobMap[key(x, y)];
+    const jobFigs = (code, k) => {
+      const j = jobMap[k];
+      if (!j || !WORKSHOP.has(code)) return '';
+      const cols = ['#9a3a1b', '#3f6d8a', '#7a4f2a'];
+      return Array.from({ length: Math.min(3, j.workers) }, (_, i) => person(-16 + i * 15, 12 + (i === 1 ? -3 : 0), cols[i % 3])).join('');
+    };
     // можно ли поставить постройку на клетку (сервер проверит ещё раз)
     function canPlace(code, x, y, from) {
       if (x === 0 && y === 0) return [false, 'Здесь сердце города — строить нельзя'];
@@ -505,7 +529,7 @@
 
     // ---------- разметка: шапка, поле, панель построек ----------
     el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
-      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-land" id="cwLand" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
+      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
       + `<div class="cw-side"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button><button type="button" data-z="0" aria-label="Показать весь город" style="font-size:17px">⌂</button></div><div id="cwAct"></div><div class="cw-tip" id="cwTip" hidden></div></div>`
       + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div></div>`;
     const $ = (id) => el.querySelector('#' + id);
@@ -587,7 +611,7 @@
         if (code === 'hill') ground += `<g transform="translate(${sx} ${sy})" opacity=".9">${ART.hill(era, rr())}</g>`;
         if (!code || !ART[code] || code === 'hill') continue;
         const k = key(x, y), sel = mode && mode.kind === 'sel' && mode.x === x && mode.y === y, hide = mode && mode.kind === 'move' && mode.from.x === x && mode.from.y === y;
-        const g = `<g class="ct-b${fresh === k ? ' new' : ''}${sel ? ' sel' : ''}${hide ? ' hide' : ''}" data-x="${x}" data-y="${y}" transform="translate(${sx} ${sy})"><g class="ct-in">${ART[code](era, rr(), nb, grp[k] && { n: grp[k].n, front: grp[k].front === k })}${grp[k] ? life(code, era, lvl(grp[k].n), SIDES.filter(([dx, dy]) => nb(dx, dy) === code), grp[k].front === k, rr, take, nb) : ''}</g>${code === 'house' || code === 'hall' ? walkers(code === 'hall' ? 2 : 1, rr) : ''}${fresh === k ? `<g class="ct-puff">${[[-20, -4], [20, -4], [-12, 8], [14, 8]].map(([dx, dy]) => `<circle r="5" style="--x:${dx}px;--y:${dy}px"/>`).join('')}</g>` : ''}</g>`;
+        const g = `<g class="ct-b${fresh === k ? ' new' : ''}${sel ? ' sel' : ''}${hide ? ' hide' : ''}" data-x="${x}" data-y="${y}" transform="translate(${sx} ${sy})"><g class="ct-in">${ART[code](era, rr(), nb, grp[k] && { n: grp[k].n, front: grp[k].front === k })}${jobFigs(code, k)}${grp[k] ? life(code, era, lvl(grp[k].n), SIDES.filter(([dx, dy]) => nb(dx, dy) === code), grp[k].front === k, rr, take, nb) : ''}</g>${code === 'house' || code === 'hall' ? walkers(code === 'hall' ? 2 : 1, rr) : ''}${fresh === k ? `<g class="ct-puff">${[[-20, -4], [20, -4], [-12, 8], [14, 8]].map(([dx, dy]) => `<circle r="5" style="--x:${dx}px;--y:${dy}px"/>`).join('')}</g>` : ''}</g>`;
         const live = sel || hide || fresh === k;
         if (FLAT.has(code)) { if (live) groundLive += g; else ground += g; } else if (live) rowLive[d] += g; else rows[d] += g;
         if (S.ready > 0 && occ[k] && income(occ[k])) bubbles += `<g class="ct-bub" data-bub="1" transform="translate(${sx} ${sy - 62})"><g>${coin}<path d="M0 11l-4 6h8z" fill="#e3b341" stroke="${INK}" stroke-width="1.2"/></g></g>`;
@@ -701,7 +725,14 @@
     function drawHud() {
       const E = ERAS[S.era], nx = ERAS[S.era + 1];
       const pop = (S.tiles || []).reduce((a, t) => a + (item(t.c).pop || 0) + (t.c === 'house' && near(t) ? 1 : 0), 0) + 4;
-      $('cwEra').textContent = E.name; $('cwPop').textContent = pop; $('cwGears').textContent = S.gears;
+      const busyWork = (S.jobs || []).reduce((a, j) => a + (j.workers || 0), 0);
+      $('cwEra').textContent = E.name;
+      $('cwPop').textContent = busyWork ? `${pop} · 👷 ${busyWork}` : pop;
+      $('cwPop').title = busyWork ? `Работают ${busyWork}, свободных ${pop - busyWork}` : `Свободных жителей ${pop}`;
+      $('cwGears').textContent = S.gears;
+      const partTotal = (S.parts || []).reduce((a, p) => a + (p.qty || 0), 0);
+      const pb = $('cwParts');
+      if (pb) { pb.hidden = !partTotal; pb.innerHTML = `📦 Детали · ${partTotal}`; }
       drawStart();
       const land = $('cwLand');
       const opt = (S.plot_options || [])[0];
@@ -740,7 +771,7 @@
           const it = item(mode.code), t = occ[key(mode.x, mode.y)] || {}, g = grp[key(mode.x, mode.y)];
           const gi = (g && g.n > 1 ? (S.tiles || []).filter((q) => grp[key(q.x, q.y)] === g).reduce((a, q) => a + income(q), 0) : income(t)) + (g && BONUS.has(mode.code) ? lvBonus(g.n) : 0);
           const name = g && g.n > 1 ? `${lvName(mode.code, g.n)} · ${g.n} ${plural(g.n, 'клетка', 'клетки', 'клеток')}` : it.title;
-          box.innerHTML = `<div class="cw-act"><button type="button" class="name" tabindex="-1">${esc(name)}${gi ? ' · +' + gi + ' ⚙/день' : ''}</button>${['water', 'bridge'].includes(mode.code) ? '' : '<button type="button" data-a="move">✥ Переставить</button>'}<button type="button" data-a="sell">Убрать${it.refund && !t.g ? ' +' + it.refund + ' ⚙' : ''}</button><button type="button" class="no" data-a="cancel" aria-label="Закрыть">✕</button></div>`;
+          box.innerHTML = `<div class="cw-act"><button type="button" class="name" tabindex="-1">${esc(name)}${gi ? ' · +' + gi + ' ⚙/день' : ''}</button>${WORKSHOP.has(mode.code) ? `<button type="button" data-a="workers">👷 ${(jobAt(mode.x, mode.y) || {}).workers || 0}/3</button>` : ''}${['water', 'bridge'].includes(mode.code) ? '' : '<button type="button" data-a="move">✥ Переставить</button>'}<button type="button" data-a="sell">Убрать${it.refund && !t.g ? ' +' + it.refund + ' ⚙' : ''}</button><button type="button" class="no" data-a="cancel" aria-label="Закрыть">✕</button></div>`;
         } else box.innerHTML = `<div class="cw-act"><button type="button" class="no" data-a="cancel" aria-label="Отмена">✕</button><button type="button" class="ok" data-a="ok" aria-label="Построить здесь">✓</button></div>`;
       }
       const a = box.firstChild; a.style.left = f1(px) + 'px'; a.style.top = f1(Math.max(56, py)) + 'px';
@@ -869,6 +900,43 @@
         } catch (err) { toast(`<h3>Не получилось</h3><p>${esc(err.message)}</p>`); }
         busy = false;
       });
+    }
+
+    // ---------- жители и мастерские ----------
+    function openWorkers(x, y) {
+      const j = jobAt(x, y), w = j ? j.workers : 0;
+      const code = codeAt(x, y), kind = WORK_KIND[code] || 'детали';
+      const busy = (S.jobs || []).reduce((a, q) => a + (q.workers || 0), 0);
+      const free = Math.max(0, (S.pop_total ?? busy) - busy);
+      const o = H().overlay(`<div class="city-sheet"><h3>${esc(item(code).title)}</h3>` +
+        `<p>Здесь делают: <b>${esc(kind.toLowerCase())}</b>. Деталь — каждые 4 минуты, даже когда город закрыт.</p>` +
+        `<p>Работают: <b>${w} из 3</b> · свободных жителей: <b>${free}</b></p>` +
+        (j ? `<p class="pt-note">Следующая деталь — через ${Math.max(1, Math.ceil((j.ready_in || 0) / 60))} мин.</p>` : '') +
+        `<p class="pt-note">Качество деталей ★ зависит от числа рабочих, эпохи и мастерства героя.</p>` +
+        `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="-1" ${w <= 0 ? 'disabled' : ''}>−</button>` +
+        `<button type="button" class="hero-b main" data-w="1" ${w >= 3 || free <= 0 ? 'disabled' : ''}>+</button></div>` +
+        `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="0">Готово</button></div></div>`);
+      o.box.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-w]'); if (!b) return;
+        const dw = +b.dataset.w; o.close();
+        if (!dw) return;
+        if (await act('city_assign', { p_x: x, p_y: y, p_workers: Math.max(0, Math.min(3, w + dw)) })) openWorkers(x, y);
+      });
+    }
+    function openParts() {
+      const parts = S.parts || [], cap = S.parts_cap || 12;
+      const stars = (q) => '★'.repeat(q) + '☆'.repeat(5 - q);
+      const NAME = { wheels: 'Колёса', axle: 'Ось', engine: 'Двигатель', body: 'Кузов' };
+      const rows = ['wheels', 'axle', 'engine', 'body'].map((k) => {
+        const list = parts.filter((p) => p.kind === k).sort((a, b) => b.quality - a.quality);
+        return `<div class="pt-row"><b>${NAME[k]}</b>${list.length ? list.map((p) => `<span>${stars(p.quality)} · ${p.qty} шт</span>`).join('') : '<span class="pt-empty">пока нет</span>'}</div>`;
+      }).join('');
+      const o = H().overlay(`<div class="city-sheet"><h3>Склад деталей</h3>` +
+        `<p>Детали делают рабочие в мастерских. Качество ★ — от числа рабочих, эпохи и мастерства героя.</p>` +
+        `<div class="pt-list">${rows}</div>` +
+        `<p class="pt-note">Склад: до ${cap} деталей каждого вида. Установка на машину и настройка — скоро в гараже.</p>` +
+        `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Хорошо</button></div></div>`);
+      o.box.querySelector('.hero-b').onclick = o.close;
     }
 
     // ---------- гонка: трасса по дорогам города (или кольцо вокруг), время каждой машины посчитал сервер ----------
@@ -1005,12 +1073,14 @@
       const z = e.target.closest('[data-z]');
       if (z) { if (z.dataset.z === '0') fit(), applyCam(); else zoomAt(z.dataset.z === '1' ? 1.3 : 1 / 1.3); return; }
       if (e.target.closest('#cwLand')) return startPlot();
+      if (e.target.closest('#cwParts')) return openParts();
       if (e.target.closest('#cwReset')) return resetCity();
       if (e.target.closest('#cwRace')) return race();
       if (e.target.closest('#cwGarage')) return onGarage();
       const a = e.target.closest('[data-a]'); if (!a) return;
       if (a.dataset.a === 'ok') return confirm();
       if (a.dataset.a === 'cancel') return cancel();
+      if (a.dataset.a === 'workers') { const m = mode; mode = null; tip(''); return openWorkers(m.x, m.y); }
       if (a.dataset.a === 'move') { const m = mode; mode = { kind: 'move', code: m.code, from: { x: m.x, y: m.y }, x: m.x, y: m.y }; tip('Перетащи постройку на новое место и нажми ✓'); redraw(); return; }
       if (a.dataset.a === 'sell') {
         const m = mode, it = item(m.code), t = occ[key(m.x, m.y)] || {}; mode = null; tip('');
@@ -1029,8 +1099,12 @@
 
     fit(); applyCam(); redraw(); drawCards();
     // отладочная ручка: посмотреть состояние и перерисовать (используется в проверках, не в интерфейсе)
-    window.City.last = { state: () => S, redraw: () => { redraw(); drawCards(); }, drawHud: () => drawHud(), canPlace: (c, x, y) => canPlace(c, x, y) };
-    if (S.ready > 0) tip('Над постройками — доход. Нажми на монетку, чтобы собрать!');
+    window.City.last = { state: () => S, redraw: () => { redraw(); drawCards(); }, drawHud: () => drawHud(), canPlace: (c, x, y) => canPlace(c, x, y), select: (x, y) => { mode = { kind: 'sel', x, y, code: codeAt(x, y) }; redraw(); } };
+    if (made) {
+      const n = made.produced;
+      tip(`👷 Мастера сделали ${n} ${plural(n, 'деталь', 'детали', 'деталей')} — загляни в «📦 Детали».`);
+      setTimeout(() => tip(''), 4600);
+    } else if (S.ready > 0) tip('Над постройками — доход. Нажми на монетку, чтобы собрать!');
     // новая эпоха: праздник «было → стало» (видно один раз)
     let seen = -1; try { seen = +(localStorage.getItem('cityEra') ?? -1); } catch (e) {}
     if (S.era > seen && seen >= 0) {
