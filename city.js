@@ -345,6 +345,9 @@
 .pt-row b{min-width:96px;font:700 15px "PT Serif",Georgia,serif}
 .pt-row span{font-size:14px;color:#5a3414}
 .pt-row .pt-empty{color:#9a8a70}
+.pt-item{display:inline-flex;align-items:center;gap:6px;margin:0 8px 6px 0}
+.pt-del{width:24px;height:24px;border-radius:50%;border:1px solid rgba(154,58,27,.5);background:rgba(154,58,27,.08);color:#9a3a1b;font:700 12px/1 Manrope,Arial,sans-serif;cursor:pointer}
+.pt-del:hover{background:rgba(154,58,27,.18)}
 .pt-row .pt-q{color:var(--q,#5a3414);font-weight:700}
 .part-ico{display:inline-block;vertical-align:middle;filter:drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 1px var(--glow))}
 .pt-q .part-ico{margin-right:5px}
@@ -982,11 +985,12 @@
       });
     }
     function openParts() {
-      const parts = S.parts || [], cap = S.parts_cap || 12;
+      const parts = S.parts || [];
       const rows = ['wheels', 'axle', 'engine', 'body'].map((k) => {
         const list = parts.filter((p) => p.kind === k).sort((a, b) => b.quality - a.quality);
         return `<div class="pt-row"><b>${PART_NAME[k]}</b>${list.length
-          ? list.map((p) => `<span class="pt-q" style="--q:${PART_QUAL[p.quality].c}">${partIcon(p.kind, p.quality, 22)}${partStars(p.quality)} ${PART_QUAL[p.quality].n} · ${p.qty} шт</span>`).join('')
+          ? list.map((p) => `<span class="pt-item"><span class="pt-q" style="--q:${PART_QUAL[p.quality].c}">${partIcon(p.kind, p.quality, 22)}${partStars(p.quality)} ${PART_QUAL[p.quality].n} · ${p.qty} шт</span>`
+            + `<button type="button" class="pt-del" data-del="${k}:${p.quality}" title="Удалить деталь" aria-label="Удалить">✕</button></span>`).join('')
           : '<span class="pt-empty">пока нет</span>'}</div>`;
       }).join('');
       const o = H().overlay(`<div class="city-sheet"><h3>Склад деталей</h3>` +
@@ -994,9 +998,40 @@
         `<div class="pt-list">${rows}</div>` +
         (parts.length ? '' : `<p class="pt-note">Пока пусто: построй мастерскую и найми жителей — кнопка «👷» в панели здания. Колёса делает мастерская колесника, ось — кузница, двигатель — автозавод, кузов — лесопилка.</p>`) +
         `<p class="pt-note">Цвет: серая — обычная, зелёная — хорошая, синяя — редкая, фиолетовая — отличная, золотая — лучшая.</p>` +
-        `<p class="pt-note">Детали копятся в мастерских: забери их с постройки (значок с иконкой), потом ставь на машину в гараже.</p>` +
+        `<p class="pt-note">Детали копятся в мастерских: забери их с постройки (значок с иконкой), потом ставь на машину в гараже. Склад заполнен — удали лишние кнопкой ✕.</p>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Хорошо</button></div></div>`);
       o.box.querySelector('.hero-b').onclick = o.close;
+      o.box.addEventListener('click', (e) => {
+        const d = e.target.closest('[data-del]'); if (!d) return;
+        const [k, q] = d.dataset.del.split(':');
+        dropPart(k, +q, o.close);
+      });
+    }
+    // удалить детали со склада: по одной или все (склад не бесконечный)
+    function dropPart(kind, quality, closeBox) {
+      const max = (S.parts || []).filter((p) => p.kind === kind && p.quality === quality).reduce((a, p) => a + p.qty, 0);
+      if (!max) return;
+      const q = PART_QUAL[quality];
+      const o = H().overlay(`<div class="city-sheet"><h3>Удалить деталь?</h3>` +
+        `<p>${partIcon(kind, quality, 30)} ${PART_NAME[kind]} ${partStars(quality)} (${q.n}) · на складе ${max} шт.</p>` +
+        `<p class="pt-note">Место освободится — мастера смогут отдать новые детали.</p>` +
+        `<div class="hero-btns" style="justify-content:center">` +
+        `<button type="button" class="hero-b" data-d="1">Удалить 1</button>` +
+        `<button type="button" class="hero-b main" data-d="all">Удалить все (${max})</button>` +
+        `<button type="button" class="hero-b" data-d="">Отмена</button></div></div>`);
+      o.box.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-d]'); if (!b) return; o.close();
+        if (!b.dataset.d) return;
+        const n = b.dataset.d === 'all' ? max : 1;
+        if (closeBox) closeBox();
+        try {
+          await rpc('city_part_drop', { p_kind: kind, p_quality: quality, p_qty: n });
+          await load(); redraw(); drawCards();
+          tip(`Удалил ${n} ${plural(n, 'деталь', 'детали', 'деталей')}`);
+          setTimeout(() => tip(''), 2600);
+          openParts();
+        } catch (err) { tip(err.message); }
+      });
     }
 
     // ---------- гонка: трасса по дорогам города (или кольцо вокруг), время каждой машины посчитал сервер ----------
