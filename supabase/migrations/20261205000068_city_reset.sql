@@ -12,8 +12,10 @@ declare uid uuid := (select auth.uid()); plots int := 0;
 begin
   if uid is null then raise exception 'Нужно войти в кабинет'; end if;
   if not public.is_admin() then raise exception 'Пересоздать город может только администратор'; end if;
-  -- шаги первого вечера выдаются заново
-  delete from public.city_steps where user_id = uid;
+  -- шаги первого вечера выдаются заново (таблица появляется в миграции 66)
+  if to_regclass('public.city_steps') is not null then
+    execute 'delete from public.city_steps where user_id = $1' using uid;
+  end if;
   -- участки (таблица появляется только с миграцией 67)
   if to_regclass('public.city_plots') is not null then
     execute 'delete from public.city_plots where user_id = $1' using uid;
