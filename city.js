@@ -601,12 +601,6 @@
           + ln([r.x0 - 0.5, r.y0 - 0.5], [r.x0 - 0.5, r.y1 + 0.5], p.px - 1, p.py)
           + ln([r.x1 + 0.5, r.y1 + 0.5], [r.x1 + 0.5, r.y0 - 0.5], p.px + 1, p.py);
       }
-      // ценники: рядом с городом продаются участки — нажми на подсвеченную землю
-      let plq = '';
-      for (const o of (S.plot_options || []).slice().sort((a, b) => a.price - b.price).slice(0, 4)) {
-        const r = plotRect({ px: o.px, py: o.py }), [sx, sy] = scr((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
-        plq += `<g class="ct-for" transform="translate(${sx} ${sy - 10})"><path d="M0 6v-36" stroke="${INK}" stroke-width="2.2"/><path d="M-42-58h84v24h-84z" fill="#fff8ea" stroke="#8a6d1f" stroke-width="1.6"/><text y="-41" text-anchor="middle" font-family="PT Serif,Georgia,serif" font-weight="700" font-size="12" fill="#5a3414">＋ участок ${o.price} ⚙</text></g>`;
-      }
       // рамка картинок: весь город с туманом и самыми высокими постройками
       const L = (PX.x0 - PX.y1) * TW / 2 - 90, Rr = (PX.x1 - PX.y0) * TW / 2 + 90;
       const T = (PX.x0 + PX.y0) * TH / 2 - 150, Bt = (PX.x1 + PX.y1) * TH / 2 + 70;
@@ -614,7 +608,7 @@
       const urls = [], my = ++drawN;
       const html = layer(ground, B, urls) + groundLive
         + Object.keys(rows).map(Number).sort((a, b) => a - b).map((d) => layer(rows[d], B, urls) + rowLive[d]).join('')
-        + `<g pointer-events="none">${layer(fog, B, urls)}</g>` + brd + plq + bubbles;
+        + `<g pointer-events="none">${layer(fog, B, urls)}</g>` + brd + bubbles;
       fresh = null;
       // картинки готовим заранее — город меняется без мигания
       Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); })).then(() => {
@@ -638,7 +632,10 @@
         // подсвечиваем землю, которую можно купить: ромб участка и цена
         ghost.innerHTML = (S.plot_options || []).map((o) => {
           const r = plotRect(o), q = [[r.x0 - 0.5, r.y0 - 0.5], [r.x1 + 0.5, r.y0 - 0.5], [r.x1 + 0.5, r.y1 + 0.5], [r.x0 - 0.5, r.y1 + 0.5]].map(([x, y]) => P(scr(x, y)));
-          return `<path d="M${q.join('L')}z" fill="#7eaa62" fill-opacity=".18" stroke="#3f6a32" stroke-width="2" stroke-dasharray="8 6" pointer-events="none"/>`;
+          const [cx, cy] = scr((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
+          return `<g pointer-events="none"><path d="M${q.join('L')}z" fill="#7eaa62" fill-opacity=".18" stroke="#3f6a32" stroke-width="2" stroke-dasharray="8 6"/>`
+            + `<g transform="translate(${f1(cx)} ${f1(cy - 16)})"><rect x="-34" y="-15" width="68" height="24" rx="12" fill="#fff8ea" stroke="#8a6d1f" stroke-width="1.4"/>`
+            + `<text y="2" text-anchor="middle" font-family="PT Serif,Georgia,serif" font-weight="700" font-size="12" fill="#5a3414">＋ ${o.price} ⚙</text></g></g>`;
         }).join('');
         return;
       }
@@ -647,15 +644,16 @@
       const nb = (dx, dy) => codeAt(mode.x + dx, mode.y + dy);
       ghost.innerHTML = `<g class="ct-ghost${ok ? '' : ' bad'}" transform="translate(${sx} ${sy})"><path class="ct-mark" d="M-32 0L0 16L32 0L0-16z"/><g class="ct-art">${ART[mode.code](S.era, 0.3, nb)}</g></g>`;
     }
-    // ---------- первый вечер: четыре шага с наградами ----------
+    // ---------- «Первый вечер», а после него — цели города ----------
     const claimed = new Set(); let collectedOnce = false;
     const builtCount = () => (S.tiles || []).filter((t) => !t.r).length;
     const START_STEPS = [
       { n: 1, t: 'Поставь первую постройку', r: 10, ok: () => builtCount() >= 1 },
       { n: 2, t: 'Построй три клетки города', r: 15, ok: () => builtCount() >= 3 },
-      { n: 3, t: 'Собери доход с жителей', r: 10, ok: () => collectedOnce },
+      { n: 3, t: 'Собери доход с жителей', r: 10, ok: () => collectedOnce || !!S.collected_today },
       { n: 4, t: 'Построй шесть клеток', r: 25, ok: () => builtCount() >= 6 },
     ];
+    const stepDone = () => new Set([...(S.steps || []), ...claimed]);
     async function claimStep(n) {
       try {
         const r = await rpc('city_step', { p_step: n });
@@ -664,19 +662,41 @@
         drawHud();
       } catch (e) { tip(e.message); }
     }
+    // цель города: сервер проверяет условие и выдаёт шестерёнки один раз
+    async function claimGoal(n) {
+      try {
+        const r = await rpc('city_goal', { p_n: n });
+        if (r && r.fresh) { S.gears = r.gears; H().ding(true); tip(`+${r.reward} ⚙ — цель пройдена!`); }
+        await load(); redraw(); drawCards();
+      } catch (e) { tip(e.message); }
+    }
     function drawStart() {
       const box = $('cwStart'); if (!box) return;
-      const open = START_STEPS.filter((s) => !claimed.has(s.n));
-      if (!open.length) { box.hidden = true; box.innerHTML = ''; return; }
+      const done = stepDone();
+      const open = START_STEPS.filter((s) => !done.has(s.n));
+      const goals = S.goals || [];
+      if (open.length) {
+        box.hidden = false;
+        box.innerHTML = `<div class="cw-start-h">Первый вечер · ${START_STEPS.length - open.length}/${START_STEPS.length}` +
+          `<b>${open[0].ok() ? 'забери награду!' : 'дальше: ' + open[0].t.toLowerCase()}</b></div>` +
+          START_STEPS.map((s) => {
+            const d = done.has(s.n), ok = s.ok();
+            return `<div class="cw-step${d ? ' done' : ''}${ok && !d ? ' ok' : ''}"><i>${d ? '✓' : s.n}</i><span>${s.t}</span>` +
+              `<button type="button" data-step="${s.n}" ${d || !ok ? 'disabled' : ''}>+${s.r} ⚙</button></div>`;
+          }).join('');
+        box.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => claimStep(+b.dataset.step); });
+        return;
+      }
+      // первый вечер пройден: дальше — цели города
+      const openGoals = goals.filter((g) => !g.claimed);
+      if (!openGoals.length) { box.hidden = true; box.innerHTML = ''; return; }
+      const next = openGoals.find((g) => g.done) || openGoals[0];
       box.hidden = false;
-      box.innerHTML = `<div class="cw-start-h">Первый вечер · ${START_STEPS.length - open.length}/${START_STEPS.length}` +
-        `<b>${open[0].ok() ? 'забери награду!' : 'дальше: ' + open[0].t.toLowerCase()}</b></div>` +
-        START_STEPS.map((s) => {
-          const done = claimed.has(s.n), ok = s.ok();
-          return `<div class="cw-step${done ? ' done' : ''}${ok && !done ? ' ok' : ''}"><i>${done ? '✓' : s.n}</i><span>${s.t}</span>` +
-            `<button type="button" data-step="${s.n}" ${done || !ok ? 'disabled' : ''}>+${s.r} ⚙</button></div>`;
-        }).join('');
-      box.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => claimStep(+b.dataset.step); });
+      box.innerHTML = `<div class="cw-start-h">Город растёт · ${goals.length - openGoals.length}/${goals.length}` +
+        `<b>${next.done ? 'забери награду!' : 'дальше: ' + esc(next.title.toLowerCase())}</b></div>` +
+        goals.map((g) => `<div class="cw-step${g.claimed ? ' done' : ''}${g.done && !g.claimed ? ' ok' : ''}"><i>${g.claimed ? '✓' : g.n}</i><span>${esc(g.title)}</span>` +
+          `<button type="button" data-goal="${g.n}" ${g.claimed || !g.done ? 'disabled' : ''}>+${g.reward} ⚙</button></div>`).join('');
+      box.querySelectorAll('[data-goal]').forEach((b) => { b.onclick = () => claimGoal(+b.dataset.goal); });
     }
     function drawHud() {
       const E = ERAS[S.era], nx = ERAS[S.era + 1];
