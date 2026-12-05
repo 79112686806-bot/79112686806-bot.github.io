@@ -1,5 +1,6 @@
--- 67 (локально, не применять на проде до теста): участки земли 4×4 вместо рядов,
+-- 67 (локально, на проде ЕЩЁ НЕ ПРИМЕНЕНА): участки земли 4×4 вместо рядов,
 -- река/озеро/холмы/горный массив на каждом участке и застройка склонов у дороги.
+-- Проверено на локальном Postgres 16 (новый игрок, старый город, повторное применение).
 -- Всё идемпотентно: можно применять на живой базе. Откат — supabase/rollback/20261205000067_city_plots_rollback.sql.
 
 -- ---------- участки ----------
@@ -47,8 +48,9 @@ $$;
 revoke execute on function public.city_cell_owned(uuid, int, int) from public, anon, authenticated;
 
 -- города, которые были до этого обновления: вся их земля становится участками, природу не трогаем
+-- (distinct: в одном участке много клеток — иначе ON CONFLICT получит одну строку дважды)
 insert into public.city_plots (user_id, px, py, landed)
-select c.user_id, public.city_plot_of((t->>'x')::int), public.city_plot_of((t->>'y')::int), true
+select distinct c.user_id, public.city_plot_of((t->>'x')::int), public.city_plot_of((t->>'y')::int), true
   from public.city c cross join lateral jsonb_array_elements(c.tiles) t
 on conflict (user_id, px, py) do update set landed = true;
 insert into public.city_plots (user_id, px, py, landed)
@@ -163,6 +165,32 @@ returns boolean language sql immutable set search_path = '' as $$
   select exists (select 1 from live where abs(live.x - p_x) + abs(live.y - p_y) = 1)
 $$;
 
+-- рядом вообще есть дорога (пусть даже не связанная с сердцем)
+create or replace function public.city_road_any(p_tiles jsonb, p_x int, p_y int)
+returns boolean language sql immutable set search_path = '' as $$
+  select exists (
+    select 1 from jsonb_array_elements(p_tiles) t
+     where t->>'c' in ('road', 'bridge')
+       and abs((t->>'x')::int - p_x) + abs((t->>'y')::int - p_y) = 1)
+$$;
+
+-- в городе уже есть дорога, примыкающая к сердцу
+create or replace function public.city_road_rooted(p_tiles jsonb)
+returns boolean language sql immutable set search_path = '' as $$
+  select exists (
+    select 1 from jsonb_array_elements(p_tiles) t
+     where t->>'c' in ('road', 'bridge')
+       and abs((t->>'x')::int) + abs((t->>'y')::int) = 1)
+$$;
+
+-- можно ли строить здесь с точки зрения дорог: у живой дороги; а пока ни одна дорога
+-- не связана с сердцем (старые города) — годится любая дорога рядом
+create or replace function public.city_road_ok(p_tiles jsonb, p_x int, p_y int)
+returns boolean language sql immutable set search_path = '' as $$
+  select public.city_road_live(p_tiles, p_x, p_y)
+      or (public.city_road_any(p_tiles, p_x, p_y) and not public.city_road_rooted(p_tiles))
+$$;
+
 -- ---------- постройка ----------
 create or replace function public.city_place(p_code text, p_x int, p_y int)
 returns jsonb
@@ -201,14 +229,14 @@ begin
   end if;
   -- склон: строить можно только у проложенной дороги (а дорогу и реку — можно)
   if here = 'hill' and it.code not in ('road', 'water', 'forest', 'tree', 'flowers', 'field', 'lamp')
-     and not public.city_road_live(c.tiles, p_x, p_y) then
+     and not public.city_road_ok(c.tiles, p_x, p_y) then
     raise exception 'На склоне строят у дороги — проложи дорогу рядом';
   end if;
   -- постройка должна стоять у живой дороги; правило включается, когда в городе уже есть дороги
   select exists (select 1 from jsonb_array_elements(c.tiles) t where t->>'c' in ('road', 'bridge')) into has_road;
   if has_road and it.code = any (array['house', 'sawmill', 'smithy', 'garden', 'well', 'stall', 'wheelshop',
       'watermill', 'windmill', 'ferris', 'lab', 'fountain', 'leonardo', 'garage', 'solar', 'monument', 'fire'])
-     and not public.city_road_live(c.tiles, p_x, p_y) then
+     and not public.city_road_ok(c.tiles, p_x, p_y) then
     raise exception 'Нет дороги — проложи её от сердца города';
   end if;
   gift := it.lesson_id is not null and not (it.code = any (c.gifts));

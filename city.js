@@ -477,10 +477,16 @@
     let netCache = null;
     const net = () => netCache || (netCache = roadNet());
     const connected = (x, y) => SIDES.some(([dx, dy]) => net().has(key(x + dx, y + dy)));
+    // дорога рядом вообще и дорога у сердца: пока ни одна дорога не связана с сердцем (старые города),
+    // годится любая дорога рядом — иначе старый город с одной дальней дорогой нельзя было бы достроить
+    const roadNear = (x, y) => SIDES.some(([dx, dy]) => ['road', 'bridge'].includes(codeAt(x + dx, y + dy)));
+    const roadRooted = () => SIDES.some(([dx, dy]) => ['road', 'bridge'].includes(codeAt(dx, dy)));
+    const roadOk = (x, y) => connected(x, y) || (roadNear(x, y) && !roadRooted());
     const NEEDS_ROAD = new Set(['house', 'sawmill', 'smithy', 'garden', 'well', 'stall', 'wheelshop', 'watermill', 'windmill', 'ferris', 'lab', 'fountain', 'leonardo', 'garage', 'solar', 'monument', 'fire']);
 
     const income = (t) => { const it = item(t.c); return (it.income || 0) + (it.merge && near(t) ? it.merge : 0); };
     const built = (c) => (S.tiles || []).some((t) => t.c === c);
+    const hasRoads = () => (S.tiles || []).some((t) => t.c === 'road' || t.c === 'bridge');
     // можно ли поставить постройку на клетку (сервер проверит ещё раз)
     function canPlace(code, x, y, from) {
       if (x === 0 && y === 0) return [false, 'Здесь сердце города — строить нельзя'];
@@ -491,9 +497,9 @@
       else if (here && here !== 'hill') return [false, 'Клетка занята'];
       if (it.need === 'water_adj' && !SIDES.some(([dx, dy]) => wet(codeAt(x + dx, y + dy)))) return [false, 'Нужна река рядом'];
       // склон: строят только там, куда дотянулась дорога
-      if (here === 'hill' && !from && !PAINT.has(code) && !connected(x, y)) return [false, 'На склоне строят у дороги — проложи дорогу рядом'];
+      if (here === 'hill' && !from && !PAINT.has(code) && !roadOk(x, y)) return [false, 'На склоне строят у дороги — проложи дорогу рядом'];
       // дорога должна дотянуться: постройка работает только у живой дороги
-      if (NEEDS_ROAD.has(code) && !from && !connected(x, y) && built('road')) return [false, 'Нет дороги — проложи её от сердца города'];
+      if (NEEDS_ROAD.has(code) && !from && !roadOk(x, y) && hasRoads()) return [false, 'Нет дороги — проложи её от сердца города'];
       return [true, ''];
     }
 
