@@ -327,6 +327,7 @@
 .pt-row b{min-width:96px;font:700 15px "PT Serif",Georgia,serif}
 .pt-row span{font-size:14px;color:#5a3414}
 .pt-row .pt-empty{color:#9a8a70}
+.pt-row .pt-q{color:var(--q,#5a3414);font-weight:700}
 .pt-note{font-size:13px;color:#8a6d1f;margin:4px 0 0}
 .cw-tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 90px);padding:8px 14px;border-radius:18px;background:rgba(58,35,19,.9);color:#fff6e6;font-size:13.5px;line-height:1.35;text-align:center;z-index:3;pointer-events:none}
 .cw-act{position:absolute;z-index:4;display:flex;gap:8px;transform:translate(-50%,-100%);pointer-events:auto;animation:cwPop .18s ease-out}
@@ -732,7 +733,7 @@
       $('cwGears').textContent = S.gears;
       const partTotal = (S.parts || []).reduce((a, p) => a + (p.qty || 0), 0);
       const pb = $('cwParts');
-      if (pb) { pb.hidden = !partTotal; pb.innerHTML = `📦 Детали · ${partTotal}`; }
+      if (pb) { pb.hidden = false; pb.innerHTML = partTotal ? `📦 Склад · ${partTotal}` : '📦 Склад'; }
       drawStart();
       const land = $('cwLand');
       const opt = (S.plot_options || [])[0];
@@ -925,16 +926,23 @@
     }
     function openParts() {
       const parts = S.parts || [], cap = S.parts_cap || 12;
+      const QUAL = [null,
+        { c: '#8c8c8c', n: 'Обычная' }, { c: '#4f8a4a', n: 'Хорошая' }, { c: '#3f6d8a', n: 'Редкая' },
+        { c: '#7a4fa3', n: 'Отличная' }, { c: '#c9a227', n: 'Золотая' }];
       const stars = (q) => '★'.repeat(q) + '☆'.repeat(5 - q);
       const NAME = { wheels: 'Колёса', axle: 'Ось', engine: 'Двигатель', body: 'Кузов' };
       const rows = ['wheels', 'axle', 'engine', 'body'].map((k) => {
         const list = parts.filter((p) => p.kind === k).sort((a, b) => b.quality - a.quality);
-        return `<div class="pt-row"><b>${NAME[k]}</b>${list.length ? list.map((p) => `<span>${stars(p.quality)} · ${p.qty} шт</span>`).join('') : '<span class="pt-empty">пока нет</span>'}</div>`;
+        return `<div class="pt-row"><b>${NAME[k]}</b>${list.length
+          ? list.map((p) => `<span class="pt-q" style="--q:${QUAL[p.quality].c}">${stars(p.quality)} ${QUAL[p.quality].n} · ${p.qty} шт</span>`).join('')
+          : '<span class="pt-empty">пока нет</span>'}</div>`;
       }).join('');
       const o = H().overlay(`<div class="city-sheet"><h3>Склад деталей</h3>` +
         `<p>Детали делают рабочие в мастерских. Качество ★ — от числа рабочих, эпохи и мастерства героя.</p>` +
         `<div class="pt-list">${rows}</div>` +
-        `<p class="pt-note">Склад: до ${cap} деталей каждого вида. Установка на машину и настройка — скоро в гараже.</p>` +
+        (parts.length ? '' : `<p class="pt-note">Пока пусто: построй мастерскую и найми жителей — кнопка «👷» в панели здания. Колёса делает мастерская колесника, ось — кузница, двигатель — автозавод, кузов — лесопилка.</p>`) +
+        `<p class="pt-note">Цвет: серая — обычная, зелёная — хорошая, синяя — редкая, фиолетовая — отличная, золотая — лучшая.</p>` +
+        `<p class="pt-note">Склад: до ${cap} деталей каждого вида. Ставить на машину и настраивать — в гараже, вкладка «🛠 Тюнинг».</p>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Хорошо</button></div></div>`);
       o.box.querySelector('.hero-b').onclick = o.close;
     }
