@@ -432,6 +432,26 @@
       }
     };
     const near = (t) => SIDES.some(([dx, dy]) => codeAt(t.x + dx, t.y + dy) === t.c);
+    // ---------- дорожная сеть: что связано с сердцем города (0,0) ----------
+    // Дорога «живая», если она примыкает к сердцу города или к уже живой дороге.
+    // Постройка работает, только если рядом живая дорога (как в Cities: Skylines).
+    function roadNet() {
+      const rs = new Set((S.tiles || []).filter((t) => t.c === 'road' || t.c === 'bridge').map((t) => key(t.x, t.y)));
+      const seen = new Set(), q = [[0, 0]];
+      while (q.length) {
+        const [x, y] = q.pop();
+        for (const [dx, dy] of SIDES) {
+          const k = key(x + dx, y + dy);
+          if (rs.has(k) && !seen.has(k)) { seen.add(k); q.push([x + dx, y + dy]); }
+        }
+      }
+      return seen;
+    }
+    let netCache = null;
+    const net = () => netCache || (netCache = roadNet());
+    const connected = (x, y) => SIDES.some(([dx, dy]) => net().has(key(x + dx, y + dy)));
+    const NEEDS_ROAD = new Set(['house', 'sawmill', 'smithy', 'garden', 'well', 'stall', 'wheelshop', 'watermill', 'windmill', 'ferris', 'lab', 'fountain', 'leonardo', 'garage', 'solar', 'monument', 'fire']);
+
     const income = (t) => { const it = item(t.c); return (it.income || 0) + (it.merge && near(t) ? it.merge : 0); };
     const built = (c) => (S.tiles || []).some((t) => t.c === c);
     // можно ли поставить постройку на клетку (сервер проверит ещё раз)
@@ -442,6 +462,8 @@
       if (it.need === 'on_water') { if (here !== 'water') return [false, 'Мост ставится только на реку']; }
       else if (here) return [false, 'Клетка занята'];
       if (it.need === 'water_adj' && !SIDES.some(([dx, dy]) => wet(codeAt(x + dx, y + dy)))) return [false, 'Нужна река рядом'];
+      // дорога должна дотянуться: постройка работает только у живой дороги
+      if (NEEDS_ROAD.has(code) && !from && !connected(x, y) && built('road')) return [false, 'Нет дороги — проложи её от сердца города']; 
       return [true, ''];
     }
 
