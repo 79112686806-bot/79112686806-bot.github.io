@@ -2,9 +2,12 @@
 // эпоха = сколько блоков курса пройдено (стоянка древних людей → деревня у реки → долина мельниц → мастерская Леонардо →
 // город первых автомобилей → город будущего). С новой эпохой поле становится больше, а дома и «сердце города» перерисовываются.
 // Постройки открываются эпохой или темой курса (первая постройка за тему — подарок), строятся за шестерёнки и раз в день
-// приносят доход (монетки над постройками). Реки, дороги и леса ставятся подряд, мост — только на реку, водяная мельница — у реки;
-// землю можно докупить. Управление как в градостроителях: карту тянуть и приближать (колёсико, два пальца), постройка-«призрак»
-// с ✓ / ✕, перетаскивание. Всё решает сервер: city_state, city_place, city_move, city_sell, city_collect, city_expand.
+// приносят доход (монетки над постройками). Реки, дороги и леса ставятся подряд, мост — только на реку, водяная мельница — у реки.
+// Земля — участками 4×4 (миграция 67): свой участок растёт от сердца города, новый покупается за шестерёнки (city_plot_buy),
+// у каждого участка своя природа — река, озеро, холмы и горы. Дорога «живая», если связана с сердцем города: постройка работает
+// только у живой дороги (как в градостроителях), а на склоне холма строят только у дороги.
+// Управление как в градостроителях: карту тянуть и приближать (колёсико, два пальца), постройка-«призрак»
+// с ✓ / ✕, перетаскивание. Всё решает сервер: city_state, city_place, city_move, city_sell, city_collect, city_plot_buy.
 // Одинаковые клетки рядом срастаются в группы с уровнями (двор → улица → квартал → район и т. п.): больше движения и бонус к доходу.
 // Гонка: race_start (миграция 20261112000049) — трасса по дорогам города, машины из гаража (garage.js грузится по требованию).
 // City.open(el, { sb, onChange, onEarn, guest, onGarage }) — onChange() после трат и сбора (обновить панель наград); onEarn {memo, brain} — где заработать,
@@ -357,7 +360,7 @@
 .ct-glow{animation:ctGlow 2.4s ease-in-out infinite alternate}@keyframes ctGlow{to{opacity:.15}}
 .cw-race{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #9a3a1b;background:#fff3e6;color:#9a3a1b;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(154,58,27,.25)}
 .cw-race[disabled]{opacity:.6;cursor:wait}.cw-gar{border-color:#3f6a32;color:#2f5f2a;background:#eef6e6;box-shadow:0 3px 0 rgba(47,95,42,.25)}
-.city-wrap.racing>svg{cursor:default}.city-wrap.racing .ct-traffic{display:none}.cw-land[hidden]{display:none}.city-wrap.racing .cw-side,.city-wrap.racing #cwAct{display:none}
+.city-wrap.racing>svg{cursor:default}.city-wrap.racing .ct-traffic{display:none}.cw-land[hidden]{display:none}.cw-land.on{background:#dff0d6;box-shadow:0 0 0 3px rgba(63,106,50,.35)}.city-wrap.racing .cw-side,.city-wrap.racing #cwAct{display:none}
 .cw-board{position:absolute;left:10px;bottom:12px;z-index:4;display:grid;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(255,250,238,.94);border:1.5px solid rgba(74,44,20,.3);font-size:12.5px;min-width:150px;pointer-events:none}
 .cw-board div{display:flex;align-items:center;gap:6px}.cw-board i{width:10px;height:10px;border-radius:50%;border:1px solid #4a2c14;flex:none}.cw-board .me{font-weight:700}
 .cw-count{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;font:700 92px/1 "Cormorant Garamond",Georgia,serif;color:#9a3a1b;text-shadow:0 3px 0 #fff6e6}
@@ -407,17 +410,41 @@
     style();
     let S = null, mode = null, cat = 'home', fresh = null, cam = null, busy = false, touched = false, racing = false;
     const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message || 'Ошибка'); return data; };
-    const load = async () => { S = await rpc('city_state'); S.radius = S.radius ?? ERAS[S.era].r; };
+    const load = async () => {
+      S = await rpc('city_state');
+      S.radius = S.radius ?? ERAS[S.era].r;
+      S.plots = Array.isArray(S.plots) ? S.plots : [];
+      S.plot_options = Array.isArray(S.plot_options) ? S.plot_options : [];
+    };
     el.innerHTML = '<p class="note" style="text-align:center;padding:40px 0">Строим город…</p>';
     try { await load(); } catch (e) { el.innerHTML = `<p class="note">Город пока не открылся: ${esc(e.message)}</p>`; return; }
     // первый заход: природа города (река, озеро, холмы, горы) — один раз, на сервере по seed
     try { const land = await rpc('city_make_land'); if (land && land.added > 0) await load(); } catch (e) { /* миграция ещё не применена */ }
     const key = (x, y) => x + ':' + y;
     let occ = {};
-    const index = () => { occ = Object.fromEntries((S.tiles || []).map((t) => [key(t.x, t.y), t])); groups(); };
+    // ---------- участки 4×4 ----------
+    // Мир — не квадрат, а набор купленных участков: участок 0 покрывает клетки -2…1.
+    const hasPlots = () => S.plots.length > 0;
+    const plotOf = (v) => Math.floor((v + 2) / 4);
+    let plotMap = {};                       // "px:py" → 1, собран в index()
+    const plotOwned = (px, py) => !!plotMap[px + ':' + py];
+    const plotRect = (p) => { const x0 = p.px * 4 - 2, y0 = p.py * 4 - 2; return { x0, y0, x1: x0 + 3, y1: y0 + 3 }; };
+    const index = () => {
+      occ = Object.fromEntries((S.tiles || []).map((t) => [key(t.x, t.y), t]));
+      plotMap = Object.fromEntries(S.plots.map((p) => [p.px + ':' + p.py, 1]));
+      netCache = null;
+      groups();
+    };
     const codeAt = (x, y) => (x === 0 && y === 0 ? 'hall' : occ[key(x, y)] ? occ[key(x, y)].c : null);
     const item = (c) => (S.items || []).find((i) => i.code === c) || { code: c, title: c, income: 0 };
-    const inside = (x, y) => Math.abs(x) <= S.radius && Math.abs(y) <= S.radius;
+    const inside = (x, y) => (hasPlots() ? plotOwned(plotOf(x), plotOf(y)) : Math.abs(x) <= S.radius && Math.abs(y) <= S.radius);
+    // клетки, которые рисуем: все купленные участки + один участок тумана вокруг
+    function cellExtent() {
+      if (!hasPlots()) { const R = S.radius + 1; return { x0: -R, x1: R, y0: -R, y1: R }; }
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const p of S.plots) { const r = plotRect(p); x0 = Math.min(x0, r.x0); x1 = Math.max(x1, r.x1); y0 = Math.min(y0, r.y0); y1 = Math.max(y1, r.y1); }
+      return { x0: x0 - 3, x1: x1 + 3, y0: y0 - 3, y1: y1 + 3 };
+    }
     // группы одинаковых соседей (поле, лес, парк, квартал): клетка → { id, n, front }
     let grp = {};
     const groups = () => {
@@ -456,14 +483,17 @@
     const built = (c) => (S.tiles || []).some((t) => t.c === c);
     // можно ли поставить постройку на клетку (сервер проверит ещё раз)
     function canPlace(code, x, y, from) {
-      if (!inside(x, y) || (x === 0 && y === 0)) return [false, 'Это за границей города'];
+      if (x === 0 && y === 0) return [false, 'Здесь сердце города — строить нельзя'];
+      if (!inside(x, y)) return [false, hasPlots() ? 'Это чужая земля — купи участок' : 'Это за границей города'];
       const it = item(code), here = from && from.x === x && from.y === y ? null : codeAt(x, y);
       if (it.once && !from && built(code)) return [false, 'Особое здание уже стоит в городе'];
       if (it.need === 'on_water') { if (here !== 'water') return [false, 'Мост ставится только на реку']; }
-      else if (here) return [false, 'Клетка занята'];
+      else if (here && here !== 'hill') return [false, 'Клетка занята'];
       if (it.need === 'water_adj' && !SIDES.some(([dx, dy]) => wet(codeAt(x + dx, y + dy)))) return [false, 'Нужна река рядом'];
+      // склон: строят только там, куда дотянулась дорога
+      if (here === 'hill' && !from && !PAINT.has(code) && !connected(x, y)) return [false, 'На склоне строят у дороги — проложи дорогу рядом'];
       // дорога должна дотянуться: постройка работает только у живой дороги
-      if (NEEDS_ROAD.has(code) && !from && !connected(x, y) && built('road')) return [false, 'Нет дороги — проложи её от сердца города']; 
+      if (NEEDS_ROAD.has(code) && !from && !connected(x, y) && built('road')) return [false, 'Нет дороги — проложи её от сердца города'];
       return [true, ''];
     }
 
@@ -476,10 +506,15 @@
     const wrap = $('cwWrap'), svg = $('cwSvg'), world = $('cwWorld'), ghost = $('cwGhost');
 
     // ---------- камера: перетаскивание, колёсико, два пальца ----------
-    const bounds = () => { const R = S.radius + 1; return { w: (R + 0.5) * TW, top: -R * TH - 90, bot: (R + 0.5) * TH }; };
+    const bounds = () => {
+      if (!hasPlots()) { const R = S.radius + 1; return { w: (R + 0.5) * TW, top: -R * TH - 90, bot: (R + 0.5) * TH }; }
+      const b = cellExtent();
+      const L = (b.x0 - b.y1) * TW / 2, Rr = (b.x1 - b.y0) * TW / 2, T = (b.x0 + b.y0) * TH / 2, Bt = (b.x1 + b.y1) * TH / 2;
+      return { w: Math.max(320, (Rr - L) / 2), top: T - 90, bot: Bt + 30 };
+    };
     function fit() {
       const b = bounds(), W = wrap.clientWidth || 600, Hh = wrap.clientHeight || 400;
-      const s = Math.min(W / (2 * b.w), Hh / (b.bot - b.top)) * (W < 600 ? 1.5 : 1.05);
+      const s = Math.min(W / (2 * b.w), Hh / (b.bot - b.top)) * (W < 600 ? 1.5 : hasPlots() ? 1.3 : 1.05);
       cam = { x: 0, y: (b.top + b.bot) / 2 + 10, s };
     }
     function applyCam() {
@@ -522,10 +557,10 @@
     }
     function drawWorld() {
       index();
-      const era = S.era, E = ERAS[era], R = S.radius, cells = [], N = R + 1;
-      for (let y = -N; y <= N; y++) for (let x = -N; x <= N; x++) cells.push([x, y]);
+      const era = S.era, E = ERAS[era], cells = [], PX = cellExtent();
+      for (let y = PX.y0; y <= PX.y1; y++) for (let x = PX.x0; x <= PX.x1; x++) cells.push([x, y]);
       cells.sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || a[0] - b[0]);
-      let ground = '', groundLive = '', fog = '', bubbles = '', budget = LIFE_MAX;
+      let ground = '', groundLive = '', fog = '', bubbles = '', brd = '', budget = LIFE_MAX;
       const take = () => budget-- > 0;
       const rows = {}, rowLive = {};
       const okMark = mode && (mode.kind === 'build' || mode.kind === 'move') ? mode.code : null;
@@ -533,30 +568,47 @@
         const [sx, sy] = scr(x, y), rr = rnd(x * 73856093 ^ y * 19349663), d = x + y;
         rows[d] ??= ''; rowLive[d] ??= '';
         if (!inside(x, y)) {
-          ground += `<g transform="translate(${sx} ${sy})">${flat(1, E.wild, ' stroke-width=".5" opacity=".85"')}</g>`;
-          if (rr() > 0.45) rows[d] += `<g transform="translate(${sx + Math.round(rr() * 10 - 5)} ${sy})" opacity=".85">${ART.tree(era, rr())}</g>`;
-          fog += `<ellipse cx="${sx}" cy="${sy - 6}" rx="40" ry="20" fill="#f5ead2" opacity=".55"/>`;
+          // чужая земля: темнее и в тумане — своя видна сразу
+          ground += `<g transform="translate(${sx} ${sy})">${flat(1, E.wild, ' stroke-width=".5" opacity=".85"')}${flat(1, '#3a2b12', ' opacity=".12" stroke="none"')}</g>`;
+          if (rr() > 0.52) rows[d] += `<g transform="translate(${sx + Math.round(rr() * 10 - 5)} ${sy})" opacity=".8">${ART.tree(era, rr())}</g>`;
+          fog += `<ellipse cx="${sx}" cy="${sy - 6}" rx="42" ry="21" fill="#f5ead2" opacity=".66"/>`;
           continue;
         }
         const code = codeAt(x, y), nb = (dx, dy) => codeAt(x + dx, y + dy);
         ground += `<g transform="translate(${sx} ${sy})">${flat(1, (x + y) & 1 ? E.ground[0] : E.ground[1], ' stroke-width=".5" stroke-opacity=".3"')}`
           + (!code && rr() > 0.7 ? `<path d="M${Math.round(rr() * 20 - 10)} 2c0-4-2-6-3-7M${Math.round(rr() * 20 - 10)} 4c0-5 1-8 2-9" fill="none" stroke="${INK2}" stroke-width=".9" opacity=".55"/>` : '')
           + (okMark && canPlace(okMark, x, y, mode.from)[0] ? '<path d="M-30 0L0 15L30 0L0-15z" fill="#7eaa62" fill-opacity=".22" stroke="#3f6a32" stroke-opacity=".5" stroke-width="1"/>' : '') + '</g>';
-        if (!code || !ART[code]) continue;
+        if (code === 'hill') ground += `<g transform="translate(${sx} ${sy})" opacity=".9">${ART.hill(era, rr())}</g>`;
+        if (!code || !ART[code] || code === 'hill') continue;
         const k = key(x, y), sel = mode && mode.kind === 'sel' && mode.x === x && mode.y === y, hide = mode && mode.kind === 'move' && mode.from.x === x && mode.from.y === y;
         const g = `<g class="ct-b${fresh === k ? ' new' : ''}${sel ? ' sel' : ''}${hide ? ' hide' : ''}" data-x="${x}" data-y="${y}" transform="translate(${sx} ${sy})"><g class="ct-in">${ART[code](era, rr(), nb, grp[k] && { n: grp[k].n, front: grp[k].front === k })}${grp[k] ? life(code, era, lvl(grp[k].n), SIDES.filter(([dx, dy]) => nb(dx, dy) === code), grp[k].front === k, rr, take, nb) : ''}</g>${code === 'house' || code === 'hall' ? walkers(code === 'hall' ? 2 : 1, rr) : ''}${fresh === k ? `<g class="ct-puff">${[[-20, -4], [20, -4], [-12, 8], [14, 8]].map(([dx, dy]) => `<circle r="5" style="--x:${dx}px;--y:${dy}px"/>`).join('')}</g>` : ''}</g>`;
         const live = sel || hide || fresh === k;
         if (FLAT.has(code)) { if (live) groundLive += g; else ground += g; } else if (live) rowLive[d] += g; else rows[d] += g;
         if (S.ready > 0 && occ[k] && income(occ[k])) bubbles += `<g class="ct-bub" data-bub="1" transform="translate(${sx} ${sy - 62})"><g>${coin}<path d="M0 11l-4 6h8z" fill="#e3b341" stroke="${INK}" stroke-width="1.2"/></g></g>`;
       }
-      // табличка на краю тумана: здесь можно расширить город
-      const sign = S.expand_price ? (() => { const [sx, sy] = scr(N, N); return `<g class="ct-sign" data-sign="1" transform="translate(${sx} ${sy - 4})"><path d="M0 0v-30" stroke="${INK}" stroke-width="2.4"/><path d="M-30-52h60v22h-60z" fill="#eef6e6" stroke="#3f6a32" stroke-width="1.6"/><text y="-37" text-anchor="middle" font-family="PT Serif,Georgia,serif" font-weight="700" font-size="11" fill="#2f5f2a">+ земля</text></g>`; })() : '';
+      // границы участков: пунктир по краю своей земли
+      if (hasPlots()) for (const p of S.plots) {
+        const r = plotRect(p), ln = (a, b, nx, ny) => plotOwned(nx, ny) ? '' :
+          `<path d="M${P(scr(a[0], a[1]))}L${P(scr(b[0], b[1]))}" stroke="#6b5a2a" stroke-opacity=".7" stroke-width="1.8" stroke-dasharray="9 5" stroke-linecap="round"/>`;
+        brd += ln([r.x0 - 0.5, r.y0 - 0.5], [r.x1 + 0.5, r.y0 - 0.5], p.px, p.py - 1)
+          + ln([r.x1 + 0.5, r.y1 + 0.5], [r.x0 - 0.5, r.y1 + 0.5], p.px, p.py + 1)
+          + ln([r.x0 - 0.5, r.y0 - 0.5], [r.x0 - 0.5, r.y1 + 0.5], p.px - 1, p.py)
+          + ln([r.x1 + 0.5, r.y1 + 0.5], [r.x1 + 0.5, r.y0 - 0.5], p.px + 1, p.py);
+      }
+      // ценники: рядом с городом продаются участки — нажми на подсвеченную землю
+      let plq = '';
+      for (const o of (S.plot_options || []).slice().sort((a, b) => a.price - b.price).slice(0, 4)) {
+        const r = plotRect({ px: o.px, py: o.py }), [sx, sy] = scr((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
+        plq += `<g class="ct-for" transform="translate(${sx} ${sy - 10})"><path d="M0 6v-36" stroke="${INK}" stroke-width="2.2"/><path d="M-42-58h84v24h-84z" fill="#fff8ea" stroke="#8a6d1f" stroke-width="1.6"/><text y="-41" text-anchor="middle" font-family="PT Serif,Georgia,serif" font-weight="700" font-size="12" fill="#5a3414">＋ участок ${o.price} ⚙</text></g>`;
+      }
       // рамка картинок: весь город с туманом и самыми высокими постройками
-      const B = [-(2 * N + 2) * 32, -(2 * N + 1) * 16 - 120, (2 * N + 2) * 64, (4 * N + 2) * 16 + 160];
+      const L = (PX.x0 - PX.y1) * TW / 2 - 90, Rr = (PX.x1 - PX.y0) * TW / 2 + 90;
+      const T = (PX.x0 + PX.y0) * TH / 2 - 150, Bt = (PX.x1 + PX.y1) * TH / 2 + 70;
+      const B = [L, T, Rr - L, Bt - T];
       const urls = [], my = ++drawN;
       const html = layer(ground, B, urls) + groundLive
         + Object.keys(rows).map(Number).sort((a, b) => a - b).map((d) => layer(rows[d], B, urls) + rowLive[d]).join('')
-        + `<g pointer-events="none">${layer(fog, B, urls)}</g>` + sign + bubbles;
+        + `<g pointer-events="none">${layer(fog, B, urls)}</g>` + brd + plq + bubbles;
       fresh = null;
       // картинки готовим заранее — город меняется без мигания
       Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); })).then(() => {
@@ -576,6 +628,14 @@
       return [x, y];
     }
     function drawGhost() {
+      if (mode && mode.kind === 'plot') {
+        // подсвечиваем землю, которую можно купить: ромб участка и цена
+        ghost.innerHTML = (S.plot_options || []).map((o) => {
+          const r = plotRect(o), q = [[r.x0 - 0.5, r.y0 - 0.5], [r.x1 + 0.5, r.y0 - 0.5], [r.x1 + 0.5, r.y1 + 0.5], [r.x0 - 0.5, r.y1 + 0.5]].map(([x, y]) => P(scr(x, y)));
+          return `<path d="M${q.join('L')}z" fill="#7eaa62" fill-opacity=".18" stroke="#3f6a32" stroke-width="2" stroke-dasharray="8 6" pointer-events="none"/>`;
+        }).join('');
+        return;
+      }
       if (!mode || (mode.kind !== 'build' && mode.kind !== 'move') || mode.x == null) { ghost.innerHTML = ''; return; }
       const [sx, sy] = scr(mode.x, mode.y), [ok] = canPlace(mode.code, mode.x, mode.y, mode.from);
       const nb = (dx, dy) => codeAt(mode.x + dx, mode.y + dy);
@@ -617,7 +677,11 @@
       const pop = (S.tiles || []).reduce((a, t) => a + (item(t.c).pop || 0) + (t.c === 'house' && near(t) ? 1 : 0), 0) + 4;
       $('cwEra').textContent = E.name; $('cwPop').textContent = pop; $('cwGears').textContent = S.gears;
       drawStart();
-      const land = $('cwLand'); land.hidden = !S.expand_price; land.innerHTML = `＋ Земля · ${S.expand_price} ⚙`;
+      const land = $('cwLand');
+      const opt = (S.plot_options || [])[0];
+      land.hidden = !opt;
+      land.innerHTML = opt ? `＋ Участок · от ${opt.price} ⚙` : '';
+      land.classList.toggle('on', !!(mode && mode.kind === 'plot'));
       $('cwNext').innerHTML = guest && nx ? `🔒<span>Новая эпоха — <b>${esc(nx.name)}</b> — открывается на курсе: каждый пройденный блок перестраивает город. <a href="/programmy/">Выбрать курс →</a></span>`
         : nx ? `⏳<span>Новая эпоха — <b>${esc(nx.name)}</b>: ${S.next_hint ? 'пройди ' + esc(S.next_hint) : 'пройди следующий блок курса'}. Город вырастет и перестроится.</span>${S.next_total ? `<span class="bar" style="--p:${Math.round((100 * S.next_done) / S.next_total)}%"><i></i></span>` : ''}` : '🏆<span>Ты построил <b>город будущего</b>! Украшай его дальше.</span>';
     }
@@ -673,7 +737,8 @@
     // ближайшая к центру экрана клетка, куда можно поставить
     function bestCell(code) {
       const r = wrap.getBoundingClientRect(), [cx, cy] = cellAt(r.left + r.width / 2, r.top + r.height / 2); let best = null;
-      for (let d = 0; d <= 2 * S.radius && !best; d++) for (let x = cx - d; x <= cx + d && !best; x++) for (let y = cy - d; y <= cy + d && !best; y++)
+      const b = cellExtent(), lim = 2 * Math.max(Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1));
+      for (let d = 0; d <= lim && !best; d++) for (let x = cx - d; x <= cx + d && !best; x++) for (let y = cy - d; y <= cy + d && !best; y++)
         if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) === d && canPlace(code, x, y)[0]) best = [x, y];
       return best || [cx, cy];
     }
@@ -702,7 +767,8 @@
       const it = item(code);
       const ok = await act('city_place', { p_code: code, p_x: x, p_y: y }, () => {
         if (!it.free) S.gears -= it.price; else it.free = false;
-        if (it.need === 'on_water') occ[key(x, y)].c = code; else S.tiles.push({ x, y, c: code });
+        const t = occ[key(x, y)];
+        if (it.need === 'on_water' || (t && t.c === 'hill')) { t.c = code; delete t.r; delete t.m; } else S.tiles.push({ x, y, c: code });
         H().ding(true);
       });
       const g = ok && grp[key(x, y)];
@@ -729,13 +795,30 @@
       } catch (e) { toast(`<h3>Не получилось</h3><p>${esc(e.message)}</p>`); }
       busy = false;
     }
-    function expand() {
-      if (!S.expand_price) return;
-      if (S.gears < S.expand_price) return poor(`<h3>Больше земли</h3><p>Новый ряд клеток стоит <b>${S.expand_price} ⚙</b>, а у тебя ${S.gears}. Заработай шестерёнки: победа в Мемо — до 14 ⚙, задачка — 2 ⚙.</p>`);
-      const o = H().overlay(`<div class="city-sheet"><h3>Больше земли</h3><p>Город станет шире на один ряд клеток со всех сторон. Стоит <b>${S.expand_price} ⚙</b>, у тебя ${S.gears} ⚙.</p><div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main" data-a="y"${S.gears < S.expand_price ? ' disabled' : ''}>Расширить</button><button type="button" class="hero-b" data-a="n">Не сейчас</button></div></div>`);
-      o.box.addEventListener('click', async (e) => {
-        const b = e.target.closest('[data-a]'); if (!b) return; o.close();
-        if (b.dataset.a === 'y' && await act('city_expand', {})) { H().ding(true); fit(); applyCam(); tip('Город стал больше! Новые клетки — у края.'); setTimeout(() => tip(''), 2600); }
+    // ---------- земля: участки 4×4 ----------
+    const plotOption = (px, py) => (S.plot_options || []).find((o) => o.px === px && o.py === py);
+    function startPlot() {
+      if (racing) return;
+      if (!(S.plot_options || []).length) return tip('Дальше город пока не растёт — строй на своей земле.');
+      if (mode && mode.kind === 'plot') return cancel();
+      mode = { kind: 'plot' };
+      tip('Земля — участками 4×4. Нажми на подсвеченную землю с ценником и купи её.');
+      redraw(); drawCards();
+    }
+    function buyPlot(o) {
+      if (!o) return;
+      if (S.gears < o.price) return poor(`<h3>Новый участок</h3><p>Участок 4×4 стоит <b>${o.price} ⚙</b>, а у тебя ${S.gears}. Заработай шестерёнки: победа в Мемо — до 14 ⚙, задачка — 2 ⚙.</p>`);
+      const d = H().overlay(`<div class="city-sheet"><h3>Новый участок</h3><p>Четыре на четыре клетки рядом с городом: со своей рекой, холмами и, может быть, горами. Стоит <b>${o.price} ⚙</b>, у тебя ${S.gears} ⚙.</p><div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main" data-a="y">Купить участок</button><button type="button" class="hero-b" data-a="n">Не сейчас</button></div></div>`);
+      d.box.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-a]'); if (!btn) return; d.close();
+        if (btn.dataset.a !== 'y') return;
+        if (await act('city_plot_buy', { p_px: o.px, p_py: o.py })) {
+          H().ding(true); mode = null;
+          if (!touched) fit();
+          applyCam(); drawGhost(); drawCards();
+          tip('Земля твоя! Проложи дорогу и строй.');
+          setTimeout(() => tip(''), 3200);
+        }
       });
     }
 
@@ -753,7 +836,9 @@
         for (const t of (ends.length ? ends : roads).slice(0, 8)) { seen.clear(); seen.add(key(t.x, t.y)); dfs(t.x, t.y, [[t.x, t.y]]); }
       }
       if (best.length >= 2) return { pts: best.map(([x, y]) => scr(x, y)), loop: false };
-      const N = S.radius + 1, c = [];
+      // кольцо вокруг города — по краю купленной земли (или поля эпохи, если участков ещё нет)
+      const N = hasPlots() ? 4 * Math.max(...S.plots.map((p) => Math.max(Math.abs(p.px), Math.abs(p.py)))) + 2 : S.radius + 1;
+      const c = [];
       for (let x = -N; x < N; x++) c.push([x, -N]); for (let y = -N; y < N; y++) c.push([N, y]); for (let x = N; x > -N; x--) c.push([x, N]); for (let y = N; y > -N; y--) c.push([-N, y]);
       return { pts: c.map(([x, y]) => scr(x, y)), loop: true };
     }
@@ -848,7 +933,12 @@
       const hit = document.elementFromPoint(cx, cy), [x, y] = cellAt(cx, cy);
       if (racing) return;
       if (hit && hit.closest('[data-bub]')) return collect();
-      if (hit && hit.closest('[data-sign]') && !mode) return expand();
+      // клик по чужой земле: рядом продаются участки 4×4
+      if (!inside(x, y)) {
+        if (mode && mode.kind !== 'plot') return tip('Это чужая земля — купи участок рядом с городом.');
+        const o = plotOption(plotOf(x), plotOf(y));
+        return o ? buyPlot(o) : tip('Это чужая земля — купи участок рядом с городом.');
+      }
       if (mode && mode.kind === 'build' && mode.paint) {
         if (!canPlace(mode.code, x, y)[0]) return tip(canPlace(mode.code, x, y)[1] + '. Выбери зелёную клетку.');
         const it = item(mode.code); if (!it.free && it.price > S.gears) { cancel(); return poor(`<h3>Шестерёнки закончились</h3><p>Нужно ${it.price} ⚙. Заработай их прямо сейчас: победа в Мемо — до 14 ⚙, задачка — 2 ⚙.</p>`); }
@@ -865,7 +955,7 @@
     wrap.addEventListener('click', (e) => {
       const z = e.target.closest('[data-z]');
       if (z) { if (z.dataset.z === '0') fit(), applyCam(); else zoomAt(z.dataset.z === '1' ? 1.3 : 1 / 1.3); return; }
-      if (e.target.closest('#cwLand')) return expand();
+      if (e.target.closest('#cwLand')) return startPlot();
       if (e.target.closest('#cwRace')) return race();
       if (e.target.closest('#cwGarage')) return onGarage();
       const a = e.target.closest('[data-a]'); if (!a) return;
@@ -889,7 +979,7 @@
 
     fit(); applyCam(); redraw(); drawCards();
     // отладочная ручка: посмотреть состояние и перерисовать (используется в проверках, не в интерфейсе)
-    window.City.last = { state: () => S, redraw: () => { redraw(); drawCards(); }, drawHud: () => drawHud() };
+    window.City.last = { state: () => S, redraw: () => { redraw(); drawCards(); }, drawHud: () => drawHud(), canPlace: (c, x, y) => canPlace(c, x, y) };
     if (S.ready > 0) tip('Над постройками — доход. Нажми на монетку, чтобы собрать!');
     // новая эпоха: праздник «было → стало» (видно один раз)
     let seen = -1; try { seen = +(localStorage.getItem('cityEra') ?? -1); } catch (e) {}
