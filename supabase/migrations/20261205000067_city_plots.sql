@@ -362,6 +362,7 @@ begin
     'radius', r,
     'plots', plots,
     'plot_options', opts,
+    'admin', public.is_admin(),
     'expand_price', null,
     'gears', coalesce((select gears from public.hero where user_id = uid), 0),
     'tiles', c.tiles,

@@ -360,7 +360,7 @@
 .ct-glow{animation:ctGlow 2.4s ease-in-out infinite alternate}@keyframes ctGlow{to{opacity:.15}}
 .cw-race{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #9a3a1b;background:#fff3e6;color:#9a3a1b;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(154,58,27,.25)}
 .cw-race[disabled]{opacity:.6;cursor:wait}.cw-gar{border-color:#3f6a32;color:#2f5f2a;background:#eef6e6;box-shadow:0 3px 0 rgba(47,95,42,.25)}
-.city-wrap.racing>svg{cursor:default}.city-wrap.racing .ct-traffic{display:none}.cw-land[hidden]{display:none}.cw-land.on{background:#dff0d6;box-shadow:0 0 0 3px rgba(63,106,50,.35)}.city-wrap.racing .cw-side,.city-wrap.racing #cwAct{display:none}
+.city-wrap.racing>svg{cursor:default}.city-wrap.racing .ct-traffic{display:none}.cw-land[hidden]{display:none}.cw-land.on{background:#dff0d6;box-shadow:0 0 0 3px rgba(63,106,50,.35)}.cw-reset[hidden]{display:none}.cw-reset{pointer-events:auto;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:20px;border:1.5px dashed rgba(154,58,27,.55);background:rgba(255,248,230,.8);color:#9a3a1b;font:700 13px "PT Serif",Georgia,serif;cursor:pointer}.city-wrap.racing .cw-side,.city-wrap.racing #cwAct{display:none}
 .cw-board{position:absolute;left:10px;bottom:12px;z-index:4;display:grid;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(255,250,238,.94);border:1.5px solid rgba(74,44,20,.3);font-size:12.5px;min-width:150px;pointer-events:none}
 .cw-board div{display:flex;align-items:center;gap:6px}.cw-board i{width:10px;height:10px;border-radius:50%;border:1px solid #4a2c14;flex:none}.cw-board .me{font-weight:700}
 .cw-count{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;font:700 92px/1 "Cormorant Garamond",Georgia,serif;color:#9a3a1b;text-shadow:0 3px 0 #fff6e6}
@@ -505,7 +505,7 @@
 
     // ---------- разметка: шапка, поле, панель построек ----------
     el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
-      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-land" id="cwLand" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}</div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
+      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-land" id="cwLand" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
       + `<div class="cw-side"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button><button type="button" data-z="0" aria-label="Показать весь город" style="font-size:17px">⌂</button></div><div id="cwAct"></div><div class="cw-tip" id="cwTip" hidden></div></div>`
       + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div></div>`;
     const $ = (id) => el.querySelector('#' + id);
@@ -688,6 +688,7 @@
       land.hidden = !opt;
       land.innerHTML = opt ? `＋ Участок · от ${opt.price} ⚙` : '';
       land.classList.toggle('on', !!(mode && mode.kind === 'plot'));
+      const rst = $('cwReset'); if (rst) rst.hidden = !S.admin;
       $('cwNext').innerHTML = guest && nx ? `🔒<span>Новая эпоха — <b>${esc(nx.name)}</b> — открывается на курсе: каждый пройденный блок перестраивает город. <a href="/programmy/">Выбрать курс →</a></span>`
         : nx ? `⏳<span>Новая эпоха — <b>${esc(nx.name)}</b>: ${S.next_hint ? 'пройди ' + esc(S.next_hint) : 'пройди следующий блок курса'}. Город вырастет и перестроится.</span>${S.next_total ? `<span class="bar" style="--p:${Math.round((100 * S.next_done) / S.next_total)}%"><i></i></span>` : ''}` : '🏆<span>Ты построил <b>город будущего</b>! Украшай его дальше.</span>';
     }
@@ -828,6 +829,28 @@
       });
     }
 
+    // ---------- пересоздать город (только админ): постройки, природа, участки и шаги первого вечера ----------
+    async function resetCity() {
+      if (racing || busy) return;
+      const d = H().overlay(`<div class="city-sheet"><h3>Пересоздать город?</h3><p>Сбросятся все постройки, природа, участки земли и шаги «Первого вечера». Шестерёнки, гараж и прогресс курса останутся.</p><p style="font-size:13px;color:#8a6d1f">Это действие не отменить.</p><div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main" data-a="y">Пересоздать</button><button type="button" class="hero-b" data-a="n">Не сейчас</button></div></div>`);
+      d.box.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-a]'); if (!b) return; d.close();
+        if (b.dataset.a !== 'y') return;
+        busy = true;
+        try {
+          await rpc('city_reset');
+          claimed.clear(); collectedOnce = false; mode = null; touched = false;
+          await load();
+          try { const land = await rpc('city_make_land'); if (land && land.added > 0) await load(); } catch (err) { /* миграция ещё не применена */ }
+          try { localStorage.setItem('cityEra', S.era); } catch (err) {}
+          fit(); applyCam(); redraw(); drawCards(); onChange && onChange();
+          tip('Город пересоздан — строй заново!');
+          setTimeout(() => tip(''), 3200);
+        } catch (err) { toast(`<h3>Не получилось</h3><p>${esc(err.message)}</p>`); }
+        busy = false;
+      });
+    }
+
     // ---------- гонка: трасса по дорогам города (или кольцо вокруг), время каждой машины посчитал сервер ----------
     const isRoad = (x, y) => ['road', 'bridge'].includes(codeAt(x, y));
     function trackCells(ring) {
@@ -962,6 +985,7 @@
       const z = e.target.closest('[data-z]');
       if (z) { if (z.dataset.z === '0') fit(), applyCam(); else zoomAt(z.dataset.z === '1' ? 1.3 : 1 / 1.3); return; }
       if (e.target.closest('#cwLand')) return startPlot();
+      if (e.target.closest('#cwReset')) return resetCity();
       if (e.target.closest('#cwRace')) return race();
       if (e.target.closest('#cwGarage')) return onGarage();
       const a = e.target.closest('[data-a]'); if (!a) return;
