@@ -24,6 +24,24 @@
   const st = `stroke="${INK}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"`;
   const TW = 64, TH = 32;                                   // клетка в изометрии
   const scr = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
+  // ---------- детали из мастерских: иконки и цвет качества ----------
+  const PART_QUAL = [null,
+    { c: '#8c8c8c', n: 'Обычная' }, { c: '#4f8a4a', n: 'Хорошая' }, { c: '#3f6d8a', n: 'Редкая' },
+    { c: '#7a4fa3', n: 'Отличная' }, { c: '#c9a227', n: 'Золотая' }];
+  const PART_NAME = { wheels: 'Колёса', axle: 'Ось', engine: 'Двигатель', body: 'Кузов' };
+  const partStars = (q) => '★'.repeat(q) + '☆'.repeat(5 - q);
+  const partIcon = (kind, q, size = 26) => {
+    const c = (PART_QUAL[q] || PART_QUAL[1]).c;
+    const art = {
+      wheels: '<circle cx="12" cy="12" r="7.4" fill="#f6ecd8"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#4a2c14" stroke-width="2.2"/>'
+        + Array.from({ length: 6 }, (_, i) => { const a = (i * Math.PI) / 3; return `<path d="M12 12L${(12 + 5.2 * Math.cos(a)).toFixed(1)} ${(12 + 5.2 * Math.sin(a)).toFixed(1)}" stroke="#4a2c14" stroke-width="1.1"/>`; }).join('')
+        + '<circle cx="12" cy="12" r="2" fill="#4a2c14"/>',
+      axle: '<path d="M3 12h18" stroke="#4a2c14" stroke-width="3" stroke-linecap="round"/><circle cx="5" cy="12" r="3.2" fill="#e3d2ae" stroke="#4a2c14" stroke-width="1.4"/><circle cx="19" cy="12" r="3.2" fill="#e3d2ae" stroke="#4a2c14" stroke-width="1.4"/>',
+      engine: '<rect x="4" y="8" width="13" height="9" rx="2" fill="#d9c4a0" stroke="#4a2c14" stroke-width="1.6"/><path d="M17 10h3v5h-3" fill="none" stroke="#4a2c14" stroke-width="1.4"/><path d="M8 8V5M13 8V5" stroke="#4a2c14" stroke-width="1.4"/>',
+      body: '<path d="M3 16l2-5h5l2-3h5l4 6v2H3z" fill="#d9c4a0" stroke="#4a2c14" stroke-width="1.4"/><circle cx="8" cy="17" r="1.6" fill="#4a2c14"/><circle cx="17" cy="17" r="1.6" fill="#4a2c14"/>',
+    }[kind] || '';
+    return `<svg class="part-ico" viewBox="0 0 24 24" width="${size}" height="${size}" style="--glow:${c}" aria-hidden="true">${art}</svg>`;
+  };
 
   // эпохи: название, цвет земли, размер поля (радиус от центра)
   const ERAS = [
@@ -328,6 +346,11 @@
 .pt-row span{font-size:14px;color:#5a3414}
 .pt-row .pt-empty{color:#9a8a70}
 .pt-row .pt-q{color:var(--q,#5a3414);font-weight:700}
+.part-ico{display:inline-block;vertical-align:middle;filter:drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 1px var(--glow))}
+.pt-q .part-ico{margin-right:5px}
+.ct-partbub{cursor:pointer}
+.ct-part-pulse{animation:partPulse 2.2s ease-in-out infinite}
+@keyframes partPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .pt-note{font-size:13px;color:#8a6d1f;margin:4px 0 0}
 .cw-tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 90px);padding:8px 14px;border-radius:18px;background:rgba(58,35,19,.9);color:#fff6e6;font-size:13.5px;line-height:1.35;text-align:center;z-index:3;pointer-events:none}
 .cw-act{position:absolute;z-index:4;display:flex;gap:8px;transform:translate(-50%,-100%);pointer-events:auto;animation:cwPop .18s ease-out}
@@ -417,7 +440,7 @@
 
   async function open(el, { sb, onChange, onEarn, guest, onGarage }) {
     style();
-    let S = null, mode = null, cat = 'home', fresh = null, cam = null, busy = false, touched = false, racing = false, made = null;
+    let S = null, mode = null, cat = 'home', fresh = null, cam = null, busy = false, touched = false, racing = false;
     const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message || 'Ошибка'); return data; };
     const load = async () => {
       S = await rpc('city_state');
@@ -431,8 +454,6 @@
     try { await load(); } catch (e) { el.innerHTML = `<p class="note">Город пока не открылся: ${esc(e.message)}</p>`; return; }
     // первый заход: природа города (река, озеро, холмы, горы) — один раз, на сервере по seed
     try { const land = await rpc('city_make_land'); if (land && land.added > 0) await load(); } catch (e) { /* миграция ещё не применена */ }
-    // мастера работали, пока город был закрыт
-    try { const pr = await rpc('city_produce'); if (pr && pr.produced > 0) { await load(); made = pr; } } catch (e) { /* миграция ещё не применена */ }
     const key = (x, y) => x + ':' + y;
     let occ = {};
     // ---------- участки 4×4 ----------
@@ -626,6 +647,17 @@
           + ln([r.x0 - 0.5, r.y0 - 0.5], [r.x0 - 0.5, r.y1 + 0.5], p.px - 1, p.py)
           + ln([r.x1 + 0.5, r.y1 + 0.5], [r.x1 + 0.5, r.y0 - 0.5], p.px + 1, p.py);
       }
+      // готовые детали: забери их с постройки (значок с иконкой и свечением по качеству)
+      let partBub = '';
+      for (const j of (S.jobs || [])) {
+        if (!(j.pending > 0)) continue;
+        const [sx, sy] = scr(j.x, j.y);
+        partBub += `<g class="ct-partbub" data-part="${j.x}:${j.y}" transform="translate(${sx} ${sy - 74})"><g class="ct-part-pulse">`
+          + `<circle r="18" fill="#fff8ea" stroke="${(PART_QUAL[j.quality] || PART_QUAL[1]).c}" stroke-width="2.4" opacity=".96"/>`
+          + `<g transform="translate(-13 -13)">${partIcon(j.kind, j.quality, 26)}</g>`
+          + `<circle cx="15" cy="-14" r="9" fill="#fff8ea" stroke="#8a6d1f" stroke-width="1.4"/>`
+          + `<text x="15" y="-10" text-anchor="middle" font-size="11" font-weight="700" fill="#5a3414">${j.pending}</text></g></g>`;
+      }
       // рамка картинок: весь город с туманом и самыми высокими постройками
       const L = (PX.x0 - PX.y1) * TW / 2 - 90, Rr = (PX.x1 - PX.y0) * TW / 2 + 90;
       const T = (PX.x0 + PX.y0) * TH / 2 - 150, Bt = (PX.x1 + PX.y1) * TH / 2 + 70;
@@ -633,7 +665,7 @@
       const urls = [], my = ++drawN;
       const html = layer(ground, B, urls) + groundLive
         + Object.keys(rows).map(Number).sort((a, b) => a - b).map((d) => layer(rows[d], B, urls) + rowLive[d]).join('')
-        + `<g pointer-events="none">${layer(fog, B, urls)}</g>` + brd + bubbles;
+        + `<g pointer-events="none">${layer(fog, B, urls)}</g>` + brd + partBub + bubbles;
       fresh = null;
       // картинки готовим заранее — город меняется без мигания
       Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); })).then(() => {
@@ -903,6 +935,29 @@
       });
     }
 
+    // ---------- забрать готовые детали с постройки ----------
+    const localSeen = (k) => { try { return !!localStorage.getItem('city:' + k); } catch (e) { return true; } };
+    const localMark = (k) => { try { localStorage.setItem('city:' + k, '1'); } catch (e) {} };
+    const congrats = (html) => { const o = H().overlay(`<div class="city-sheet"><div class="hero-bits">${H().bits()}</div>${html}<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Здорово!</button></div></div>`); o.box.querySelector('.hero-b').onclick = o.close; H().ding(true); };
+    async function collectPart(x, y) {
+      if (busy) return;
+      try {
+        const r = await rpc('city_collect_part', { p_x: x, p_y: y });
+        H().ding(true);
+        const name = PART_NAME[r.kind] || 'деталь';
+        await load(); redraw(); drawCards(); onChange && onChange();
+        tip(`Собрал: ${name} ${partStars(r.quality)} · ${r.qty} шт`);
+        setTimeout(() => tip(''), 3400);
+        if (!localSeen('partFirst')) {
+          localMark('partFirst');
+          congrats(`<h3>Первая деталь!</h3><p>${name} ${partStars(r.quality)} — теперь её можно поставить на машину в гараже, вкладка «🛠 Тюнинг».</p>`);
+        } else if (r.quality === 5 && !localSeen('partGold')) {
+          localMark('partGold');
+          congrats(`<h3>Золотая деталь!</h3><p>${name} ★★★★★ — лучшая. Скорее в гараж!</p>`);
+        }
+      } catch (e) { tip(e.message); }
+    }
+
     // ---------- жители и мастерские ----------
     function openWorkers(x, y) {
       const j = jobAt(x, y), w = j ? j.workers : 0;
@@ -912,7 +967,9 @@
       const o = H().overlay(`<div class="city-sheet"><h3>${esc(item(code).title)}</h3>` +
         `<p>Здесь делают: <b>${esc(kind.toLowerCase())}</b>. Деталь — каждые 4 минуты, даже когда город закрыт.</p>` +
         `<p>Работают: <b>${w} из 3</b> · свободных жителей: <b>${free}</b></p>` +
-        (j ? `<p class="pt-note">Следующая деталь — через ${Math.max(1, Math.ceil((j.ready_in || 0) / 60))} мин.</p>` : '') +
+        (j && j.pending > 0
+          ? `<p class="pt-note">Готово ${j.pending} — забери над мастерской в городе.</p>`
+          : (j ? `<p class="pt-note">Следующая деталь — через ${Math.max(1, Math.ceil((j.ready_in || 0) / 60))} мин.</p>` : '')) +
         `<p class="pt-note">Качество деталей ★ зависит от числа рабочих, эпохи и мастерства героя.</p>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="-1" ${w <= 0 ? 'disabled' : ''}>−</button>` +
         `<button type="button" class="hero-b main" data-w="1" ${w >= 3 || free <= 0 ? 'disabled' : ''}>+</button></div>` +
@@ -926,15 +983,10 @@
     }
     function openParts() {
       const parts = S.parts || [], cap = S.parts_cap || 12;
-      const QUAL = [null,
-        { c: '#8c8c8c', n: 'Обычная' }, { c: '#4f8a4a', n: 'Хорошая' }, { c: '#3f6d8a', n: 'Редкая' },
-        { c: '#7a4fa3', n: 'Отличная' }, { c: '#c9a227', n: 'Золотая' }];
-      const stars = (q) => '★'.repeat(q) + '☆'.repeat(5 - q);
-      const NAME = { wheels: 'Колёса', axle: 'Ось', engine: 'Двигатель', body: 'Кузов' };
       const rows = ['wheels', 'axle', 'engine', 'body'].map((k) => {
         const list = parts.filter((p) => p.kind === k).sort((a, b) => b.quality - a.quality);
-        return `<div class="pt-row"><b>${NAME[k]}</b>${list.length
-          ? list.map((p) => `<span class="pt-q" style="--q:${QUAL[p.quality].c}">${stars(p.quality)} ${QUAL[p.quality].n} · ${p.qty} шт</span>`).join('')
+        return `<div class="pt-row"><b>${PART_NAME[k]}</b>${list.length
+          ? list.map((p) => `<span class="pt-q" style="--q:${PART_QUAL[p.quality].c}">${partIcon(p.kind, p.quality, 22)}${partStars(p.quality)} ${PART_QUAL[p.quality].n} · ${p.qty} шт</span>`).join('')
           : '<span class="pt-empty">пока нет</span>'}</div>`;
       }).join('');
       const o = H().overlay(`<div class="city-sheet"><h3>Склад деталей</h3>` +
@@ -942,7 +994,7 @@
         `<div class="pt-list">${rows}</div>` +
         (parts.length ? '' : `<p class="pt-note">Пока пусто: построй мастерскую и найми жителей — кнопка «👷» в панели здания. Колёса делает мастерская колесника, ось — кузница, двигатель — автозавод, кузов — лесопилка.</p>`) +
         `<p class="pt-note">Цвет: серая — обычная, зелёная — хорошая, синяя — редкая, фиолетовая — отличная, золотая — лучшая.</p>` +
-        `<p class="pt-note">Склад: до ${cap} деталей каждого вида. Ставить на машину и настраивать — в гараже, вкладка «🛠 Тюнинг».</p>` +
+        `<p class="pt-note">Детали копятся в мастерских: забери их с постройки (значок с иконкой), потом ставь на машину в гараже.</p>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Хорошо</button></div></div>`);
       o.box.querySelector('.hero-b').onclick = o.close;
     }
@@ -1058,6 +1110,7 @@
       const hit = document.elementFromPoint(cx, cy), [x, y] = cellAt(cx, cy);
       if (racing) return;
       if (hit && hit.closest('[data-bub]')) return collect();
+      if (hit && hit.closest('[data-part]')) { const [px, py] = hit.closest('[data-part]').dataset.part.split(':').map(Number); return collectPart(px, py); }
       // клик по чужой земле: рядом продаются участки 4×4
       if (!inside(x, y)) {
         if (mode && mode.kind !== 'plot') return tip('Это чужая земля — купи участок рядом с городом.');
@@ -1108,10 +1161,10 @@
     fit(); applyCam(); redraw(); drawCards();
     // отладочная ручка: посмотреть состояние и перерисовать (используется в проверках, не в интерфейсе)
     window.City.last = { state: () => S, redraw: () => { redraw(); drawCards(); }, drawHud: () => drawHud(), canPlace: (c, x, y) => canPlace(c, x, y), select: (x, y) => { mode = { kind: 'sel', x, y, code: codeAt(x, y) }; redraw(); } };
-    if (made) {
-      const n = made.produced;
-      tip(`👷 Мастера сделали ${n} ${plural(n, 'деталь', 'детали', 'деталей')} — загляни в «📦 Детали».`);
-      setTimeout(() => tip(''), 4600);
+    const pend = (S.jobs || []).reduce((a, j) => a + (j.pending || 0), 0);
+    if (pend) {
+      tip(`👷 В мастерских готовы ${pend} ${plural(pend, 'деталь', 'детали', 'деталей')} — забери их с построек.`);
+      setTimeout(() => tip(''), 4800);
     } else if (S.ready > 0) tip('Над постройками — доход. Нажми на монетку, чтобы собрать!');
     // новая эпоха: праздник «было → стало» (видно один раз)
     let seen = -1; try { seen = +(localStorage.getItem('cityEra') ?? -1); } catch (e) {}
