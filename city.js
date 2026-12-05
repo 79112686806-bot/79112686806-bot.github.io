@@ -113,7 +113,22 @@
     solar: () => [[-10, -2], [10, 4]].map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M0 0v-8" stroke="${INK}" stroke-width="1.6"/><path d="M-12-6l6-12h20l-6 12z" fill="#6f8fa6" ${st}/><path d="M-6-6l6-12M2-6l6-12M-9-12h20" stroke="#cfe0ea" stroke-width=".7"/></g>`).join(''),
     monument: () => box(0.42, 14, '#e2cfa6', '#cfb88c', '#ead8b2') + box(0.3, 8, '#cbb999', '#b5a385', '#d8c8aa', 14) + `<g transform="translate(0 -40)"><g class="ct-spin slow"><circle r="13" fill="#e3b341" stroke="${INK}" stroke-width="5.4" stroke-dasharray="3.4 3.4"/><circle r="10" fill="#e3b341" ${st}/><circle r="3.5" fill="${INK}"/></g></g><path d="M-6-60l6-10 6 10-6-3z" fill="#fff3c4" ${st}/>`,
   });
-  // ---------- Земля: дороги, реки, мосты и леса — рисуются с учётом соседей (nb(dx, dy) → код соседней клетки) ----------
+  // ---------- природа: холмы и горы (приходят с рандомным ландшафтом) ----------
+  Object.assign(ART, {
+    hill: (e, r) => flat(1, '#b9c88b') + `<path d="M-20 3c3-10 10-15 20-17 9 2 16 7 19 17z" fill="#a9bb7f" stroke="${INK}" stroke-width="1.3"/>`
+      + (r > 0.5 ? `<path d="M-6-9l-3 5M5-7l3 4" stroke="#8fa06a" stroke-width="1.3"/><circle cx="9" cy="-10" r="2" fill="#7f9a6a"/>` : `<path d="M-4-11l-2 6" stroke="#8fa06a" stroke-width="1.2"/>`),
+    mount: () => flat(1, '#cfc3a8') + `<path d="M-28 3l15-27 8 13 6-10 19 24z" fill="#b6aa92" stroke="${INK}" stroke-width="1.4"/>`
+      + `<path d="M-13-24l5 8 4-4" fill="#fff8ea" stroke="${INK}" stroke-width="1"/><path d="M9-21l3 6 3-3" fill="#fff8ea" stroke="${INK}" stroke-width="1"/>`,
+    // новые постройки стартового набора
+    sawmill: () => box(0.58, 18, '#d8c39a', '#c6ae84', '#e6d3aa') + gable(0.68, 18, 12, '#9b7b4c', '#86683e', '#7a5f38')
+      + `<path d="M-18 6h36" stroke="${INK}" stroke-width="2"/><circle cx="14" cy="-2" r="9" fill="none" stroke="${INK}" stroke-width="2"/>`
+      + `<g class="ct-spin">${[0, 60, 120, 180, 240, 300].map((a) => `<path d="M14-2L${f1(14 + 8 * Math.cos((a * Math.PI) / 180))} ${f1(-2 + 8 * Math.sin((a * Math.PI) / 180))}" stroke="${INK}" stroke-width="1.2"/>`).join('')}</g>`
+      + `<path d="M-16-6l10-4M-16-2l10-4" stroke="#a06a33" stroke-width="3" stroke-linecap="round"/>`,
+    garden: (e) => FLOWERBED() + `<path d="M-2 4v-10M6 3v-9" stroke="${INK}" stroke-width="1.4"/><circle cx="-2" cy="-8" r="3" fill="#a3b47f" ${st} stroke-width=".8"/>`,
+    smithy: () => box(0.52, 16, '#c9a98a', '#b39377', '#d6b899') + gable(0.62, 16, 10, '#7a5a3c', '#6b4d32', '#5f4429')
+      + `<path d="M-8 2h16l-3-6h-10z" fill="#6e5a4e" ${st}/><path d="M-2-6l-2-8h8l-2 8z" fill="#4b3a2e" ${st}/>` + smoke(6, -26),
+  });
+
   // середины сторон клетки: сосед (x+1) — справа внизу, (x-1) — слева вверху, (y+1) — слева внизу, (y-1) — справа вверху
   const SIDES = [[1, 0, [16, 8], [[0, 16], [32, 0]]], [-1, 0, [-16, -8], [[-32, 0], [0, -16]]], [0, 1, [-16, 8], [[-32, 0], [0, 16]]], [0, -1, [16, -8], [[0, -16], [32, 0]]]];
   const wet = (c) => c === 'water' || c === 'bridge';
@@ -268,6 +283,21 @@
   const CSS = `
 .city{font-family:"PT Serif",Georgia,serif;color:var(--ink,#3a2313)}
 .city-next{display:flex;gap:10px;align-items:center;margin:0 0 10px;padding:9px 14px;border:1.5px dashed var(--sanguine,#9a3a1b);border-radius:6px;font-size:14.5px;background:rgba(255,248,230,.4)}
+/* первый вечер: шаги с наградами */
+.cw-start{margin:0 0 10px;padding:10px 12px 8px;border:1.5px solid rgba(154,58,27,.45);border-radius:8px;background:linear-gradient(180deg,rgba(255,250,236,.92),rgba(246,232,203,.85))}
+.cw-start-h{display:flex;gap:10px;align-items:baseline;justify-content:space-between;font:700 14px "PT Serif",Georgia,serif;color:var(--sanguine,#9a3a1b);margin-bottom:6px}
+.cw-start-h b{font:600 12.5px Manrope,Arial,sans-serif;color:var(--ink-soft,#6e4b2c)}
+.cw-step{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13.5px;color:var(--ink,#3a2313)}
+.cw-step span{flex:1}
+.cw-step i{flex:none;width:19px;height:19px;border-radius:50%;border:1.5px solid rgba(154,58,27,.55);display:grid;place-items:center;font:700 11px Manrope,Arial,sans-serif;font-style:normal;color:var(--sanguine,#9a3a1b)}
+.cw-step.done{opacity:.55}.cw-step.done i{background:#7eaa62;border-color:#3f6a32;color:#fff}
+.cw-step.ok i{border-color:#3f6a32;color:#3f6a32}
+.cw-step button{flex:none;font:700 12.5px Manrope,Arial,sans-serif;color:#fff;background:var(--sanguine,#9a3a1b);border:0;border-radius:14px;padding:5px 11px;cursor:pointer}
+.cw-step button[disabled]{background:rgba(74,44,20,.16);color:rgba(58,35,19,.5);cursor:default}
+.cw-step.ok button{box-shadow:0 0 0 2px rgba(154,58,27,.18);animation:cwPulse 1.6s ease-in-out infinite}
+@keyframes cwPulse{50%{box-shadow:0 0 0 5px rgba(154,58,27,.12)}}
+/* палитра всегда внизу экрана, чтобы выбирать постройку и видеть город одновременно */
+.city-tools{position:sticky;bottom:0;z-index:6;background:linear-gradient(180deg,rgba(246,234,208,0),rgba(246,234,208,.96) 22%);padding-top:6px}
 .city-next b{color:var(--sanguine,#9a3a1b)}
 .city-next .bar{flex:0 0 120px;height:8px;border-radius:4px;background:rgba(74,44,20,.14);overflow:hidden}.city-next .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#e0661b);width:var(--p)}
 .city-wrap{position:relative;contain:layout paint;isolation:isolate;height:min(64vh,620px);min-height:360px;border:1.5px solid var(--line,rgba(74,44,20,.3));border-bottom-width:4px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#fbf1dc 0,#ead8b0 75%);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -380,6 +410,8 @@
     const load = async () => { S = await rpc('city_state'); S.radius = S.radius ?? ERAS[S.era].r; };
     el.innerHTML = '<p class="note" style="text-align:center;padding:40px 0">Строим город…</p>';
     try { await load(); } catch (e) { el.innerHTML = `<p class="note">Город пока не открылся: ${esc(e.message)}</p>`; return; }
+    // первый заход: природа города (река, озеро, холмы, горы) — один раз, на сервере по seed
+    try { const land = await rpc('city_make_land'); if (land && land.added > 0) await load(); } catch (e) { /* миграция ещё не применена */ }
     const key = (x, y) => x + ':' + y;
     let occ = {};
     const index = () => { occ = Object.fromEntries((S.tiles || []).map((t) => [key(t.x, t.y), t])); groups(); };
@@ -414,7 +446,7 @@
     }
 
     // ---------- разметка: шапка, поле, панель построек ----------
-    el.innerHTML = `<div class="city"><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
+    el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
       + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-land" id="cwLand" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}</div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
       + `<div class="cw-side"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button><button type="button" data-z="0" aria-label="Показать весь город" style="font-size:17px">⌂</button></div><div id="cwAct"></div><div class="cw-tip" id="cwTip" hidden></div></div>`
       + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div></div>`;
@@ -527,10 +559,42 @@
       const nb = (dx, dy) => codeAt(mode.x + dx, mode.y + dy);
       ghost.innerHTML = `<g class="ct-ghost${ok ? '' : ' bad'}" transform="translate(${sx} ${sy})"><path class="ct-mark" d="M-32 0L0 16L32 0L0-16z"/><g class="ct-art">${ART[mode.code](S.era, 0.3, nb)}</g></g>`;
     }
+    // ---------- первый вечер: четыре шага с наградами ----------
+    const claimed = new Set(); let collectedOnce = false;
+    const builtCount = () => (S.tiles || []).filter((t) => !t.r).length;
+    const START_STEPS = [
+      { n: 1, t: 'Поставь первую постройку', r: 10, ok: () => builtCount() >= 1 },
+      { n: 2, t: 'Построй три клетки города', r: 15, ok: () => builtCount() >= 3 },
+      { n: 3, t: 'Собери доход с жителей', r: 10, ok: () => collectedOnce },
+      { n: 4, t: 'Построй шесть клеток', r: 25, ok: () => builtCount() >= 6 },
+    ];
+    async function claimStep(n) {
+      try {
+        const r = await rpc('city_step', { p_step: n });
+        claimed.add(n);
+        if (r && r.fresh) { S.gears = r.gears; H().ding(true); tip(`+${r.reward} ⚙ — шаг пройден!`); }
+        drawHud();
+      } catch (e) { tip(e.message); }
+    }
+    function drawStart() {
+      const box = $('cwStart'); if (!box) return;
+      const open = START_STEPS.filter((s) => !claimed.has(s.n));
+      if (!open.length) { box.hidden = true; box.innerHTML = ''; return; }
+      box.hidden = false;
+      box.innerHTML = `<div class="cw-start-h">Первый вечер · ${START_STEPS.length - open.length}/${START_STEPS.length}` +
+        `<b>${open[0].ok() ? 'забери награду!' : 'дальше: ' + open[0].t.toLowerCase()}</b></div>` +
+        START_STEPS.map((s) => {
+          const done = claimed.has(s.n), ok = s.ok();
+          return `<div class="cw-step${done ? ' done' : ''}${ok && !done ? ' ok' : ''}"><i>${done ? '✓' : s.n}</i><span>${s.t}</span>` +
+            `<button type="button" data-step="${s.n}" ${done || !ok ? 'disabled' : ''}>+${s.r} ⚙</button></div>`;
+        }).join('');
+      box.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => claimStep(+b.dataset.step); });
+    }
     function drawHud() {
       const E = ERAS[S.era], nx = ERAS[S.era + 1];
       const pop = (S.tiles || []).reduce((a, t) => a + (item(t.c).pop || 0) + (t.c === 'house' && near(t) ? 1 : 0), 0) + 4;
       $('cwEra').textContent = E.name; $('cwPop').textContent = pop; $('cwGears').textContent = S.gears;
+      drawStart();
       const land = $('cwLand'); land.hidden = !S.expand_price; land.innerHTML = `＋ Земля · ${S.expand_price} ⚙`;
       $('cwNext').innerHTML = guest && nx ? `🔒<span>Новая эпоха — <b>${esc(nx.name)}</b> — открывается на курсе: каждый пройденный блок перестраивает город. <a href="/programmy/">Выбрать курс →</a></span>`
         : nx ? `⏳<span>Новая эпоха — <b>${esc(nx.name)}</b>: ${S.next_hint ? 'пройди ' + esc(S.next_hint) : 'пройди следующий блок курса'}. Город вырастет и перестроится.</span>${S.next_total ? `<span class="bar" style="--p:${Math.round((100 * S.next_done) / S.next_total)}%"><i></i></span>` : ''}` : '🏆<span>Ты построил <b>город будущего</b>! Украшай его дальше.</span>';
@@ -637,7 +701,7 @@
         setTimeout(() => f.remove(), 1000 + i * 60);
       });
       try {
-        const g = await rpc('city_collect'); H().ding(true);
+        const g = await rpc('city_collect'); H().ding(true); collectedOnce = true;
         setTimeout(() => { $('cwGearsBox').classList.remove('bump'); void $('cwGearsBox').offsetWidth; $('cwGearsBox').classList.add('bump'); }, 800);
         await load(); redraw(); drawCards(); onChange && onChange(); tip(`+${g.gears} ⚙ — жители собрали доход. Загляни завтра!`); setTimeout(() => tip(mode ? $('cwTip').textContent : ''), 2600);
       } catch (e) { toast(`<h3>Не получилось</h3><p>${esc(e.message)}</p>`); }
@@ -770,6 +834,8 @@
       }
       if (mode && (mode.kind === 'build' || mode.kind === 'move')) { mode.x = x; mode.y = y; drawGhost(); placeAct(); return; }
       const b = hit && hit.closest('.ct-b'), [bx, by] = b ? [+b.dataset.x, +b.dataset.y] : pick(cx, cy), code = codeAt(bx, by);
+      const cell = occ[key(bx, by)];
+      if (cell && cell.r) { tip('Это часть природы: реку, горы и холмы не убрать. Строй рядом — мост через реку, мельницу у воды.'); return; }
       if (code === 'hall') { mode = null; redraw(); return toast(`${thumb('hall', S.era)}<h3>Сердце города</h3><p>Оно меняется с каждой новой эпохой. Пройди следующий блок курса — и увидишь!</p>`); }
       if (code) { mode = { kind: 'sel', x: bx, y: by, code }; tip(''); redraw(); return; }
       if (mode) { mode = null; redraw(); }
@@ -800,6 +866,8 @@
     new ResizeObserver(() => { if (!wrap.clientWidth) return; if (!touched) fit(); applyCam(); }).observe(wrap);
 
     fit(); applyCam(); redraw(); drawCards();
+    // отладочная ручка: посмотреть состояние и перерисовать (используется в проверках, не в интерфейсе)
+    window.City.last = { state: () => S, redraw: () => { redraw(); drawCards(); }, drawHud: () => drawHud() };
     if (S.ready > 0) tip('Над постройками — доход. Нажми на монетку, чтобы собрать!');
     // новая эпоха: праздник «было → стало» (видно один раз)
     let seen = -1; try { seen = +(localStorage.getItem('cityEra') ?? -1); } catch (e) {}
