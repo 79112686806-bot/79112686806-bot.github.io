@@ -988,7 +988,7 @@
         (j && j.pending > 0
           ? `<p class="pt-note">Готово ${j.pending} — забери над мастерской в городе.</p>`
           : (j ? `<p class="pt-note">Следующая деталь — через ${Math.max(1, Math.ceil((j.ready_in || 0) / 60))} мин.</p>` : '')) +
-        `<p class="pt-note">Качество деталей ★ зависит от числа рабочих, эпохи и мастерства героя.</p>` +
+        `<p class="pt-note">Качество детали решает сборка: база — до ★4 (рабочие, эпоха, мастерство), идеальная ★5 — только при точной сборке.</p>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="-1" ${w <= 0 ? 'disabled' : ''}>−</button>` +
         `<button type="button" class="hero-b main" data-w="1" ${w >= 3 || free <= 0 ? 'disabled' : ''}>+</button></div>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="0">Готово</button></div></div>`);
@@ -1010,7 +1010,7 @@
           : '<span class="pt-empty">пока нет</span>'}</div>`;
       }).join('');
       const o = H().overlay(`<div class="city-sheet"><h3>Склад деталей</h3>` +
-        `<p>Детали делают рабочие в мастерских. Качество ★ — от числа рабочих, эпохи и мастерства героя.</p>` +
+        `<p>Детали делают рабочие в мастерских. База качества — до ★4, итоговое ★ решает сборка.</p>` +
         `<div class="pt-list">${rows}</div>` +
         (parts.length ? '' : `<p class="pt-note">Пока пусто: построй мастерскую и найми жителей — кнопка «👷» в панели здания. Колёса делает мастерская колесника, ось — кузница, двигатель — автозавод, кузов — лесопилка.</p>`) +
         `<p class="pt-note">Цвет: серая — обычная, зелёная — хорошая, синяя — редкая, фиолетовая — отличная, золотая — лучшая.</p>` +
