@@ -275,12 +275,12 @@
     function cards() {
       const p = S.car.parts, base = stats(p, S.parts, S.tuning);
       return S.parts.filter((i) => i.slot === slot).map((i) => {
-        const on = p[slot] === i.code, lock = !i.unlocked, poor = !i.owned && i.price > S.gears;
+        const on = p[slot] === i.code, lock = !i.unlocked, craft = !i.owned && i.price > 0, poor = !i.owned && i.price > S.gears;
         const after = stats({ ...p, [slot]: i.code }, S.parts, S.tuning), diff = deltas(base, after), gain = power(after) - power(base);
         const pic = slot === 'paint' ? `<span class="gr-sw" style="background:linear-gradient(${shade(COLORS[i.code.replace('paint_', '')] || '#ccc', 1.4)},${COLORS[i.code.replace('paint_', '')] || '#ccc'})"></span>` : `<span class="pic">${side({ ...p, [slot]: i.code })}</span>`;
-        return `<button type="button" class="gr-card${on ? ' on' : ''}${lock ? ' lock' : ''}${i.owned && !on ? ' own' : ''}${poor && !lock ? ' poor' : ''}" data-code="${esc(i.code)}">${pic}${gain > 0 && !on && !lock ? `<span class="badge">+${gain} сила</span>` : ''}<b>${esc(i.title)}</b>`
+        return `<button type="button" class="gr-card${on ? ' on' : ''}${lock || craft ? ' lock' : ''}${i.owned && !on ? ' own' : ''}${poor && !lock && !craft ? ' poor' : ''}" data-code="${esc(i.code)}">${pic}${gain > 0 && !on && !lock && !craft ? `<span class="badge">+${gain} сила</span>` : ''}<b>${esc(i.title)}</b>`
           + (diff && !on ? `<span class="gr-d">${diff}</span>` : '') + (i.note ? `<small>${esc(i.note)}</small>` : '')
-          + `<span class="pr">${on ? '✓ Стоит на машине' : lock ? `🔒 Эпоха «${esc(i.era_name || '')}»` : i.owned ? 'Поставить' : i.price ? gear(15) + ' ' + i.price : 'Бесплатно'}</span></button>`;
+          + `<span class="pr">${on ? '✓ Стоит на машине' : craft ? '🔧 Делается в мастерской' : lock ? `🔒 Эпоха «${esc(i.era_name || '')}»` : i.owned ? 'Поставить' : i.price ? gear(15) + ' ' + i.price : 'Бесплатно'}</span></button>`;
       }).join('');
     }
     // детали со склада города: качество ★ и установка
@@ -403,9 +403,30 @@
       });
     }
     // выбор способа: колёса — 3D-сборка, остальные — простая мини-игра (пока)
+    const loadParts3D = () => (window.Parts3D ? Promise.resolve() : new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = '/parts3d.js';
+      s.onload = ok; s.onerror = no;
+      document.head.append(s);
+    }));
     async function tune(kind, quality) {
       if (busy) return;
-      if (kind === 'wheels') { try { await tune3d(kind, quality); return; } catch (e) { /* обычная мини-игра */ } }
+      const install = async (pos, timing) => {
+        if (busy) return; busy = true;
+        try {
+          const s0 = stats(S.car.parts, S.parts, S.tuning);
+          S = await rpc('car_install', { p_kind: kind, p_quality: quality, p_pos: pos, p_timing: timing });
+          const s1 = stats(S.car.parts, S.parts, S.tuning);
+          afterInstall(kind, s0, s1);
+        } catch (e) { toast(`<h3>Не получилось</h3><p>${esc(e.message)}</p>`); }
+        busy = false;
+      };
+      try {
+        await loadParts3D();
+        const started = await window.Parts3D.open({ kind, quality, mode: 'install', onDone: ({ pos, timing }) => install(pos, timing) });
+        if (started) return;
+      } catch (e) { /* ниже — запасные варианты */ }
+      if (kind === 'wheels') { try { return await tune3d(kind, quality); } catch (e) {} }
       tune2d(kind, quality);
     }
     function tune2d(kind, quality) {
@@ -494,6 +515,9 @@
       if (a && a.dataset.a === 'race') return onRace && onRace();
       const c = e.target.closest('.gr-card'); if (!c) return;
       const it = item(c.dataset.code); if (!it || S.car.parts[slot] === it.code) return;
+      if (!it.owned && it.price > 0) {
+        return toast(`<h3>Детали делают в мастерских</h3><p>${esc(it.title)} больше не продаётся: построй мастерскую в городе, найми жителей и собери деталь — потом поставь её здесь, во вкладке «🛠 Тюнинг».</p>`);
+      }
       if (!it.unlocked) return toast(`<h3>${esc(it.title)}</h3><p>Эта деталь откроется в эпоху «${esc(it.era_name || '')}». Эпохи растут, когда ты проходишь блоки курса.</p>`);
       if (it.owned || !it.price) return act('car_equip', { p_code: it.code }, it.title);
       if (it.price > S.gears) {

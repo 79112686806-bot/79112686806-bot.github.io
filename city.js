@@ -942,23 +942,38 @@
     const localSeen = (k) => { try { return !!localStorage.getItem('city:' + k); } catch (e) { return true; } };
     const localMark = (k) => { try { localStorage.setItem('city:' + k, '1'); } catch (e) {} };
     const congrats = (html) => { const o = H().overlay(`<div class="city-sheet"><div class="hero-bits">${H().bits()}</div>${html}<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Здорово!</button></div></div>`); o.box.querySelector('.hero-b').onclick = o.close; H().ding(true); };
+    const loadParts3D = () => (window.Parts3D ? Promise.resolve() : new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = '/parts3d.js';
+      s.onload = ok; s.onerror = no;
+      document.head.append(s);
+    }));
     async function collectPart(x, y) {
       if (busy) return;
+      const j = jobAt(x, y);
+      if (!j) return;
+      const finish = async (pos, timing) => {
+        try {
+          const r = await rpc('city_collect_part', { p_x: x, p_y: y, p_pos: pos, p_timing: timing });
+          H().ding(true);
+          const name = PART_NAME[r.kind] || 'деталь';
+          await load(); redraw(); drawCards(); onChange && onChange();
+          tip(`Собрал: ${name} ${partStars(r.quality)} · ${r.qty} шт${r.quality === 5 ? ' — идеально!' : ''}`);
+          setTimeout(() => tip(''), 3600);
+          if (!localSeen('partFirst')) {
+            localMark('partFirst');
+            congrats(`<h3>Первая деталь!</h3><p>${name} ${partStars(r.quality)} — теперь её можно поставить на машину в гараже, вкладка «🛠 Тюнинг».</p>`);
+          } else if (r.quality === 5 && !localSeen('partGold')) {
+            localMark('partGold');
+            congrats(`<h3>Золотая деталь!</h3><p>${name} ★★★★★ — идеальная сборка. Скорее в гараж!</p>`);
+          }
+        } catch (e) { tip(e.message); }
+      };
       try {
-        const r = await rpc('city_collect_part', { p_x: x, p_y: y });
-        H().ding(true);
-        const name = PART_NAME[r.kind] || 'деталь';
-        await load(); redraw(); drawCards(); onChange && onChange();
-        tip(`Собрал: ${name} ${partStars(r.quality)} · ${r.qty} шт`);
-        setTimeout(() => tip(''), 3400);
-        if (!localSeen('partFirst')) {
-          localMark('partFirst');
-          congrats(`<h3>Первая деталь!</h3><p>${name} ${partStars(r.quality)} — теперь её можно поставить на машину в гараже, вкладка «🛠 Тюнинг».</p>`);
-        } else if (r.quality === 5 && !localSeen('partGold')) {
-          localMark('partGold');
-          congrats(`<h3>Золотая деталь!</h3><p>${name} ★★★★★ — лучшая. Скорее в гараж!</p>`);
-        }
-      } catch (e) { tip(e.message); }
+        await loadParts3D();
+        const started = await window.Parts3D.open({ kind: j.kind, quality: j.quality, mode: 'make', onDone: ({ pos, timing }) => finish(pos, timing) });
+        if (!started) finish(70, 70);
+      } catch (e) { finish(70, 70); }
     }
 
     // ---------- жители и мастерские ----------
