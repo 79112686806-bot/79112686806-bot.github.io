@@ -297,8 +297,8 @@
   }
   const FLAT = new Set(['road', 'water', 'bridge', 'field', 'flowers']);           // лежат на земле — рисуются первыми
   const PAINT = new Set(['road', 'water', 'forest', 'tree', 'flowers', 'lamp', 'field']);  // ставятся подряд: нажал — построил
-  const CATS = [['home', 'Дома', ['house', 'well', 'fire']], ['work', 'Работа', ['field', 'stall', 'wheelshop', 'watermill', 'windmill', 'lab', 'leonardo', 'garage', 'solar']],
-    ['nature', 'Природа', ['tree', 'forest', 'water', 'flowers']], ['road', 'Дороги', ['road', 'bridge', 'lamp']], ['wonder', 'Чудеса', ['ferris', 'fountain', 'monument']]];
+  const CATS = [['home', 'Дома', ['house', 'well', 'fire']], ['work', 'Работа', ['field', 'stall', 'wheelshop', 'sawmill', 'smithy', 'watermill', 'windmill', 'lab', 'leonardo', 'garage', 'solar']],
+    ['nature', 'Природа', ['tree', 'forest', 'water', 'flowers', 'garden']], ['road', 'Дороги', ['road', 'bridge', 'lamp']], ['wonder', 'Чудеса', ['ferris', 'fountain', 'monument']]];
   const NEED = { on_water: 'Ставится только на реку', water_adj: 'Строится у реки' };
 
   const CSS = `
