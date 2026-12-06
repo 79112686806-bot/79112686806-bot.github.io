@@ -968,7 +968,7 @@
       const busy = (S.jobs || []).reduce((a, q) => a + (q.workers || 0), 0);
       const free = Math.max(0, (S.pop_total ?? busy) - busy);
       const o = H().overlay(`<div class="city-sheet"><h3>${esc(item(code).title)}</h3>` +
-        `<p>Здесь делают: <b>${esc(kind.toLowerCase())}</b>. Деталь — каждые 4 минуты, даже когда город закрыт.</p>` +
+        `<p>Здесь делают: <b>${esc(kind.toLowerCase())}</b>. Деталь — раз в 15 минут, даже когда город закрыт.</p>` +
         `<p>Работают: <b>${w} из 3</b> · свободных жителей: <b>${free}</b></p>` +
         (j && j.pending > 0
           ? `<p class="pt-note">Готово ${j.pending} — забери над мастерской в городе.</p>`
@@ -990,7 +990,8 @@
         const list = parts.filter((p) => p.kind === k).sort((a, b) => b.quality - a.quality);
         return `<div class="pt-row"><b>${PART_NAME[k]}</b>${list.length
           ? list.map((p) => `<span class="pt-item"><span class="pt-q" style="--q:${PART_QUAL[p.quality].c}">${partIcon(p.kind, p.quality, 22)}${partStars(p.quality)} ${PART_QUAL[p.quality].n} · ${p.qty} шт</span>`
-            + `<button type="button" class="pt-del" data-del="${k}:${p.quality}" title="Удалить деталь" aria-label="Удалить">✕</button></span>`).join('')
+            + (S.admin ? `<button type="button" class="pt-del" data-del="${k}:${p.quality}" title="Удалить деталь" aria-label="Удалить">✕</button>` : '')
+            + '</span>').join('')
           : '<span class="pt-empty">пока нет</span>'}</div>`;
       }).join('');
       const o = H().overlay(`<div class="city-sheet"><h3>Склад деталей</h3>` +

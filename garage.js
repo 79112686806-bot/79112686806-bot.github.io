@@ -214,6 +214,14 @@
 .gr-gap input{width:100%}
 .gr-gap-scale{position:relative;display:flex;justify-content:space-between;font-size:12.5px;color:#6e4b2c}
 .gr-gap-zone{position:absolute;top:-2px;width:12%;height:12px;border-radius:6px;background:rgba(94,160,90,.35);border:1.5px solid #4f8a4a;pointer-events:none}
+.gr-3d{max-width:560px;color:#3a2313}
+.gr-3d h3{margin:0 0 6px;font:700 24px "Cormorant Garamond",Georgia,serif}
+.gr-3d canvas{display:block;width:100%;height:320px;border-radius:12px;background:#f3e7cf;touch-action:none;cursor:grab}
+.gr-3d-hud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 4px;font:700 14px "PT Serif",Georgia,serif;color:#3a2313}
+.gr-3d-hud span{font-weight:400;color:#8a6d1f}
+.gr-3d-ctl{display:grid;gap:8px;justify-items:stretch;width:100%;margin-top:6px}
+.gr-3d-ctl .hero-b{justify-self:center}
+.gr-3d-ctl .gr-gap-scale,.gr-3d-ctl .gr-gap{width:100%}
 .gr-sw{display:block;height:58px;margin:8px 10px 0;border-radius:8px;border:2px solid ${INK}}
 .gr-names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.gr-names select{font:16px "PT Serif",Georgia,serif;padding:8px;border-radius:6px;border:1.5px solid rgba(74,44,20,.3);background:#fffaf0}
 .gr-cmp{display:grid;gap:5px;margin:10px auto;max-width:360px;padding:10px 12px;border-radius:10px;background:#24170e;color:#ecdcbc;text-align:left}
@@ -295,7 +303,112 @@
       }).join('');
     }
     // мини-игра установки: три шага, качество зависит от точности рук
-    function tune(kind, quality) {
+    // после успешной установки: показать «УЛУЧШЕНО» и поздравить
+    function afterInstall(kind, s0, s1) {
+      draw({ s0, title: `${TUNE[kind]} ${stars((S.tuning || {})[kind])}`, d: deltas(s0, s1) });
+      H().ding(true); onChange && onChange();
+      const finalQ = (S.tuning || {})[kind] || 0;
+      if (!seen('grTuneFirst')) {
+        mark('grTuneFirst');
+        congrats(`<h3>Первая деталь на машине!</h3><p>${TUNE[kind]} ${stars(finalQ)} — теперь машина быстрее. Проверь её на гонке!</p>`);
+      } else if (finalQ === 5 && !seen('grTuneGold')) {
+        mark('grTuneGold');
+        congrats(`<h3>Золотая деталь на машине!</h3><p>${TUNE[kind]} ★★★★★ — лучшая установка. Соперники позавидуют.</p>`);
+      }
+    }
+    // 3D-сборка колеса (three.js из vendor, как в лаборатории); если WebGL нет — обычная мини-игра
+    async function tune3d(kind, quality) {
+      if (busy) return;
+      let THREE;
+      try { THREE = await import('three'); } catch (e) { return tune2d(kind, quality); }
+      const q = QUAL[quality];
+      const o = H().overlay(`<div class="gr-3d"><h3>${TUNE[kind]} ${stars(quality)}</h3>` +
+        `<p class="gr-tune-sub">Деталь: ${q.n}. Собери как в мастерской: надень колесо на ось, затяни болты, выставь зазор.</p>` +
+        `<canvas id="t3" width="520" height="320"></canvas>` +
+        `<div class="gr-3d-hud"><b id="t3h">1. Потяни колесо к оси</b><span id="t3s">Паз: —</span></div>` +
+        `<div class="gr-3d-ctl" id="t3ctl"></div></div>`);
+      const box = o.box, canvas = box.querySelector('#t3'), hud = box.querySelector('#t3h'), sub = box.querySelector('#t3s'), ctl = box.querySelector('#t3ctl');
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+      catch (e) { o.close(); return tune2d(kind, quality); }
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setSize(canvas.clientWidth || 520, canvas.clientHeight || 320, false);
+      const scene = new THREE.Scene(); scene.background = new THREE.Color('#f3e7cf');
+      const cam = new THREE.PerspectiveCamera(35, (canvas.clientWidth || 520) / (canvas.clientHeight || 320), 0.1, 100);
+      cam.position.set(0, 2.5, 6.4); cam.lookAt(0, 0.35, 0);
+      scene.add(new THREE.HemisphereLight(0xfff6e2, 0x6b5436, 1.1));
+      const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(3, 6, 4); scene.add(dl);
+      const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.15 });
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.2, 4), mat('#caa877')); bench.position.y = -0.45; scene.add(bench);
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.36, 1.5), mat('#9a3a1b')); chassis.position.y = 0.32; scene.add(chassis);
+      const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 16), mat('#6e4b2c'));
+      axle.rotation.z = Math.PI / 2; axle.position.set(0, 0.32, 0); scene.add(axle);
+      const wheel = new THREE.Group(); wheel.position.set(1.7, 0.32, 0);
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.34, 32), mat('#33261c')); tire.rotation.z = Math.PI / 2; wheel.add(tire);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.37, 24), mat('#c9a227')); rim.rotation.z = Math.PI / 2; wheel.add(rim);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.4, 16), mat('#e2cfa6')); hub.rotation.z = Math.PI / 2; wheel.add(hub);
+      const bolts = [];
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), mat('#8a7a68'));
+        b.position.set(0.2, Math.cos(a) * 0.3, Math.sin(a) * 0.3);
+        wheel.add(b); bolts.push(b);
+      }
+      scene.add(wheel);
+      let raf = 0, phase = 1, startX = 1.7, startClient = 0, dragging = false, traf = 0;
+      const acc = [0, 0, 0];
+      const draw3 = () => renderer.render(scene, cam);
+      const loop = () => { if (!box.isConnected) return; draw3(); raf = requestAnimationFrame(loop); };
+      loop();
+      const scaleX = () => 7 / (canvas.clientWidth || 520);
+      canvas.addEventListener('pointerdown', (e) => { if (phase !== 1) return; dragging = true; startClient = e.clientX; startX = wheel.position.x; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging || phase !== 1) return;
+        wheel.position.x = Math.max(-0.4, Math.min(2.2, startX + (e.clientX - startClient) * scaleX()));
+      });
+      canvas.addEventListener('pointerup', () => {
+        if (!dragging || phase !== 1) return;
+        dragging = false;
+        acc[0] = Math.max(0, Math.min(100, Math.round(100 - Math.abs(wheel.position.x) * 80)));
+        phase = 2; hud.textContent = '2. Затяни болты — останови в зелёной зоне';
+        sub.textContent = `Паз: ${acc[0]}%`;
+        bolts.forEach((b) => b.material.color.set('#c9a227'));
+        ctl.innerHTML = `<div class="gr-track"><div class="gr-zone"></div><div class="gr-mark" id="t3mark"></div></div><button type="button" class="hero-b main" id="t3stop">Затянуть</button>`;
+        const mark = ctl.querySelector('#t3mark');
+        let pos = 0, dir = 1;
+        const step = () => { if (!box.isConnected) return; pos += dir * 2.2; if (pos > 100) { pos = 100; dir = -1; } if (pos < 0) { pos = 0; dir = 1; } mark.style.left = pos + '%'; traf = requestAnimationFrame(step); };
+        step();
+        ctl.querySelector('#t3stop').onclick = () => {
+          cancelAnimationFrame(traf);
+          acc[1] = Math.max(0, Math.min(100, Math.round(100 - Math.abs(pos - 50) * 5)));
+          phase = 3; hud.textContent = '3. Выставь зазор колеса';
+          sub.textContent = `Паз: ${acc[0]}% · Затяжка: ${acc[1]}%`;
+          const target = 30 + Math.round(Math.random() * 40);
+          ctl.innerHTML = `<div class="gr-gap-scale"><span>меньше</span><span class="gr-gap-zone" style="left:${target}%"></span><span>больше</span></div>` +
+            `<input type="range" min="0" max="100" value="0" id="t3gap"><button type="button" class="hero-b main" id="t3done">Готово</button>`;
+          const gap = ctl.querySelector('#t3gap');
+          gap.oninput = () => { wheel.position.x = ((+gap.value - 50) / 50) * 0.12; };
+          ctl.querySelector('#t3done').onclick = async () => {
+            cancelAnimationFrame(raf); cancelAnimationFrame(traf);
+            acc[2] = Math.max(0, Math.min(100, Math.round(100 - Math.abs(+gap.value - target) * 3)));
+            const pPos = acc[0], pTiming = Math.round((acc[1] + acc[2]) / 2);
+            try {
+              const s0 = stats(S.car.parts, S.parts, S.tuning);
+              S = await rpc('car_install', { p_kind: kind, p_quality: quality, p_pos: pPos, p_timing: pTiming });
+              const s1 = stats(S.car.parts, S.parts, S.tuning);
+              o.close(); afterInstall(kind, s0, s1);
+            } catch (e) { o.close(); toast(`<h3>Не получилось</h3><p>${esc(e.message)}</p>`); }
+          };
+        };
+      });
+    }
+    // выбор способа: колёса — 3D-сборка, остальные — простая мини-игра (пока)
+    async function tune(kind, quality) {
+      if (busy) return;
+      if (kind === 'wheels') { try { await tune3d(kind, quality); return; } catch (e) { /* обычная мини-игра */ } }
+      tune2d(kind, quality);
+    }
+    function tune2d(kind, quality) {
       if (busy) return;
       const q = QUAL[quality];
       const o = H().overlay(`<div class="gr-tune"><h3>${TUNE[kind]} ${stars(quality)}</h3>` +
@@ -325,17 +438,7 @@
           const s0 = stats(S.car.parts, S.parts, S.tuning);
           S = await rpc('car_install', { p_kind: kind, p_quality: quality, p_pos: pPos, p_timing: pTiming });
           const s1 = stats(S.car.parts, S.parts, S.tuning);
-          o.close();
-          draw({ s0, title: `${TUNE[kind]} ${stars((S.tuning || {})[kind])}`, d: deltas(s0, s1) });
-          H().ding(true); onChange && onChange();
-          const finalQ = (S.tuning || {})[kind] || 0;
-          if (!seen('grTuneFirst')) {
-            mark('grTuneFirst');
-            congrats(`<h3>Первая деталь на машине!</h3><p>${TUNE[kind]} ${stars(finalQ)} — теперь машина быстрее. Проверь её на гонке!</p>`);
-          } else if (finalQ === 5 && !seen('grTuneGold')) {
-            mark('grTuneGold');
-            congrats(`<h3>Золотая деталь на машине!</h3><p>${TUNE[kind]} ★★★★★ — лучшая установка. Соперники позавидуют.</p>`);
-          }
+          o.close(); afterInstall(kind, s0, s1);
         } catch (e) { o.close(); toast(`<h3>Не получилось</h3><p>${esc(e.message)}</p>`); }
       };
       btn.onclick = () => {
