@@ -196,6 +196,8 @@
 .gr-tune-list{display:grid;gap:8px;grid-column:1/-1}
 .gr-tune-h{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:700 17px "Cormorant Garamond",Georgia,serif;color:#3a2313}
 .gr-tune-h .gr-chip{font:700 13px "PT Serif",Georgia,serif;color:var(--q);border-color:var(--q)}
+.gr-remove{margin-left:auto;padding:5px 12px;border-radius:999px;border:1px solid rgba(154,58,27,.5);background:rgba(154,58,27,.08);color:#9a3a1b;font:700 12px "PT Serif",Georgia,serif;cursor:pointer}
+.gr-remove:hover{background:rgba(154,58,27,.18)}
 .gr-q{display:inline-block;margin:8px 10px 0;font-size:17px;letter-spacing:2px;color:var(--q);text-shadow:0 1px 0 rgba(0,0,0,.18)}
 .gr-part{display:grid;place-items:center;padding:10px 0 2px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.16),transparent 65%)}
 .gr-part .part-ico{filter:drop-shadow(0 0 7px var(--glow)) drop-shadow(0 0 2px var(--glow))}
@@ -271,7 +273,7 @@
       <div class="gr-cards">${slot === 'tuning' ? `<div class="gr-tune-list">${tuneCards()}</div>` : cards()}</div></div>`;
       if (up) requestAnimationFrame(() => { const b = el.querySelector('.gr-pt i'); if (b) b.style.width = pt + '%'; });
     }
-    const HINT = { body: 'Кузов — форма машины. Обтекаемый кузов меньше «упирается» в воздух.', wheels: 'Колёса держат дорогу: мягкие и широкие лучше в поворотах, твёрдые легче катятся.', axle: 'Ось с подшипниками крутится легче — меньше трения.', engine: 'Двигатель — сила, которая толкает машину вперёд.', paint: 'Цвет на скорость не влияет — просто красиво.', extra: 'Украшения — для красоты и характера.', tuning: 'Детали из мастерских города: чем лучше деталь и точнее установка, тем выше ★ и сильнее машина.' };
+    const HINT = { body: 'Кузов — форма машины. Обтекаемый кузов меньше «упирается» в воздух.', wheels: 'Колёса держат дорогу: мягкие и широкие лучше в поворотах, твёрдые легче катятся.', axle: 'Ось с подшипниками крутится легче — меньше трения.', engine: 'Двигатель — сила, которая толкает машину вперёд.', paint: 'Цвет на скорость не влияет — просто красиво.', extra: 'Украшения — для красоты и характера.', tuning: 'Детали из мастерских города — твой инвентарь: ставь любую, какую хочешь, и снимай обратно на склад. Чем выше ★ и точнее установка, тем сильнее машина.' };
     function cards() {
       const p = S.car.parts, base = stats(p, S.parts, S.tuning);
       return S.parts.filter((i) => i.slot === slot).map((i) => {
@@ -283,22 +285,22 @@
           + `<span class="pr">${on ? '✓ Стоит на машине' : craft ? '🔧 Делается в мастерской' : lock ? `🔒 Эпоха «${esc(i.era_name || '')}»` : i.owned ? 'Поставить' : i.price ? gear(15) + ' ' + i.price : 'Бесплатно'}</span></button>`;
       }).join('');
     }
-    // детали со склада города: качество ★ и установка
+    // детали со склада города: качество ★, установка и снятие (деталь возвращается на склад)
     function tuneCards() {
       const inv = S.inventory || [], tuning = S.tuning || {};
       return Object.keys(TUNE).map((kind) => {
         const list = inv.filter((i) => i.kind === kind).sort((a, b) => b.quality - a.quality);
         const have = tuning[kind] || 0;
         const cards = list.map((i) => {
-          const q = QUAL[i.quality], better = i.quality > have;
-          return `<button type="button" class="gr-card tune${better ? '' : ' lock'}" data-kind="${kind}" data-quality="${i.quality}" ${better ? '' : 'disabled'}>` +
+          const q = QUAL[i.quality], same = i.quality === have, lower = have && i.quality < have;
+          return `<button type="button" class="gr-card tune" data-kind="${kind}" data-quality="${i.quality}">` +
             `<span class="gr-part">${partIcon(kind, i.quality, 34)}</span>` +
             `<span class="gr-q" style="--q:${q.c}">${stars(i.quality)}</span>` +
             `<b>${TUNE[kind]} · ${q.n}</b><small>На складе: ${i.qty} шт</small>` +
-            `<span class="pr">${better ? 'Собрать и поставить' : 'Уже стоит не хуже'}</span></button>`;
+            `<span class="pr">${same ? 'Уже стоит' : lower ? 'Поставить (слабее)' : 'Собрать и поставить'}</span></button>`;
         }).join('');
         return `<div class="gr-tune-row"><div class="gr-tune-h"><b>${TUNE[kind]}</b>` +
-          `${have ? `<span class="gr-chip" style="--q:${QUAL[have].c}">на машине ${stars(have)}</span>` : '<span class="gr-chip">без тюнинга</span>'}</div>` +
+          `${have ? `<span class="gr-chip" style="--q:${QUAL[have].c}">на машине ${stars(have)}</span><button type="button" class="gr-remove" data-remove="${kind}">Снять</button>` : '<span class="gr-chip">без тюнинга</span>'}</div>` +
           `${list.length ? `<div class="gr-cards">${cards}</div>` : '<p class="gr-empty">Нет деталей — построй мастерскую в городе и найми жителей (👷 в панели мастерской).</p>'}</div>`;
       }).join('');
     }
@@ -504,11 +506,25 @@
       const o = H().overlay(`<div class="city-sheet"><h3>Имя машины</h3><p>Его увидят соперники на гонке.</p><div class="gr-names"><select id="grA">${NAMES.adj.map((a, i) => `<option value="${i}"${a === a0 ? ' selected' : ''}>${a}</option>`).join('')}</select><select id="grN">${NAMES.noun.map((n, i) => `<option value="${i}"${n === n0 ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main" data-a="ok">Сохранить</button><button type="button" class="hero-b" data-a="no">Отмена</button></div></div>`);
       o.box.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'ok') act('car_rename', { p_adj: +o.box.querySelector('#grA').value, p_noun: +o.box.querySelector('#grN').value }); o.close(); });
     }
+    // снять деталь с машины: она возвращается на склад города
+    async function removeTune(kind, btn) {
+      if (busy) return; busy = true;
+      try {
+        S = await rpc('car_uninstall', { p_kind: kind });
+        H().ding(false); draw(); onChange && onChange();
+        toast(`<h3>${TUNE[kind]} снята</h3><p>Деталь вернулась на склад города — можешь поставить её снова или выбрать другую.</p>`);
+      } catch (e) { toast(`<h3>Не получилось</h3><p>${esc(e.message)}</p>`); }
+      busy = false;
+    }
     // окно покупки: как изменится машина — до и после
     const compare = (it) => { const a = stats(S.car.parts, S.parts, S.tuning), b = stats({ ...S.car.parts, [slot]: it.code }, S.parts, S.tuning); return `<div class="gr-cmp">${statRows(b, a, false)}</div>`; };
     el.addEventListener('click', (e) => {
       const t = e.target.closest('[data-slot]'); if (t) { slot = t.dataset.slot; draw(); return; }
-      if (slot === 'tuning') { const k = e.target.closest('[data-kind]'); if (k) return tune(k.dataset.kind, +k.dataset.quality); }
+      if (slot === 'tuning') {
+        const rm = e.target.closest('[data-remove]');
+        if (rm) return removeTune(rm.dataset.remove, rm);
+        const k = e.target.closest('[data-kind]'); if (k) return tune(k.dataset.kind, +k.dataset.quality);
+      }
       const a = e.target.closest('[data-a]');
       if (a && a.dataset.a === 'tip') { mark('grTip'); a.closest('.gr-tip').remove(); return; }
       if (a && a.dataset.a === 'name') return nameForm();
