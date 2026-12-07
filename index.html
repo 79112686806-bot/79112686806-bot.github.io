@@ -2408,7 +2408,7 @@ async function refreshProductDesc(){
   const m=location.pathname.match(/^\/tovary\/([^/]+)\/$/); if(!m) return;
   const slug=m[1]; if(/^tovar-\d+$/.test(slug)) return;
   try{
-    const {data}=await sb.from('products').select('description').eq('slug',slug).eq('is_published',true).maybeSingle();
+    const {data}=await sb.from('products').select('id,title,price,weight,length,width,height,image_url,description').eq('slug',slug).eq('is_published',true).maybeSingle();
     if(!data) return;
     const full=data.description||'';
     const info=document.querySelector('.p-info'); if(!info) return;
@@ -2422,6 +2422,9 @@ async function refreshProductDesc(){
     let tpl=document.getElementById('pdesc');
     if(!tpl){ tpl=document.createElement('template'); tpl.id='pdesc'; info.append(tpl); }
     tpl.innerHTML=escapeHtml(full);
+    // кнопка «Купить»: вес и габариты берём из базы, иначе после правки в админке доставка считается по старым
+    const buy=info.querySelector('.p-actions .primary');
+    if(buy) buy.onclick=()=>orderProduct(data.id,data.title,data.price,data.weight||1500,data.length||30,data.width||20,data.height||15,data.image_url||'');
   }catch(e){console.warn('Описание товара:',e)}
 }
 // Описание товара: полный текст — в пергаментном окне, с абзацами и списками
