@@ -61,6 +61,37 @@
     return { box: w, close() { w.remove(); onClose && onClose(); } };
   })());
 
+  // деталь для верстака (создание): те же формы, что и на машине
+  function partMesh(THREE, kind) {
+    const mat = (c, r = 0.55, m = 0.15) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+    const g = new THREE.Group();
+    const mesh = (geo, color, r, m, x = 0, y = 0, z = 0, rx = 0, rz = 0) => {
+      const o = new THREE.Mesh(geo, mat(color, r, m));
+      o.position.set(x, y, z); o.rotation.x = rx; o.rotation.z = rz; g.add(o); return o;
+    };
+    if (kind === 'wheels') {
+      mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.34, 30), '#33261c', 0.85, 0.05, 0, 0, 0, Math.PI / 2, 0);
+      mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.37, 24), '#c9a227', 0.3, 0.8, 0, 0, 0, Math.PI / 2, 0);
+      mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.4, 16), '#e2cfa6', 0.3, 0.6, 0, 0, 0, Math.PI / 2, 0);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const s = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.06), mat('#c9a227', 0.35, 0.75));
+        s.position.set(Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0.19); s.rotation.z = a; g.add(s);
+      }
+    } else if (kind === 'axle') {
+      mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.2, 16), '#6e4b2c', 0.4, 0.7, 0, 0, 0, 0, Math.PI / 2);
+      for (const x of [-1.2, 1.2]) mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.3, 20), '#8a7a68', 0.35, 0.8, x, 0, 0, 0, Math.PI / 2);
+    } else if (kind === 'engine') {
+      mesh(new THREE.BoxGeometry(1.5, 1, 1.2), '#7a4f2a', 0.45, 0.5, 0, 0.5, 0);
+      for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 12), '#c9a227', 0.4, 0.7, -0.45 + i * 0.3, 1.1, 0);
+      mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 10), '#8a7a68', 0.4, 0.8, 0.7, 0.7, 0.4, 0, Math.PI / 3);
+    } else {
+      mesh(new THREE.BoxGeometry(2.8, 0.5, 1.3), '#9a3a1b', 0.45, 0.25, 0, 0.3, 0);
+      mesh(new THREE.BoxGeometry(1.2, 0.55, 1.1), '#c9a227', 0.45, 0.3, 0.25, 0.8, 0);
+      mesh(new THREE.BoxGeometry(0.8, 0.35, 1.2), '#9a3a1b', 0.45, 0.25, -1.3, 0.25, 0);
+    }
+    return g;
+  }
   function build(THREE) {
     const mat = (color, rough = 0.55, metal = 0.15) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
     const add = (parent, mesh) => { parent.add(mesh); return mesh; };
@@ -165,7 +196,7 @@
       }
       return g;
     }
-    return { car, wheel, mat, box, cyl };
+    return { car, wheel, mat, box, cyl, partMesh };
   }
 
   async function open(opts) {
@@ -175,6 +206,7 @@
     try { THREE = await import('three'); } catch (e) { return false; }
     const q = QUAL[quality] || QUAL[1];
     const make = mode === 'make';
+    if (make) return openMake({ THREE, kind, quality, onDone, onCancel });
     const preview = make ? Math.min(4, quality || 1) : quality;
     const title = make ? `${NAME[kind] || 'Деталь'} · до ${stars(preview)}` : `${NAME[kind] || 'Деталь'} ${stars(quality)}`;
     let finished = false;
@@ -220,7 +252,7 @@
 
     const omit = {};
     if (kind === 'wheels') omit.wheel = 'fl';
-    if (kind === 'axle') { omit.axle = true; omit.rearWheels = true; }
+    if (kind === 'axle') { omit.axle = true; omit.rearWheels = true; omit.body = true; }
     if (kind === 'engine') { omit.engine = true; omit.body = true; }
     if (kind === 'body') omit.body = true;
     const carG = car({ omit });
@@ -388,6 +420,144 @@
           `<span>Точность сборки: ${total}%</span><div class="p3d-bar"><i style="width:${total}%"></i></div>` +
           `<button type="button" class="hero-b main" id="p3fin">${make ? 'Забрать деталь' : 'Готово'}</button></div>`;
         ctl.querySelector('#p3fin').onclick = () => { finished = true; o.close(); if (onDone) onDone({ pos: pPos, timing: pTiming }); };
+      };
+    }
+    return true;
+  }
+  // ---------- создание детали: верстак, тиски, дрель, полировка ----------
+  async function openMake({ THREE, kind, quality, onDone, onCancel }) {
+    let finished = false;
+    const o = overlay(`<div class="p3d"><h3>${NAME[kind] || 'Деталь'} · сборка</h3>` +
+      `<p class="p3d-sub">Верстак: закрепи заготовку в тисках, обточи кромку и отполируй. Точность решает, какое будет качество.</p>` +
+      `<canvas id="p3m" width="560" height="330"></canvas>` +
+      `<div class="p3d-hud"><b id="p3mh">1. Закрепи деталь в тисках — тяни вниз</b><span id="p3ms">Точность: —</span></div>` +
+      `<div class="p3d-live"><i id="p3mb"></i></div>` +
+      `<div class="p3d-ctl" id="p3mc"></div><div class="p3d-tip" id="p3mt"></div></div>`,
+      () => { if (!finished && onCancel) onCancel(); });
+    const boxEl = o.box, canvas = boxEl.querySelector('#p3m'), hud = boxEl.querySelector('#p3mh'), sub = boxEl.querySelector('#p3ms'),
+      ctl = boxEl.querySelector('#p3mc'), tipEl = boxEl.querySelector('#p3mt'), bar = boxEl.querySelector('#p3mb');
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { finished = true; o.close(); return false; }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setSize(canvas.clientWidth || 560, canvas.clientHeight || 330, false);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#efe2c8');
+    const cam = new THREE.PerspectiveCamera(34, (canvas.clientWidth || 560) / (canvas.clientHeight || 330), 0.1, 100);
+    cam.position.set(0, 2.5, 6.2); cam.lookAt(0, 0.75, 0);
+    scene.add(new THREE.HemisphereLight(0xfff8ea, 0x6b5436, 1.2));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(4, 7, 5); scene.add(dl);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+    const { mat, box, cyl, partMesh } = build(THREE);
+    // верстак и тиски
+    box(scene, 6, 0.2, 3, '#b98c5a', 0, -0.25, 0, 0.8, 0.1);
+    box(scene, 1.4, 0.28, 1.1, '#6b6b74', 0, 0.02, 0, 0.45, 0.6);
+    box(scene, 0.22, 0.55, 1.05, '#8a8a92', -0.5, 0.3, 0, 0.4, 0.7);
+    box(scene, 0.22, 0.55, 1.05, '#8a8a92', 0.5, 0.3, 0, 0.4, 0.7);
+    cyl(scene, 0.05, 0.05, 0.7, '#8a8a92', 0.75, 0.15, 0.35, 'x', 12, 0.4, 0.8);
+    // инструменты
+    box(scene, 0.5, 0.08, 0.12, '#6b4a2a', 1.7, 0.08, 0.3, 0.7, 0.1);
+    box(scene, 0.18, 0.16, 0.16, '#8a8a92', 1.95, 0.1, 0.3, 0.4, 0.8);
+    cyl(scene, 0.12, 0.14, 0.3, '#9a3a1b', -1.6, 0.15, 0.4, 'y', 16, 0.6, 0.2);
+    // деталь на верстаке
+    const part = partMesh(THREE, kind);
+    part.position.set(0, 1.55, 0);
+    scene.add(part);
+    const ringMat = new THREE.MeshStandardMaterial({ color: '#c9a227', emissive: '#c9a227', emissiveIntensity: 0.8, roughness: 0.35 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 10, 36), ringMat);
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.6, 0); scene.add(ring);
+    // дрель над деталью
+    const drill = new THREE.Group();
+    cyl(drill, 0.05, 0.05, 0.5, '#b9b9c2', 0, 0, 0, 'y', 12, 0.35, 0.85);
+    box(drill, 0.36, 0.3, 0.3, '#5d5d66', 0, 0.4, 0, 0.4, 0.7);
+    drill.position.set(0, 2.2, 0); scene.add(drill);
+    // искры при затяжке
+    const sparks = [];
+    for (let i = 0; i < 14; i++) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffd27a' }));
+      s.visible = false; scene.add(s); sparks.push({ m: s, v: new THREE.Vector3((Math.random() - 0.5) * 1.4, Math.random() * 1.2, (Math.random() - 0.5) * 1.4), life: 0 });
+    }
+    const clock = new THREE.Clock();
+    let raf = 0, phase = 1, dragging = false, startClient = 0, startY = 0, pos = 0, torquing = false, torque = 0, pol = 0, polTarget = 55;
+    const acc = [0, 0, 0], meshes = [];
+    part.traverse((m) => { if (m.isMesh) meshes.push(m); });
+    const dist = () => Math.abs(part.position.y - 0.62);
+    const live = () => Math.max(0, Math.min(100, Math.round(100 - dist() * 130)));
+    const setLive = (v, hint) => { sub.textContent = `Точность: ${v}%`; bar.style.width = v + '%'; tipEl.textContent = hint || (v >= 92 ? 'Отлично — фиксируй' : v >= 65 ? 'Почти' : 'Опускай к тискам'); };
+    const pair = (arr, t) => { arr.life = t; arr.m.visible = true; arr.m.position.set(0, 0.7, 0); };
+    const loop = () => {
+      if (!boxEl.isConnected) return;
+      const t = clock.getElapsedTime();
+      ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06);
+      ringMat.emissiveIntensity = 0.55 + 0.3 * (0.5 + 0.5 * Math.sin(t * 3));
+      if (phase === 2) part.rotation.y += 0.03;
+      if (torquing) {
+        torque = Math.min(100, torque + 1.2);
+        drill.position.y = Math.max(1.2, 2.2 - torque * 0.009);
+        const g = ctl.querySelector('#p3mgfill'); if (g) g.style.width = torque + '%';
+        const gx = ctl.querySelector('#p3mgtxt'); if (gx) gx.textContent = `Сверление: ${Math.round(torque)}%`;
+        sparks.forEach((s, i) => {
+          if (!s.m.visible && Math.random() < 0.3) { s.m.visible = true; s.m.position.set(0, 0.7, 0); s.v.set((Math.random() - 0.5) * 1.6, Math.random() * 1.4, (Math.random() - 0.5) * 1.6); }
+          if (s.m.visible) { s.m.position.addScaledVector(s.v, 0.03); s.v.y -= 0.02; s.life += 1; if (s.life > 40) s.m.visible = false; }
+        });
+      }
+      renderer.render(scene, cam);
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    const unit = () => 6 / (canvas.clientWidth || 560);
+    canvas.addEventListener('pointerdown', (e) => { if (phase !== 1) return; dragging = true; startClient = e.clientY; startY = part.position.y; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging || phase !== 1) return;
+      part.position.y = Math.max(0.62, Math.min(2.1, startY - (e.clientY - startClient) * unit()));
+      setLive(live());
+    });
+    canvas.addEventListener('pointerup', () => {
+      if (!dragging || phase !== 1) return;
+      dragging = false; acc[0] = live();
+      const snap = () => {
+        if (!boxEl.isConnected) return;
+        part.position.y += (0.62 - part.position.y) * 0.3;
+        if (Math.abs(part.position.y - 0.62) > 0.01) requestAnimationFrame(snap);
+        else { part.position.y = 0.62; startPolish(); }
+      };
+      snap();
+    });
+    function startPolish() {
+      phase = 2; hud.textContent = '2. Просверли крепление — держи и отпусти в зелёной зоне';
+      tipEl.textContent = 'Держи кнопку, пока сверло не войдёт до середины'; torque = 0;
+      ctl.innerHTML = `<div class="p3d-gauge"><i id="p3mgfill"></i><span></span><b id="p3mgtxt">Сверление: 0%</b></div>` +
+        `<button type="button" class="hero-b main" id="p3mhold">Держи и сверли</button>`;
+      const btn = ctl.querySelector('#p3mhold');
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); torquing = true; });
+      const stop = () => {
+        if (!torquing) return;
+        torquing = false; drill.position.y = 2.2;
+        sparks.forEach((s) => { s.m.visible = false; });
+        acc[1] = Math.max(0, Math.min(100, Math.round(100 - Math.abs(torque - 72) * 2.2)));
+        setTimeout(startGap, 500);
+      };
+      btn.addEventListener('pointerup', stop); btn.addEventListener('pointerleave', stop); btn.addEventListener('pointercancel', stop);
+    }
+    function startGap() {
+      phase = 3; hud.textContent = '3. Отполируй деталь — выставь блеск';
+      polTarget = 38 + Math.round(Math.random() * 26); pol = 0;
+      ctl.innerHTML = `<div class="p3d-gap-scale"><span>матовая</span><span class="p3d-gap-zone" style="left:${polTarget}%"></span><span>зеркало</span></div>` +
+        `<input type="range" min="0" max="100" value="0" id="p3mpol"><button type="button" class="hero-b main" id="p3mfin">Готово</button>`;
+      const rg = ctl.querySelector('#p3mpol');
+      const upd = () => {
+        const v = Math.max(0, Math.min(100, Math.round(100 - Math.abs(+rg.value - polTarget) * 3)));
+        sub.textContent = `Блеск: ${v}%`; bar.style.width = v + '%';
+        tipEl.textContent = v >= 90 ? 'Идеальный блеск' : 'Двигай ползунок';
+        meshes.forEach((m) => { if (m.material) { m.material.roughness = 0.85 - (+rg.value / 100) * 0.6; m.material.metalness = 0.15 + (+rg.value / 100) * 0.5; } });
+        return v;
+      };
+      rg.oninput = upd; upd();
+      ctl.querySelector('#p3mfin').onclick = () => {
+        cancelAnimationFrame(raf); acc[2] = upd();
+        const pPos = acc[0], pTiming = Math.round((acc[1] + acc[2]) / 2); const total = Math.round((pPos + pTiming) / 2);
+        phase = 4; hud.textContent = 'Готово!';
+        part.position.set(0, 0.62, 0);
+        ctl.innerHTML = `<div class="p3d-result"><b>Деталь готова</b><span>Точность сборки: ${total}%</span><div class="p3d-bar"><i style="width:${total}%"></i></div><button type="button" class="hero-b main" id="p3mdone">Забрать деталь</button></div>`;
+        ctl.querySelector('#p3mdone').onclick = () => { finished = true; o.close(); if (onDone) onDone({ pos: pPos, timing: pTiming }); };
       };
     }
     return true;

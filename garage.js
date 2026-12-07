@@ -193,6 +193,9 @@
 .gr-card .badge{position:absolute;right:8px;top:8px;padding:1px 8px;border-radius:10px;background:#7dff8c;color:#1d4a1d;font-size:12px;font-weight:700}
 .gr-tune-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .gr-assemble{display:grid;gap:3px;width:100%;margin:0 0 16px;padding:14px 16px;border-radius:12px;border:1.5px solid #9a3a1b;background:linear-gradient(160deg,rgba(154,58,27,.12),rgba(201,162,39,.1));color:#3a2313;text-align:left;cursor:pointer}
+.gr-inv-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(58,35,19,.18)}
+.gr-inv-head b{font:700 22px "Cormorant Garamond",Georgia,serif;color:#3a2313}
+.gr-inv-head span{font-size:12.5px;color:#6e4b2c}
 .gr-assemble b{font:700 19px "Cormorant Garamond",Georgia,serif;color:#9a3a1b}
 .gr-assemble small{font-size:12.5px;color:#6e4b2c}
 .gr-assemble:hover{background:linear-gradient(160deg,rgba(154,58,27,.18),rgba(201,162,39,.14))}
@@ -273,15 +276,15 @@
         <div class="gr-stats">${statRows(s, s0, !!up)}</div>
         ${Object.keys(TUNE).some((k) => (S.tuning || {})[k]) ? `<div class="gr-tune-chips">${Object.keys(TUNE).map((k) => (S.tuning || {})[k] ? `<span class="gr-chip" style="--q:${QUAL[S.tuning[k]].c}" title="Тюнинг: ${TUNE[k]}">${TUNE[k]} ${stars(S.tuning[k])}</span>` : '').join('')}</div>` : ''}
         <div class="gr-row"><span class="gr-chip">${gear(16)} ${S.gears}</span>${S.car.races ? `<span class="gr-chip" title="Гонок / побед">🏁 ${S.car.races} · 🏆 ${S.car.wins}</span>` : ''}${onRace ? '<button type="button" class="gr-race" data-a="race">🏁 На гонку</button>' : ''}</div></div></div>
-      <div class="gr-tabs" role="tablist">${SLOTS.map(([k, t, i]) => `<button type="button" role="tab" data-slot="${k}" class="${k === slot ? 'on' : ''}" aria-selected="${k === slot}"><span aria-hidden="true">${i}</span>${t}</button>`).join('')}<button type="button" role="tab" data-slot="tuning" class="${slot === 'tuning' ? 'on' : ''}" aria-selected="${slot === 'tuning'}"><span aria-hidden="true">🛠</span>Тюнинг</button></div>
+      <div class="gr-tabs" role="tablist">${SLOTS.map(([k, t, i]) => `<button type="button" role="tab" data-slot="${k}" class="${k === slot ? 'on' : ''}" aria-selected="${k === slot}"><span aria-hidden="true">${i}</span>${t}</button>`).join('')}<button type="button" role="tab" data-slot="tuning" class="${slot === 'tuning' ? 'on' : ''}" aria-selected="${slot === 'tuning'}"><span aria-hidden="true">🛠</span>Детали</button></div>
       <p class="gr-hint">${HINT[slot] || ''}</p>
-      <div class="gr-cards">${slot === 'tuning' ? `<div class="gr-tune-list">${tuneCards()}</div>` : cards()}</div></div>`;
+      <div class="gr-cards">${slot === 'tuning' ? `<div class="gr-tune-list">${tuneCards()}</div>` : cards()}${slot !== 'tuning' ? `<p class="gr-hint" style="margin-top:10px">Детали из мастерских — это отдельный инвентарь: ставь их во вкладке «🛠 Детали».</p>` : ''}</div></div>`;
       if (up) requestAnimationFrame(() => { const b = el.querySelector('.gr-pt i'); if (b) b.style.width = pt + '%'; });
     }
     const HINT = { body: 'Кузов — форма машины. Обтекаемый кузов меньше «упирается» в воздух.', wheels: 'Колёса держат дорогу: мягкие и широкие лучше в поворотах, твёрдые легче катятся.', axle: 'Ось с подшипниками крутится легче — меньше трения.', engine: 'Двигатель — сила, которая толкает машину вперёд.', paint: 'Цвет на скорость не влияет — просто красиво.', extra: 'Украшения — для красоты и характера.', tuning: 'Детали из мастерских города — твой инвентарь: ставь любую, какую хочешь, и снимай обратно на склад. Чем выше ★ и точнее установка, тем сильнее машина.' };
     function cards() {
       const p = S.car.parts, base = stats(p, S.parts, S.tuning);
-      return S.parts.filter((i) => i.slot === slot).map((i) => {
+      return S.parts.filter((i) => i.slot === slot && (i.owned || !i.price)).map((i) => {
         const on = p[slot] === i.code, lock = !i.unlocked, craft = !i.owned && i.price > 0, poor = !i.owned && i.price > S.gears;
         const after = stats({ ...p, [slot]: i.code }, S.parts, S.tuning), diff = deltas(base, after), gain = power(after) - power(base);
         const pic = slot === 'paint' ? `<span class="gr-sw" style="background:linear-gradient(${shade(COLORS[i.code.replace('paint_', '')] || '#ccc', 1.4)},${COLORS[i.code.replace('paint_', '')] || '#ccc'})"></span>` : `<span class="pic">${side({ ...p, [slot]: i.code })}</span>`;
@@ -294,7 +297,9 @@
     function tuneCards() {
       const inv = S.inventory || [], tuning = S.tuning || {};
       const hasAny = inv.some((i) => i.qty > 0);
-      return (hasAny ? `<button type="button" class="gr-assemble" data-assemble="1"><b>🏗 Собрать машину целиком</b><small>Поставить все детали со склада за один заход — по очереди, как в мастерской</small></button>` : '') + Object.keys(TUNE).map((kind) => {
+      const total = inv.reduce((s, i) => s + (i.qty || 0), 0);
+      return `<div class="gr-inv-head"><b>Инвентарь деталей</b><span>${total} шт на складе города</span></div>` +
+        (hasAny ? `<button type="button" class="gr-assemble" data-assemble="1"><b>🏗 Собрать машину целиком</b><small>Поставить все детали со склада за один заход — по очереди, как в мастерской</small></button>` : '') + Object.keys(TUNE).map((kind) => {
         const list = inv.filter((i) => i.kind === kind).sort((a, b) => b.quality - a.quality);
         const have = tuning[kind] || 0;
         const cards = list.map((i) => {
@@ -574,7 +579,12 @@
         S = await rpc('car_uninstall', { p_kind: kind });
         H().ding(false); draw(); onChange && onChange();
         toast(`<h3>${TUNE[kind]} снята</h3><p>Деталь вернулась на склад города — можешь поставить её снова или выбрать другую.</p>`);
-      } catch (e) { toast(`<h3>Не получилось</h3><p>${esc(e.message)}</p>`); }
+      } catch (e) {
+        const m = String(e.message || '');
+        toast(m.includes('car_uninstall') || m.includes('Could not find')
+          ? '<h3>Снять пока нельзя</h3><p>В базе ещё нет функции снятия детали. Нужно применить миграцию <b>20261207000078_car_tuning_inventory.sql</b> в Supabase — после этого кнопка «Снять» заработает.</p>'
+          : `<h3>Не получилось</h3><p>${esc(m)}</p>`);
+      }
       busy = false;
     }
     // окно покупки: как изменится машина — до и после
