@@ -838,6 +838,7 @@ function renderGoodsForm(g={}){
     '<label>Длина, см<input id="gLen" type="number" min="1" value="'+(g.length??30)+'"></label>'+
     '<label>Ширина, см<input id="gWid" type="number" min="1" value="'+(g.width??20)+'"></label>'+
     '<label>Высота, см<input id="gHei" type="number" min="1" value="'+(g.height??15)+'"></label></div>'+
+    '<p class="small muted" style="margin:0 0 10px">Габариты — в сантиметрах, не в миллиметрах: коробка настольной игры примерно 20×15×5 см. От этого зависит стоимость доставки СДЭК.</p>'+
     '<label>Фото товара — можно несколько (первое станет обложкой)<input type="file" id="gFile" accept="image/*" multiple></label>'+
     '<div id="gImgs" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px"></div>'+
     '<div class="grid"><label>Или ссылка на фото (https://)<input id="gImg" placeholder="https://..."></label><label>&nbsp;<button type="button" id="gImgAdd">Добавить по ссылке</button></label></div>'+
@@ -881,6 +882,10 @@ async function saveGoods(id,getImgs){
   const msg=document.getElementById('gMsg');
   if(!title){msg.textContent='Нужно название';return}
   const imgs=(typeof getImgs==='function'?getImgs():[]).filter(Boolean);
+  const pLen=Math.max(1,+document.getElementById('gLen').value||30);
+  const pWid=Math.max(1,+document.getElementById('gWid').value||20);
+  const pHei=Math.max(1,+document.getElementById('gHei').value||15);
+  if(pLen>60||pWid>60||pHei>60){msg.textContent='Похоже, габариты указаны в миллиметрах. Укажите сантиметры: например, 20×15×5 см — иначе СДЭК посчитает огромную посылку.';return}
   const row={title,category:document.getElementById('gCat').value.trim()||null,
     price:document.getElementById('gPrice').value!==''?+document.getElementById('gPrice').value:null,
     old_price:document.getElementById('gOld').value!==''?+document.getElementById('gOld').value:null,
