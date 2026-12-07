@@ -1715,6 +1715,25 @@ body.no-fab .ask-fab{display:none}
 
 @media(max-width:560px){.gcard .row{flex-direction:column;gap:5px}.gcard .row .gbtn{width:100%;padding:8px 6px;font-size:12.5px}}
 
+/* витрина: аккуратные карточки товаров — картинка, название, цена, кнопки; без длинного описания */
+.goods{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.gcard{border-radius:14px;border:1px solid rgba(58,35,19,.18);background:rgba(255,252,242,.62);box-shadow:0 2px 0 rgba(58,35,19,.05),0 14px 30px -22px rgba(58,35,19,.5);transition:transform .22s ease,box-shadow .22s ease}
+.gcard:hover{transform:translateY(-4px);box-shadow:0 18px 36px -20px rgba(58,35,19,.55)}
+.gcard .gimg{position:relative;display:block;background:linear-gradient(160deg,#f4e8d2,#e9d8bb);overflow:hidden}
+.gcard img{aspect-ratio:1/1;transition:transform .5s ease}
+.gcard:hover .gimg img{transform:scale(1.04)}
+.gcard .gdeal{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:999px;background:var(--sanguine);color:#fdf3e2;font:700 11.5px/1 Manrope,Arial,sans-serif;letter-spacing:.04em}
+.gcard .gnoimg{aspect-ratio:1/1;display:grid;place-items:center;color:var(--ink-soft);font-size:13px}
+.gcard .gb{padding:15px 16px 16px;gap:8px}
+.gcard .gcat{font-size:10px;letter-spacing:.14em;color:#8a5a44}
+.gcard .gt{font-size:22px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.24em}
+.gcard .gp{font-size:26px;margin:2px 0 4px}
+.gcard .gp s{font-size:14px}
+.gcard .row{margin-top:auto}
+.gcard .row .gbtn{min-height:40px;padding:9px 8px;font-size:13px}
+.gcard .row .gbtn.primary{flex:1.1}
+@media(max-width:560px){.gcard .gt{font-size:18px}.gcard .gp{font-size:21px}}
+
 /* действия в кабинете: сетка вместо широких пустых строк */
 .cab-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .cab-actions .cab-more{margin:0;max-width:none}
@@ -2396,11 +2415,13 @@ function renderGoods(){
   if(!list.length){box.innerHTML='<p class="gempty">В этой категории пока пусто. <button type="button" class="link" onclick="goodsCat=\'\';goodsInStock=false;renderGoodsFilter();renderGoods()">Показать всё</button></p>';return}
   box.innerHTML=list.map(g=>{
     const href='/tovary/'+(g.slug||('tovar-'+g.id))+'/';
-    return `<article class="gcard">${g.image_url?`<a class="gimg" href="${href}"><img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.title)}" loading="lazy"></a>`:''}
-<div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<a class="gt" href="${href}">${escapeHtml(g.title)}</a>${g.description?`<p class="gdesc">${escapeHtml(descTeaser(g.description,120))}</p>`:''}
+    const deal=g.old_price&&g.price&&g.old_price>g.price?`<span class="gdeal">−${Math.round((1-g.price/g.old_price)*100)}%</span>`:'';
+    const pic=g.image_url?`<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.title)}" loading="lazy">`:'<span class="gnoimg">Фото скоро</span>';
+    return `<article class="gcard"><a class="gimg" href="${href}">${pic}${deal}</a>
+<div class="gb">${g.category?`<span class="gcat">${escapeHtml(g.category)}</span>`:''}<a class="gt" href="${href}">${escapeHtml(g.title)}</a>
 <div class="gp">${g.price!=null?g.price.toLocaleString('ru-RU')+' ₽':'Цена по запросу'}${g.old_price?`<s>${g.old_price.toLocaleString('ru-RU')} ₽</s>`:''}</div>
 ${g.stock===0?'<span class="gstock">нет в наличии</span>':''}
-<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')},${g.price ?? 'null'},${g.weight || 1500},${g.length || 30},${g.width || 20},${g.height || 15},${JSON.stringify(g.image_url || '').replace(/"/g, '&quot;')})">Купить</button></div></div></article>`;
+<div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn primary gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')},${g.price ?? 'null'},${g.weight || 1500},${g.length || 30},${g.width || 20},${g.height || 15},${JSON.stringify(g.image_url || '').replace(/"/g, '&quot;')})">Купить</button></div></div></article>`;
   }).join('');
 }
 // на статической странице товара описание могло устареть после правки в админке — подтягиваем из базы
@@ -2408,7 +2429,7 @@ async function refreshProductDesc(){
   const m=location.pathname.match(/^\/tovary\/([^/]+)\/$/); if(!m) return;
   const slug=m[1]; if(/^tovar-\d+$/.test(slug)) return;
   try{
-    const {data}=await sb.from('products').select('description').eq('slug',slug).eq('is_published',true).maybeSingle();
+    const {data}=await sb.from('products').select('id,title,price,weight,length,width,height,image_url,description').eq('slug',slug).eq('is_published',true).maybeSingle();
     if(!data) return;
     const full=data.description||'';
     const info=document.querySelector('.p-info'); if(!info) return;
@@ -2422,6 +2443,9 @@ async function refreshProductDesc(){
     let tpl=document.getElementById('pdesc');
     if(!tpl){ tpl=document.createElement('template'); tpl.id='pdesc'; info.append(tpl); }
     tpl.innerHTML=escapeHtml(full);
+    // кнопка «Купить»: вес и габариты берём из базы, иначе после правки в админке доставка считается по старым
+    const buy=info.querySelector('.p-actions .primary');
+    if(buy) buy.onclick=()=>orderProduct(data.id,data.title,data.price,data.weight||1500,data.length||30,data.width||20,data.height||15,data.image_url||'');
   }catch(e){console.warn('Описание товара:',e)}
 }
 // Описание товара: полный текст — в пергаментном окне, с абзацами и списками
