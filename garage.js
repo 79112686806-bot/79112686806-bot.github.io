@@ -196,6 +196,9 @@
 .gr-inv-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(58,35,19,.18)}
 .gr-inv-head b{font:700 22px "Cormorant Garamond",Georgia,serif;color:#3a2313}
 .gr-inv-head span{font-size:12.5px;color:#6e4b2c}
+.gr-inv-note{margin:0 0 12px;font-size:12.5px;line-height:1.5;color:#6e4b2c}
+.gr-tier{font:700 15px "Cormorant Garamond",Georgia,serif;color:#3a2313;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.5);border-radius:999px;padding:3px 10px}
+.gr-base{font-size:12.5px;color:#6e4b2c;background:rgba(255,252,242,.6);border:1px solid rgba(58,35,19,.2);border-radius:999px;padding:3px 9px}
 .gr-assemble b{font:700 19px "Cormorant Garamond",Georgia,serif;color:#9a3a1b}
 .gr-assemble small{font-size:12.5px;color:#6e4b2c}
 .gr-assemble:hover{background:linear-gradient(160deg,rgba(154,58,27,.18),rgba(201,162,39,.14))}
@@ -294,11 +297,20 @@
       }).join('');
     }
     // детали со склада города: качество ★, установка и снятие (деталь возвращается на склад)
+    // тюнинг: тип детали выбирается в слоте, ★ — ступень улучшения
+    const QTIER = {
+      wheels: ['Обычные', 'Усиленные', 'Спортивные', 'Гоночные', 'Золотые'],
+      axle: ['Обычная', 'Усиленная', 'Спортивная', 'Гоночная', 'Золотая'],
+      engine: ['Обычный', 'Усиленный', 'Спортивный', 'Гоночный', 'Золотой'],
+      body: ['Обычный', 'Усиленный', 'Спортивный', 'Гоночный', 'Золотой']
+    };
+    const baseTitle = (kind) => { const it = (S.parts || []).find((i) => i.code === (S.car.parts || {})[kind]); return it ? it.title : ''; };
     function tuneCards() {
       const inv = S.inventory || [], tuning = S.tuning || {};
       const hasAny = inv.some((i) => i.qty > 0);
       const total = inv.reduce((s, i) => s + (i.qty || 0), 0);
       return `<div class="gr-inv-head"><b>Инвентарь деталей</b><span>${total} шт на складе города</span></div>` +
+        `<p class="gr-inv-note">Тип детали выбирается в слотах («Колёса», «Ось»…), а ★ — ступени улучшения: Обычные → Усиленные → Спортивные → Гоночные → Золотые. Чем выше ★, тем сильнее машина.</p>` +
         (hasAny ? `<button type="button" class="gr-assemble" data-assemble="1"><b>🏗 Собрать машину целиком</b><small>Поставить все детали со склада за один заход — по очереди, как в мастерской</small></button>` : '') + Object.keys(TUNE).map((kind) => {
         const list = inv.filter((i) => i.kind === kind).sort((a, b) => b.quality - a.quality);
         const have = tuning[kind] || 0;
@@ -311,7 +323,8 @@
             `<span class="pr">${same ? 'Уже стоит' : lower ? 'Поставить (слабее)' : 'Собрать и поставить'}</span></button>`;
         }).join('');
         return `<div class="gr-tune-row"><div class="gr-tune-h"><b>${TUNE[kind]}</b>` +
-          `${have ? `<span class="gr-chip" style="--q:${QUAL[have].c}">на машине ${stars(have)}</span><button type="button" class="gr-remove" data-remove="${kind}">Снять</button>` : '<span class="gr-chip">без тюнинга</span>'}</div>` +
+          `${baseTitle(kind) ? `<span class="gr-base">${baseTitle(kind)}</span>` : ''}` +
+          `${have ? `<span class="gr-tier">${QTIER[kind][have - 1] || ''}</span><span class="gr-chip" style="--q:${QUAL[have].c}">${stars(have)}</span><button type="button" class="gr-remove" data-remove="${kind}">Снять</button>` : '<span class="gr-chip">без тюнинга</span>'}</div>` +
           `${list.length ? `<div class="gr-cards">${cards}</div>` : '<p class="gr-empty">Нет деталей — построй мастерскую в городе и найми жителей (👷 в панели мастерской).</p>'}</div>`;
       }).join('');
     }
