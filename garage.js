@@ -192,6 +192,11 @@
 .gr-card.poor .pr{background:#a65435}
 .gr-card .badge{position:absolute;right:8px;top:8px;padding:1px 8px;border-radius:10px;background:#7dff8c;color:#1d4a1d;font-size:12px;font-weight:700}
 .gr-tune-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.gr-assemble{display:grid;gap:3px;width:100%;margin:0 0 16px;padding:14px 16px;border-radius:12px;border:1.5px solid #9a3a1b;background:linear-gradient(160deg,rgba(154,58,27,.12),rgba(201,162,39,.1));color:#3a2313;text-align:left;cursor:pointer}
+.gr-assemble b{font:700 19px "Cormorant Garamond",Georgia,serif;color:#9a3a1b}
+.gr-assemble small{font-size:12.5px;color:#6e4b2c}
+.gr-assemble:hover{background:linear-gradient(160deg,rgba(154,58,27,.18),rgba(201,162,39,.14))}
+.gr-plan{margin:4px 0 8px;padding-left:20px;line-height:1.6;color:#3a2313}
 .gr-tune-row{margin:0 0 14px}
 .gr-tune-list{display:grid;gap:8px;grid-column:1/-1}
 .gr-tune-h{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:700 17px "Cormorant Garamond",Georgia,serif;color:#3a2313}
@@ -288,7 +293,8 @@
     // детали со склада города: качество ★, установка и снятие (деталь возвращается на склад)
     function tuneCards() {
       const inv = S.inventory || [], tuning = S.tuning || {};
-      return Object.keys(TUNE).map((kind) => {
+      const hasAny = inv.some((i) => i.qty > 0);
+      return (hasAny ? `<button type="button" class="gr-assemble" data-assemble="1"><b>🏗 Собрать машину целиком</b><small>Поставить все детали со склада за один заход — по очереди, как в мастерской</small></button>` : '') + Object.keys(TUNE).map((kind) => {
         const list = inv.filter((i) => i.kind === kind).sort((a, b) => b.quality - a.quality);
         const have = tuning[kind] || 0;
         const cards = list.map((i) => {
@@ -303,6 +309,61 @@
           `${have ? `<span class="gr-chip" style="--q:${QUAL[have].c}">на машине ${stars(have)}</span><button type="button" class="gr-remove" data-remove="${kind}">Снять</button>` : '<span class="gr-chip">без тюнинга</span>'}</div>` +
           `${list.length ? `<div class="gr-cards">${cards}</div>` : '<p class="gr-empty">Нет деталей — построй мастерскую в городе и найми жителей (👷 в панели мастерской).</p>'}</div>`;
       }).join('');
+    }
+    // полная сборка: по очереди ставим лучшие детали со склада — ось, колёса, двигатель, кузов
+    async function assembleAll() {
+      if (busy) return;
+      const inv = S.inventory || [];
+      const order = ['axle', 'wheels', 'engine', 'body'];
+      const picks = {};
+      for (const k of order) {
+        const list = inv.filter((i) => i.kind === k && i.qty > 0).sort((a, b) => b.quality - a.quality);
+        if (list[0]) picks[k] = list[0].quality;
+      }
+      const list = order.filter((k) => picks[k]);
+      if (!list.length) return toast('<h3>Пока нечего ставить</h3><p>Собери детали в мастерских города — они появятся здесь, на складе.</p>');
+      const o = H().overlay(`<div class="city-sheet"><h3>Сборка машины целиком</h3>` +
+        `<p>Возьмём лучшие детали со склада и поставим по очереди:</p>` +
+        `<ul class="gr-plan">${list.map((k) => `<li>${TUNE[k]} — ${stars(picks[k])} ${QUAL[picks[k]].n}</li>`).join('')}</ul>` +
+        `<p class="pt-note">На каждом шаге — своя мини-игра: попади в паз, затяни и выставь зазор. Точность добавит звезду, если попадёшь почти идеально.</p>` +
+        `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main" id="asGo">Начать сборку</button><button type="button" class="hero-b" id="asNo">Позже</button></div></div>`);
+      o.box.querySelector('#asNo').onclick = o.close;
+      o.box.querySelector('#asGo').onclick = async () => {
+        o.close();
+        await loadParts3D();
+        busy = true;
+        const s0 = stats(S.car.parts, S.parts, S.tuning);
+        const done = [];
+        let i = 0;
+        const finish = () => {
+          busy = false;
+          const s1 = stats(S.car.parts, S.parts, S.tuning);
+          draw({ s0, title: 'Машина собрана', d: deltas(s0, s1) });
+          H().ding(true); onChange && onChange();
+          congrats(`<h3>Машина собрана!</h3><p>${done.map((d) => `${TUNE[d.k]} ${stars(d.q)}`).join(' · ')}</p><p>Осталось проверить её на гонке.</p>`);
+        };
+        const step = async () => {
+          if (i >= list.length) return finish();
+          const kind = list[i], quality = picks[kind];
+          const install = async (pos, timing) => {
+            try {
+              S = await rpc('car_install', { p_kind: kind, p_quality: quality, p_pos: pos, p_timing: timing });
+              done.push({ k: kind, q: (S.tuning || {})[kind] || quality });
+            } catch (e) {
+              toast(`<h3>${TUNE[kind]}</h3><p>${esc(e.message)}</p>`);
+            }
+            i += 1;
+            setTimeout(step, 320);
+          };
+          const started = window.Parts3D ? await window.Parts3D.open({
+            kind, quality, mode: 'install',
+            onDone: ({ pos, timing }) => install(pos, timing),
+            onCancel: () => { i = list.length; busy = false; toast('<h3>Сборка остановлена</h3><p>Уже поставленные детали остались на машине — можно продолжить в любой момент.</p>'); draw(); }
+          }) : false;
+          if (!started) install(70, 70);
+        };
+        step();
+      };
     }
     // мини-игра установки: три шага, качество зависит от точности рук
     // после успешной установки: показать «УЛУЧШЕНО» и поздравить
@@ -521,6 +582,8 @@
     el.addEventListener('click', (e) => {
       const t = e.target.closest('[data-slot]'); if (t) { slot = t.dataset.slot; draw(); return; }
       if (slot === 'tuning') {
+        const as = e.target.closest('[data-assemble]');
+        if (as) return assembleAll();
         const rm = e.target.closest('[data-remove]');
         if (rm) return removeTune(rm.dataset.remove, rm);
         const k = e.target.closest('[data-kind]'); if (k) return tune(k.dataset.kind, +k.dataset.quality);

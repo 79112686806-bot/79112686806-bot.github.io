@@ -53,12 +53,12 @@
     body: { x: 0, y: 2.4, z: 0 }
   };
   const stars = (q) => { const n = Math.max(0, Math.min(5, q | 0)); return '★'.repeat(n) + '☆'.repeat(5 - n); };
-  const overlay = (html) => (H() && H().overlay ? H().overlay(html) : (() => {
+  const overlay = (html, onClose) => (H() && H().overlay ? H().overlay(html, onClose) : (() => {
     const w = document.createElement('div');
     w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:9';
     w.innerHTML = `<div style="background:#fff8ea;padding:20px;max-width:620px">${html}</div>`;
     document.body.append(w);
-    return { box: w, close() { w.remove(); } };
+    return { box: w, close() { w.remove(); onClose && onClose(); } };
   })());
 
   function build(THREE) {
@@ -169,7 +169,7 @@
   }
 
   async function open(opts) {
-    const { kind, quality, mode, onDone } = opts;
+    const { kind, quality, mode, onDone, onCancel } = opts;
     style();
     let THREE;
     try { THREE = await import('three'); } catch (e) { return false; }
@@ -177,15 +177,16 @@
     const make = mode === 'make';
     const preview = make ? Math.min(4, quality || 1) : quality;
     const title = make ? `${NAME[kind] || 'Деталь'} · до ${stars(preview)}` : `${NAME[kind] || 'Деталь'} ${stars(quality)}`;
+    let finished = false;
     const o = overlay(`<div class="p3d"><h3>${title}</h3>` +
       `<p class="p3d-sub">${make ? 'Собери деталь и поставь её на машину. Точность решает качество: идеальная ★5 — только почти без ошибок.' : 'Поставь деталь на машину: попади в паз, затяни и выставь зазор.'}</p>` +
       `<canvas id="p3c" width="560" height="330"></canvas>` +
       `<div class="p3d-hud"><b id="p3h">${STEP1[kind]}</b><span id="p3s">Точность: —</span></div>` +
       `<div class="p3d-live"><i id="p3bar"></i></div>` +
-      `<div class="p3d-ctl" id="p3ctl"></div><div class="p3d-tip" id="p3tip"></div></div>`);
+      `<div class="p3d-ctl" id="p3ctl"></div><div class="p3d-tip" id="p3tip"></div></div>`, () => { if (!finished && onCancel) onCancel(); });
     const boxEl = o.box, canvas = boxEl.querySelector('#p3c'), hud = boxEl.querySelector('#p3h'), sub = boxEl.querySelector('#p3s'), ctl = boxEl.querySelector('#p3ctl'), tipEl = boxEl.querySelector('#p3tip'), bar = boxEl.querySelector('#p3bar');
     let renderer;
-    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { o.close(); return false; }
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { finished = true; o.close(); return false; }
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setSize(canvas.clientWidth || 560, canvas.clientHeight || 330, false);
 
@@ -386,7 +387,7 @@
         ctl.innerHTML = `<div class="p3d-result"><b>${make ? 'Деталь собрана и стоит на машине' : 'Деталь установлена'}</b>` +
           `<span>Точность сборки: ${total}%</span><div class="p3d-bar"><i style="width:${total}%"></i></div>` +
           `<button type="button" class="hero-b main" id="p3fin">${make ? 'Забрать деталь' : 'Готово'}</button></div>`;
-        ctl.querySelector('#p3fin').onclick = () => { o.close(); if (onDone) onDone({ pos: pPos, timing: pTiming }); };
+        ctl.querySelector('#p3fin').onclick = () => { finished = true; o.close(); if (onDone) onDone({ pos: pPos, timing: pTiming }); };
       };
     }
     return true;
