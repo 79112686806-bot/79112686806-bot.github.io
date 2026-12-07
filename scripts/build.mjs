@@ -71,6 +71,12 @@ const SITE_URL = (process.env.SITE_URL || '').replace(/\/+$/, '');
 const NOINDEX = process.env.NOINDEX === '1';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// короткий анонс описания товара (полный текст — в окне «Подробнее» по кнопке)
+const descTeaser = (t, n = 220) => {
+  const first = String(t || '').replace(/\r/g, '').split(/\n\s*\n/)[0]
+    .replace(/^#{1,3}\s+/gm, '').replace(/^[-—•]\s+/gm, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  return first.length > n ? first.slice(0, n).replace(/\s+\S*$/, '') + '…' : first;
+};
 const abs = (path) => (SITE_URL ? SITE_URL + path : null);
 const cut = (t, n) => (t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
 // поисковики показывают ~60 знаков заголовка и ~160 знаков описания — длиннее обрезают на полуслове
@@ -120,9 +126,10 @@ function productPageHtml(p) {
   const old = p.old_price ? ` <s>${Number(p.old_price).toLocaleString('ru-RU')} ₽</s>` : '';
   const stock = p.stock > 0 ? 'Есть в наличии' : 'Нет в наличии — спросите, когда будет';
   const fullDesc = p.description || '';
-  const shortDesc = fullDesc.length > 240 ? fullDesc.slice(0, 240).replace(/\s+\S*$/, '') + '…' : fullDesc;
-  const descHtml = fullDesc ? `<p class="pdesc">${esc(shortDesc)}</p>${fullDesc.length > 240 ? '<button type="button" class="btn p-more" onclick="productDesc()">Читать описание</button>' : ''}` : '';
-  const descTpl = fullDesc.length > 240 ? `<template id="pdesc">${esc(fullDesc)}</template>` : '';
+  const descHtml = fullDesc
+    ? `<p class="pdesc">${esc(descTeaser(fullDesc, 240))}</p><button type="button" class="btn p-more" onclick="productDesc()">Подробнее</button>`
+    : '';
+  const descTpl = fullDesc ? `<template id="pdesc">${esc(fullDesc)}</template>` : '';
   return `<nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a> › <a href="/tovary/">Товары</a> › <span>${esc(p.title)}</span></nav>
 <div class="p-page"><div class="p-media">${main}${thumbs}</div><div class="p-info">
 ${p.category ? `<span class="gcat">${esc(p.category)}</span>` : ''}<h1 class="course-title">${esc(p.title)}</h1>
