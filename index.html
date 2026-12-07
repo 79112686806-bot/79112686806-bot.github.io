@@ -2242,7 +2242,7 @@ const ROUTES={home:'/',courses:'/programmy/',goods:'/tovary/',how:'/kak-prohodya
 function showPage(p,push=true){if(document.body.classList.contains('nf-pending'))document.body.classList.remove('nf-pending');['home','how','courses','goods','product','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
   if(ROUTES[p]){if(push&&location.pathname!==ROUTES[p])history.pushState({},'',ROUTES[p]);setMeta(p)}
   if(p==='courses')need('parents-letter').then(()=>window.ParentsLetter&&ParentsLetter.maybe()).catch(()=>{});
-  if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='home'&&window.homeCompact)homeCompact();
+  if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='product')refreshProductDesc();if(p==='home'&&window.homeCompact)homeCompact();
   if(p==='how'){if(window.foldHow)foldHow();requestAnimationFrame(drawRoutes);}if(p==='gorod')gorodStart();if(p!=='dashboard'&&typeof stopEpisode==='function')stopEpisode();navMark(p);
   // ушли со страницы оплаты с незаконченным заказом — сразу показываем «Продолжить оформление»
   if(p!=='payment')setTimeout(()=>{try{showDraftChip()}catch(e){}},150)}
@@ -2402,6 +2402,27 @@ function renderGoods(){
 ${g.stock===0?'<span class="gstock">нет в наличии</span>':''}
 <div class="row"><a class="btn gbtn" href="${href}">Подробнее</a><button type="button" class="btn gbtn" onclick="orderProduct(${g.id},${JSON.stringify(g.title).replace(/"/g, '&quot;')},${g.price ?? 'null'},${g.weight || 1500},${g.length || 30},${g.width || 20},${g.height || 15},${JSON.stringify(g.image_url || '').replace(/"/g, '&quot;')})">Купить</button></div></div></article>`;
   }).join('');
+}
+// на статической странице товара описание могло устареть после правки в админке — подтягиваем из базы
+async function refreshProductDesc(){
+  const m=location.pathname.match(/^\/tovary\/([^/]+)\/$/); if(!m) return;
+  const slug=m[1]; if(/^tovar-\d+$/.test(slug)) return;
+  try{
+    const {data}=await sb.from('products').select('description').eq('slug',slug).eq('is_published',true).maybeSingle();
+    if(!data) return;
+    const full=data.description||'';
+    const info=document.querySelector('.p-info'); if(!info) return;
+    let p=info.querySelector('.pdesc');
+    if(full){
+      if(!p){ p=document.createElement('p'); p.className='pdesc'; const h=info.querySelector('h1'); (h?h.nextSibling:info.firstChild)&&info.insertBefore(p,(h?h.nextSibling:info.firstChild)); }
+      p.textContent=descTeaser(full,240);
+      let more=info.querySelector('.p-more');
+      if(!more){ more=document.createElement('button'); more.type='button'; more.className='btn p-more'; more.textContent='Подробнее'; more.onclick=productDesc; p.after(more); }
+    }else if(p){ p.remove(); const more=info.querySelector('.p-more'); if(more)more.remove(); }
+    let tpl=document.getElementById('pdesc');
+    if(!tpl){ tpl=document.createElement('template'); tpl.id='pdesc'; info.append(tpl); }
+    tpl.innerHTML=escapeHtml(full);
+  }catch(e){console.warn('Описание товара:',e)}
 }
 // Описание товара: полный текст — в пергаментном окне, с абзацами и списками
 function productDesc(){
