@@ -85,9 +85,13 @@
     strength: '/research-strength.html',
     motors: '/research-motors.html',
     lab: '/research-lab.html',
+    shapes: '/research-shapes.html',
+    future: '/research-future.html',
+    measure: '/research-measure.html',
+    project: '/research-project.html',
   };
   // высота под содержимое каждой сцены — чтобы отступ до нижнего текста был одинаковый
-  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455, lab: 400 };
+  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455, lab: 400, shapes: 455, future: 455, measure: 455, project: 395 };
   // сцена сообщает свою высоту — подгоняем iframe, чтобы отступ до текста был одинаковым
   if (typeof window !== 'undefined' && !window.__sceneHeightBound) {
     window.__sceneHeightBound = true;
