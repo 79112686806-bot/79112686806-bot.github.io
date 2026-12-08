@@ -80,7 +80,7 @@
 ${available
     ? (c.slug === 'intro'
       ? `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">Записаться на пробное занятие</button></div>`
-      : `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">Записаться на курс · 3 встречи</button><button class="btn" onclick="openLightTariff('${esc(c.title)}')">Курс с одной встречей · 3 500 ₽</button></div>`)
+      : `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">Записаться на курс · 3 встречи</button><button class="btn" onclick="startLightSignup(${idx})">Курс с одной встречей · 3 500 ₽</button></div>`)
     : '<p class="note">Курс в разработке — запись откроется позже.</p>'}
 <h2>Программа курса «${esc(c.title)}»</h2>
 ${modules.length

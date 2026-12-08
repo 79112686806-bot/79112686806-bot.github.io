@@ -10,6 +10,7 @@
   #stage{position:relative;width:100%;height:440px;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(74,44,20,.28)}
   #stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.26) 100%)}
   .badge{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.82);border:1px solid rgba(74,44,20,.25);border-radius:10px;padding:4px 10px;font-size:12px;color:#6e4b2c;z-index:2}
+  .readout{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(255,250,236,.94);border:2px solid #9a3a1b;border-radius:12px;padding:6px 16px;font:700 22px/1.2 "Cormorant Garamond",Georgia,serif;color:#7a2e1e;z-index:3;display:none;box-shadow:0 6px 18px rgba(74,44,20,.25)}
   #countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:96px;color:#f4e3c0;text-shadow:0 6px 24px rgba(0,0,0,.55);pointer-events:none;z-index:3}
   .tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
   .tab{padding:8px 14px;border:1px solid rgba(74,44,20,.3);border-radius:10px;background:rgba(255,255,255,.45);cursor:pointer;font-size:14px}
@@ -160,7 +161,7 @@
 <body><div class="wrap">
 <h1>Точность измерения — 3D-опыт</h1>
 <p class="sub">Один замер — ещё не результат. Запусти машинку три раза и сравни, насколько расходятся цифры.</p>
-<div id="stage"><div class="hinticon" title="Сцену можно вращать: потяните мышью или пальцем. Масштаб — колесо мыши или два пальца."><span>⟳</span><span class="hi-t">вращайте</span></div><div class="badge" id="badge">cannon-es · физика</div><div id="countdown"></div></div>
+<div id="stage"><div class="hinticon" title="Сцену можно вращать: потяните мышью или пальцем. Масштаб — колесо мыши или два пальца."><span>⟳</span><span class="hi-t">вращайте</span></div><div class="badge" id="badge">cannon-es · физика</div><div class="readout" id="readout"></div><div id="countdown"></div></div>
 <div class="panel">
   <div class="group"><span class="glabel">Где машинка</span><div class="chips" id="conds"></div></div>
   <div class="group"><span class="glabel">Чем измеряем</span><div class="chips" id="wheels"></div></div>
@@ -401,6 +402,8 @@ for (const [rr, file] of [[0.15, 'cart_30'], [0.25, 'cart_50'], [0.4, 'cart_80']
   new GLTFLoader().load('/assets/' + file + '.glb', (g) => { cartTemplates[rr] = g.scene; }, undefined, () => {});
 }
 let wheels = [];
+let measureG = null;
+let runTimer = 0;
 const plateMat = new THREE.MeshStandardMaterial({ color: 0xc2854a, roughness: 0.55, metalness: 0.05 });
 const cupMat = new THREE.MeshStandardMaterial({ color: 0xa85c2e, roughness: 0.5 });
 const wheelMat = new THREE.MeshStandardMaterial({ color: 0x9c4f28, roughness: 0.62 });
@@ -539,6 +542,8 @@ function setScene() {
 function startRun(v) {
   setScene();
   buildCart(v.r, v.w);
+  document.getElementById('readout').style.display = 'none';
+  if (measureG) { scene.remove(measureG); measureG = null; }
   const fromHill = exp === 'hill' || exp === 'threshold' || exp === 'cereal';
   startX = fromHill ? -4.6 : 0.6;
   const y0 = fromHill ? surface(startX) + v.r + 0.02 : v.r + 0.005;
@@ -551,10 +556,32 @@ function startRun(v) {
   runR = v.r; visYSmooth = 0; pitchSmooth = 0;
   passPencil = false; passBook = false;
   prevX = ball.position.x; stillT = 0; running = true;
+  clearTimeout(runTimer); runTimer = setTimeout(() => { if (running) finish(); }, 5000);
+}
+
+function showMeasure(fromX, toX, cm, tool) {
+  if (measureG) scene.remove(measureG);
+  const from = Math.min(fromX, toX), to = Math.max(fromX, toX);
+  const len = Math.max(0.2, to - from), mid = (from + to) / 2;
+  const g = new THREE.Group();
+  const color = tool === 'Рулетка' ? 0xe8c34a : tool === 'Шаг' ? 0xb98c5a : 0xf4e3c0;
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.35), new THREE.MeshStandardMaterial({ color, roughness: 0.8 }));
+  bar.position.set(mid, 0.06, 2.7); bar.receiveShadow = true; g.add(bar);
+  for (let x = from; x <= to + 0.001; x += 0.1) {
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, Math.round((x - from) * 10) % 5 === 0 ? 0.26 : 0.16), new THREE.MeshStandardMaterial({ color: 0x7a2e1e, roughness: 0.7 }));
+    tick.position.set(x, 0.08, 2.7); g.add(tick);
+  }
+  scene.add(g); measureG = g;
+  const ro = document.getElementById('readout');
+  ro.textContent = tool + ': ' + cm + ' см'; ro.style.display = 'block';
+  controls.target.set(mid, 0.2, 2.3);
+  camera.position.set(mid, 2.1, 5.2);
+  controls.update();
 }
 
 function finish() {
   running = false;
+  clearTimeout(runTimer);
   previewTarget.copy(cartG.position); previewPitch = cartG.rotation.z;
   const cap = document.getElementById('cap');
   if (exp === 'threshold') {
@@ -568,6 +595,7 @@ function finish() {
     if (tool === 'Рулетка') cm += 1;
     if (tool === 'Шаг') cm = Math.max(5, Math.round(cm / 5) * 5);
     cap.textContent = tool + ': ' + cm + ' см';
+    showMeasure(startX, ball.position.x, cm, tool);
   }
 }
 
@@ -636,7 +664,7 @@ const WHEELS = [
   { label: 'Рулетка', r: 0.25, w: 0.175 },
   { label: 'Шаг', r: 0.25, w: 0.175 },
 ];
-let cond = 'floor', wheel = 2;
+let cond = 'floor', wheel = 0;
 
 function variantFor(c, wr) {
   if (c === 'floor') return { r: wr.r, w: wr.w, push: 2.0, damp: 0.25 };

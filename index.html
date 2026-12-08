@@ -2395,7 +2395,8 @@ function startProgramSignup(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug==
   const i=COURSE_SLUGS.indexOf(p.slug);
   if(i<0){closeModal();Support.open({from:'программы'});return}
   selectedCourse=i;programKind='full';programTrial=p.slug==='intro';programName=p.title;closeModal();goPayment()}
-function startCourseSignup(i){if(COURSE_SLUGS[i]!=='intro'){chooseCourseTariff(COURSE_SLUGS[i]);return}selectedCourse=i;programKind='full';programTrial=true;programName='';goPayment()}
+function startCourseSignup(i){selectedCourse=i;programKind='full';programTrial=COURSE_SLUGS[i]==='intro';programName='';goPayment()}
+function startLightSignup(i){selectedCourse=i;programKind='light';programTrial=false;programName='';goPayment()}
 // выбор тарифа: 3 встречи за 9 500 ₽ или 1 встреча за 3 500 ₽
 function chooseCourseTariff(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug===slug);const title=p?p.title:slug;
   window.__tariffSlug=slug;window.__tariffTitle=title;

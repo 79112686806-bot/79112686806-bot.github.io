@@ -468,6 +468,7 @@ function buildCart(r, w, shape) {
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.045, r * 0.22), Math.max(0.045, r * 0.22), w + 0.03, 12), steelMat);
       hub.rotation.x = Math.PI / 2; pivot.add(hub);
     }
+    pivot.userData.wheel = true;
     cartG.add(pivot); wheels.push(pivot);
   }
   // носовые штырьки и ушко
@@ -552,6 +553,7 @@ function startRun(v) {
   ball.linearDamping = fromHill ? 0.03 : runDamp;
   ball.angularDamping = fromHill ? 0.06 : runDamp * 1.6;
   if (v.push) ball.velocity.set(v.push, 0, 0);
+  if (v.shape && v.shape !== 'round') ball.velocity.x = Math.max(ball.velocity.x || 0, 0.6);
   runR = v.r; visYSmooth = 0; pitchSmooth = 0;
   passPencil = false; passBook = false;
   prevX = ball.position.x; stillT = 0; running = true;
@@ -611,9 +613,10 @@ function physicsStep(now) {
     visYSmooth += (baseY - visYSmooth) * 0.45;
     pitchSmooth += (pitch - pitchSmooth) * 0.45;
     cartG.position.set(p.x, Math.max(0, visYSmooth), 0);
-    cartG.rotation.z = pitchSmooth;
+    cartG.rotation.z = WHEELS[wheel].shape === 'round' ? pitchSmooth : 0;
     const dx = p.x - prevX; prevX = p.x;
-    wheels.forEach((w) => { w.rotation.z -= dx / r; });
+    cartG.traverse((o) => { if (o.userData.wheel) o.rotation.z -= dx / r; });
+    if (WHEELS[wheel].shape !== 'round') cartG.position.y += Math.abs(Math.sin(ball.position.x * 9)) * 0.01;
     document.getElementById('badge').textContent = 'x=' + p.x.toFixed(2) + ' м · v=' + ball.velocity.length().toFixed(2) + ' м/с';
     if (ball.velocity.length() < 0.05) { stillT += dt; if (stillT > 0.6) finish(); } else stillT = 0;
     if (p.x < -12 || p.x > 16) finish();
