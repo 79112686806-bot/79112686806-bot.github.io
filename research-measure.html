@@ -163,7 +163,7 @@
 <div id="stage"><div class="hinticon" title="Сцену можно вращать: потяните мышью или пальцем. Масштаб — колесо мыши или два пальца."><span>⟳</span><span class="hi-t">вращайте</span></div><div class="badge" id="badge">cannon-es · физика</div><div id="countdown"></div></div>
 <div class="panel">
   <div class="group"><span class="glabel">Где машинка</span><div class="chips" id="conds"></div></div>
-  <div class="group"><span class="glabel">Колёса</span><div class="chips" id="wheels"></div></div>
+  <div class="group"><span class="glabel">Чем измеряем</span><div class="chips" id="wheels"></div></div>
   <div class="go"><button id="go" type="button">▶ Поехали</button></div>
 </div>
 <p class="cap" id="cap"></p>
@@ -221,6 +221,14 @@ function woodTexture() {
 }
 const table = new THREE.Mesh(new THREE.BoxGeometry(36, 0.5, 6.4), new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.7 }));
 table.position.set(-1, -0.25, 0); table.receiveShadow = true; scene.add(table);
+// линейка на столе — видно, чем меряем
+const rulerMat = new THREE.MeshStandardMaterial({ color: 0xf4e3c0, roughness: 0.85 });
+const ruler = new THREE.Mesh(new THREE.BoxGeometry(12, 0.04, 0.4), rulerMat);
+ruler.position.set(0, 0.02, 2.7); ruler.receiveShadow = true; scene.add(ruler);
+for (let i = 0; i <= 24; i++) {
+  const tick = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.045, i % 5 ? 0.12 : 0.22), new THREE.MeshStandardMaterial({ color: 0x7a2e1e, roughness: 0.7 }));
+  tick.position.set(-5.8 + i * 0.5, 0.045, 2.7); scene.add(tick);
+}
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 12), new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 0.95 }));
 wall.position.set(-1, 4, -5.5); scene.add(wall);
 // настоящее окно: ниша, рама, переплёт, стекла, подоконник
@@ -555,8 +563,11 @@ function finish() {
     const passedBook = ball.position.x > 2.4;
     cap.textContent = 'Карандаш: ' + (passedPencil ? 'да' : 'нет') + ' · Книга: ' + (passedBook ? 'да' : 'нет');
   } else {
-    const cm = Math.max(0, Math.round((ball.position.x - startX) * 10));
-    cap.textContent = 'Дальность ≈ ' + cm + ' см';
+    const tool = WHEELS[wheel].label;
+    let cm = Math.max(0, Math.round((ball.position.x - startX) * 10));
+    if (tool === 'Рулетка') cm += 1;
+    if (tool === 'Шаг') cm = Math.max(5, Math.round(cm / 5) * 5);
+    cap.textContent = tool + ': ' + cm + ' см';
   }
 }
 
@@ -621,9 +632,9 @@ const CONDS = [
   { key: 'threshold', name: 'Порог' },
 ];
 const WHEELS = [
-  { label: 'Маленькое', r: 0.15, w: 0.175 },
-  { label: 'Среднее', r: 0.25, w: 0.175 },
-  { label: 'Большое', r: 0.4, w: 0.175 },
+  { label: 'Линейка', r: 0.25, w: 0.175 },
+  { label: 'Рулетка', r: 0.25, w: 0.175 },
+  { label: 'Шаг', r: 0.25, w: 0.175 },
 ];
 let cond = 'floor', wheel = 2;
 

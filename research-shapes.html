@@ -413,7 +413,7 @@ function buildCart(r, w, shape) {
   while (cartG.children.length) cartG.remove(cartG.children[0]);
   wheels = [];
   const tpl = cartTemplates[r];
-  if (tpl) {
+  if (tpl && shape === 'round') {
     const inst = tpl.clone(true);
     inst.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } if (/^wheel_/.test(o.name)) wheels.push(o); });
     cartG.add(inst);
@@ -439,23 +439,34 @@ function buildCart(r, w, shape) {
       blk.position.set(ax, plateY - Math.max(0.04, r * 0.18), sz * 0.42); blk.castShadow = true; cartG.add(blk);
     }
   }
-  // колёса с шиной, отверстиями и ступицей
+  // колёса: круглое — цилиндр, шестиугольное — 6 граней, квадратное — настоящий квадрат
   for (const ax of [-0.5, 0.5]) for (const sz of [-1, 1]) {
     const pivot = new THREE.Group();
     pivot.position.set(ax, r, sz * (0.42 + w / 2));
-    const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, seg), wheelMat);
-    tire.rotation.x = Math.PI / 2; tire.castShadow = true; pivot.add(tire);
-    const band = new THREE.Mesh(new THREE.TorusGeometry(r * 0.985, Math.max(0.008, r * 0.05), 10, 40), rubMat);
-    pivot.add(band);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.045, r * 0.28), Math.max(0.045, r * 0.28), w + 0.03, 18), steelMat);
-    hub.rotation.x = Math.PI / 2; pivot.add(hub);
-    for (let k = 0; k < 4; k++) {
-      const a = Math.PI / 4 + k * Math.PI / 2;
-      const hr = Math.max(0.038, r * 0.4);
-      const hole = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.011, r * 0.065), Math.max(0.011, r * 0.065), w + 0.05, 10), holeMat);
-      hole.rotation.x = Math.PI / 2;
-      hole.position.set(hr * Math.cos(a), hr * Math.sin(a), 0);
-      pivot.add(hole);
+    let tire;
+    if (shape === 'square') {
+      tire = new THREE.Mesh(new THREE.BoxGeometry(r * 2, r * 2, w), wheelMat);
+    } else {
+      tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, seg), wheelMat);
+      tire.rotation.x = Math.PI / 2;
+    }
+    tire.castShadow = true; pivot.add(tire);
+    if (shape === 'round') {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(r * 0.985, Math.max(0.008, r * 0.05), 10, 40), rubMat);
+      pivot.add(band);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.045, r * 0.28), Math.max(0.045, r * 0.28), w + 0.03, 18), steelMat);
+      hub.rotation.x = Math.PI / 2; pivot.add(hub);
+      for (let k = 0; k < 4; k++) {
+        const a = Math.PI / 4 + k * Math.PI / 2;
+        const hr = Math.max(0.038, r * 0.4);
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.011, r * 0.065), Math.max(0.011, r * 0.065), w + 0.05, 10), holeMat);
+        hole.rotation.x = Math.PI / 2;
+        hole.position.set(hr * Math.cos(a), hr * Math.sin(a), 0);
+        pivot.add(hole);
+      }
+    } else {
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.045, r * 0.22), Math.max(0.045, r * 0.22), w + 0.03, 12), steelMat);
+      hub.rotation.x = Math.PI / 2; pivot.add(hub);
     }
     cartG.add(pivot); wheels.push(pivot);
   }
