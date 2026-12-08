@@ -7,8 +7,8 @@
   body{padding:10px;box-sizing:border-box}
   #stage{position:relative;width:100%;height:360px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 0%,#f7ebd2 0%,#e6cfa6 60%,#d8bd92 100%)}
   #stage canvas{display:block;width:100%;height:100%}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .tab{padding:10px 12px;border:1px solid rgba(74,44,20,.3);border-radius:10px;background:rgba(255,255,255,.5);cursor:pointer;font-size:14px;text-align:left;user-select:none}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tab{padding:9px 14px;border:1px solid rgba(74,44,20,.3);border-radius:10px;background:rgba(255,255,255,.5);cursor:pointer;font-size:14px;text-align:left;user-select:none;flex:0 1 auto}
   .tab:hover{border-color:#9a3a1b;color:#9a3a1b}
   .tab.on{background:#7a2e1e;color:#f4e3c0;border-color:#7a2e1e}
   .cap{margin:8px 0 0;font-size:15px;font-weight:700;line-height:1.45;color:#3a2313}
@@ -60,8 +60,32 @@ const clear = () => { for (const o of [...scene.children]) if (o.userData.dyn) s
 const keep = (o) => { o.userData.dyn = true; return o; };
 
 // земля
-const ground = new THREE.Mesh(new THREE.CircleGeometry(5.4, 48), mat('#dcc39a', 0.9));
-ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
+// комната как в опытах модуля 2: деревянный пол, стена, окно со шторами, стол
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(13, 9), mat('#b98c5a', 0.85));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const room = new THREE.Group(); scene.add(room);
+const rb = (w, h, d, c, x = 0, y = 0, z = 0) => {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c));
+  o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; room.add(o); return o;
+};
+const rc = (r1, r2, h, c, x = 0, y = 0, z = 0) => {
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 24), mat(c));
+  o.position.set(x, y, z); o.castShadow = true; room.add(o); return o;
+};
+rb(13, 5.2, 0.2, '#6b4a3a', 0, 2.6, -4.4);
+rb(2.6, 1.9, 0.1, '#f4e3c0', -3.1, 3, -4.28);
+rb(2.9, 0.12, 0.16, '#e8d3a9', -3.1, 3.98, -4.24);
+rb(2.9, 0.12, 0.16, '#e8d3a9', -3.1, 2.02, -4.24);
+rb(0.14, 2.1, 0.16, '#9a3a1b', -4.5, 3, -4.24);
+rb(0.14, 2.1, 0.16, '#9a3a1b', -1.7, 3, -4.24);
+rb(0.5, 0.08, 1.4, '#e8d3a9', 3.6, 2.6, -4.2);
+rb(0.5, 0.08, 1.4, '#e8d3a9', 3.6, 1.8, -4.2);
+rc(0.22, 0.3, 0.5, '#9a3a1b', 4.6, 0.25, -2.2);
+const bush = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 14), mat('#6f7a52', 0.9));
+bush.position.set(4.6, 0.95, -2.2); bush.castShadow = true; scene.add(bush);
+// рабочий стол
+rb(5, 0.16, 2.6, '#b98c5a', 0, 0.98, 0.4);
+for (const [x, z] of [[-2.2, -0.6], [2.2, -0.6], [-2.2, 1.4], [2.2, 1.4]]) rb(0.16, 1, 0.16, '#8a5a3a', x, 0.48, z);
 
 let tick = 0, running = false, progress = 0, selected = 0, distance = 0;
 const clock = new THREE.Clock();
@@ -109,10 +133,9 @@ const UI = {
     tabs: [['Круглое', 'round'], ['Шестиугольное', 'hex'], ['Квадратное', 'square']],
     cap: 'Круглое колесо катится, угловатое — переваливается с грани на грань и теряет скорость.',
     build() {
-      box(8.2, 0.2, 3, '#c9a877', 0, 0.9, 0);
       const kinds = ['round', 'hex', 'square'];
       kinds.forEach((k, i) => {
-        const w = keep(wheel(k, -2.8, 1.75, 0, i === 0 ? '#33261c' : i === 1 ? '#6b6b74' : '#b98c5a'));
+        const w = wheel(k, -1.4, 1.8, 1.3, i === 0 ? '#33261c' : i === 1 ? '#6b6b74' : '#b98c5a');
         w.visible = i === selected; w.userData.kind = k;
       });
     }
@@ -122,14 +145,14 @@ const UI = {
     cap: 'Широкое лучше держит дорогу, грунтозацепы цепляются на бездорожье, обычное — легче катится.',
     build() {
       const ws = [
-        wheel('round', -2.4, 0.82, 0, '#33261c'),
-        wheel('round', 0, 0.82, 0, '#33261c'),
-        wheel('round', 2.4, 0.82, 0, '#4a4a52')
+        wheel('round', -2.2, 0.82, 1.6, '#33261c'),
+        wheel('round', 0, 0.82, 1.6, '#33261c'),
+        wheel('round', 2.2, 0.82, 1.6, '#4a4a52')
       ];
       ws[0].scale.z = 0.65; ws[1].scale.z = 1.8;
       if (selected === 2) for (let i = 0; i < 12; i++) {
         const t = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.52), mat('#8a8a92'));
-        const a = (i / 12) * Math.PI * 2; t.position.set(2.4 + Math.cos(a) * 0.8, 0.82 + Math.sin(a) * 0.8, 0);
+        const a = (i / 12) * Math.PI * 2; t.position.set(2.2 + Math.cos(a) * 0.8, 0.82 + Math.sin(a) * 0.8, 1.6);
         t.rotation.z = a; t.userData.dyn = true; t.castShadow = true; scene.add(t);
       }
       ws.forEach((w, i) => { w.scale.setScalar(i === selected ? 1.12 : 1); });
@@ -139,17 +162,17 @@ const UI = {
     tabs: [['Линейка', 42], ['Рулетка', 43], ['Шаг', 45]],
     cap: 'Один замер — ещё не результат. Сравни инструменты: где точнее и почему.',
     build() {
-      box(7, 0.08, 0.5, '#e8d3a9', 0, 0.04, 1.4);
-      for (let i = 0; i <= 14; i++) box(0.04, 0.09, i % 5 ? 0.18 : 0.3, '#7a2e1e', -3.5 + i * 0.5, 0.085, 1.4);
-      keep(car('#7a2e1e'));
+      box(7, 0.08, 0.5, '#e8d3a9', 0, 0.04, 2.6);
+      for (let i = 0; i <= 14; i++) box(0.04, 0.09, i % 5 ? 0.18 : 0.3, '#7a2e1e', -3.5 + i * 0.5, 0.085, 2.6);
+      const c = keep(car('#7a2e1e')); c.position.z = 2.6;
     }
   },
   project: {
     tabs: [['Гладкий пол', 5], ['Крупа', 3.2], ['С грузом', 2.2]],
     cap: 'Дальность зависит от поверхности и груза. Сравни три испытания своей модели.',
     build() {
-      box(8, 0.03, 0.25, '#8a5a44', 0, 0.02, 0.9);
-      keep(car('#9a3a1b'));
+      box(8, 0.03, 0.25, '#8a5a44', 0, 0.02, 2.6);
+      const c = keep(car('#9a3a1b')); c.position.z = 2.6;
       if (selected === 2) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.7), mat('#6b4a2a')); l.position.set(-2.6, 1.55, 0); l.userData.dyn = true; scene.add(l); }
       distance = UI.project.tabs[selected][1];
     }
@@ -187,8 +210,9 @@ function animate() {
     const w = scene.children.find((o) => o.userData.kind && o.visible);
     if (w) {
       w.visible = true;
-      w.position.x = -2.8 + progress * 5.6;
-      w.position.y = 1.75;
+      w.position.x = -1.4 + progress * 3.1;
+      w.position.z = 1.3;
+      w.position.y = 1.8;
       if (w.userData.kind === 'round') w.rotation.z -= dt * 6;
       else if (w.userData.kind === 'hex') w.rotation.z -= dt * 2.6;
       else w.rotation.z = -Math.floor(progress * 8) * Math.PI / 2;
