@@ -57,7 +57,7 @@
     return `<nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <span>${esc(c.title)}</span></nav>
 <div class="eyebrow">${c.slug === 'intro' ? 'Пробный курс' : 'Программа ' + (idx + 1)}</div>
 <h1 class="course-title">Курс «${esc(c.title)}» — ${esc(lower(c.subtitle))}</h1>
-<p class="section-intro">${esc(c.description)}${c.slug === 'intro' ? ' Это первое занятие: смотрим серию о том, как думает инженер, разбираем, чем он отличается от изобретателя, и пробуем свои силы в сборке. Один час с преподавателем и чат для вопросов.' : ' Онлайн-курс для школьников 9–14 лет: самостоятельные видеоуроки и исследования, встречи с преподавателем на исследованиях и собственный инженерный проект.'}</p>
+<p class="section-intro">${esc(c.description)}${c.slug === 'intro' ? ' Это первое занятие: смотрим серию о том, как думает инженер, разбираем, чем он отличается от изобретателя, и пробуем свои силы в сборке. Один час с преподавателем и чат для вопросов.' : ' Онлайн-курс для школьников 9–14 лет: самостоятельные видеоуроки и исследования, три встречи с преподавателем на ключевых темах и собственный инженерный проект.'}</p>
 <div class="course-tabs">
 <input class="ct-r" type="radio" name="ct-${c.slug}" id="ct-${c.slug}-1" checked>
 <input class="ct-r" type="radio" name="ct-${c.slug}" id="ct-${c.slug}-2">
@@ -65,18 +65,21 @@
 <div class="ct-bar" role="tablist" aria-label="О курсе"><label for="ct-${c.slug}-1">Формат</label><label for="ct-${c.slug}-2">Программа</label><label for="ct-${c.slug}-3">Стоимость</label></div>
 <div class="features how-steps course-facts ct-panels">
   <div class="feature">${icon(ICON_FORMAT)}<strong>Формат</strong><p class="fact-lead">Онлайн, через личный кабинет:</p>
-    <ul class="fact-list">${c.slug === 'intro' ? '<li>одно занятие с преподавателем</li><li>видео и материалы темы</li><li>чат для вопросов</li>' : '<li>самостоятельные видеоуроки и задания</li><li>встречи с преподавателем на темах с исследованиями</li><li>чат по каждому модулю</li>'}</ul></div>
+    <ul class="fact-list">${c.slug === 'intro' ? '<li>одно занятие с преподавателем</li><li>видео и материалы темы</li><li>чат для вопросов</li>' : '<li>самостоятельные видеоуроки и задания</li><li>три встречи с преподавателем — на 3-й, 5-й и 7-й темах</li><li>чат по каждому модулю</li>'}</ul></div>
   <div class="feature">${icon(ICON_PROGRAM)}<strong>Программа</strong>${program}
-    <p class="fact-note">${c.slug === 'intro' ? 'Пробное занятие — одно занятие с преподавателем: вместе смотрим серию, разбираем, чем инженер отличается от изобретателя, и собираем первую тележку.' : 'Встречи с преподавателем — на темах с исследованиями: разбираем замеры, проверяем расчёты и обсуждаем проект. Остальные темы школьник проходит сам, вопросы задаёт в чате.'}</p>
-    <p class="fact-small">Хотите больше встреч? Напишите нам — согласуем дополнительные занятия под вашего ребёнка.</p></div>
+    <p class="fact-note">${c.slug === 'intro' ? 'Пробное занятие — одно занятие с преподавателем: вместе смотрим серию, разбираем, чем инженер отличается от изобретателя, и собираем первую тележку.' : 'Встречи с преподавателем — на 3-й, 5-й и 7-й темах: разбираем исследования, проверяем расчёты и обсуждаем проект. Остальные темы школьник проходит сам, вопросы задаёт в чате.'}</p>
+    <p class="fact-small">Нужна только одна встреча? Выберите тариф «с одной встречей» — весь курс, но одна встреча с преподавателем.</p></div>
   <div class="feature">${icon(ICON_PRICE)}<strong>Стоимость</strong>
     <ul class="fact-prices">
-      <li class="fact-best"><span>${c.slug === 'intro' ? 'Пробное занятие' : 'Весь курс'}</span><b>${rub(c.price, 9500)}</b><small>${c.slug === 'intro' ? 'первое занятие и встреча с преподавателем' : 'уже оплаченное вычитается'}</small></li>
+      <li class="fact-best"><span>${c.slug === 'intro' ? 'Пробное занятие' : 'Весь курс · 3 встречи'}</span><b>${rub(c.price, 9500)}</b><small>${c.slug === 'intro' ? 'первое занятие и встреча с преподавателем' : 'уже оплаченное вычитается'}</small></li>
+      ${c.slug === 'intro' ? '' : '<li><span>Весь курс · 1 встреча</span><b>3 500 ₽</b><small>весь курс, одна встреча — на 3-й теме</small></li>'}
     </ul></div>
 </div>
 </div>
 ${available
-    ? `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">${c.slug === 'intro' ? 'Записаться на пробное занятие' : 'Записаться на курс'}</button></div>`
+    ? (c.slug === 'intro'
+      ? `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">Записаться на пробное занятие</button></div>`
+      : `<div class="bottom"><button class="btn primary" onclick="startCourseSignup(${idx})">Записаться на курс · 3 встречи</button><button class="btn" onclick="openLightTariff('${esc(c.title)}')">Курс с одной встречей · 3 500 ₽</button></div>`)
     : '<p class="note">Курс в разработке — запись откроется позже.</p>'}
 <h2>Программа курса «${esc(c.title)}»</h2>
 ${modules.length
@@ -102,7 +105,7 @@ ${courseStepsHtml()}
   function courseStepsHtml() {
     return `<ol class="road-steps">
   <li>${STEP_ICON.self}<b>Самостоятельно</b><small>видеоуроки, материалы и задания открываются модуль за модулем</small></li>
-  <li>${STEP_ICON.teach}<b>С преподавателем</b><small>онлайн-встречи на темах с исследованиями: замеры, гипотезы и проект</small></li>
+  <li>${STEP_ICON.teach}<b>С преподавателем</b><small>три онлайн-встречи на ключевых темах: замеры, гипотезы и проект</small></li>
   <li>${CHAT_BTN}<b>Всегда на связи</b><small>на протяжении всего курса мы на связи в чате · <button type="button" class="chat-link" onclick="Support.open({from:'страница курса'})">Задать вопрос →</button></small></li>
 </ol>`;
   }
