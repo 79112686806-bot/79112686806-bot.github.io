@@ -53,7 +53,7 @@ ${projectCard}</div>`;
     const project = isProject(p);
     const soon = isSoon(p);
     const pay = canPay(p)
-      ? `<button class="btn primary" onclick="startProgramSignup('${esc(p.slug)}')">${p.slug === 'intro' ? 'Оплатить пробное занятие' : 'Выбрать этот курс'}</button>`
+      ? `<button class="btn primary" onclick="${p.slug === 'intro' ? `startProgramSignup('${esc(p.slug)}')` : `chooseCourseTariff('${esc(p.slug)}')`}">${p.slug === 'intro' ? 'Оплатить пробное занятие' : 'Выбрать этот курс'}</button>`
       : '';
     const talk = project ? `<button class="btn primary" onclick="closeModal();openProjectForm()">Обсудить проект</button>` : '';
     const more = project ? 'Подробнее о проекте →' : 'Подробнее о программе курса →';
