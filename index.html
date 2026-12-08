@@ -697,6 +697,11 @@ body.doc-open{overflow:hidden}
 .partner-card{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;padding:16px;border-radius:14px;border:1px solid rgba(58,35,19,.28);background:rgba(255,252,242,.5);box-shadow:0 14px 34px -26px rgba(58,35,19,.55);text-decoration:none;color:var(--ink);transition:transform .22s ease,box-shadow .22s ease}
 .partner-card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(154,58,27,.28);border-radius:10px;pointer-events:none}
 .partner-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -24px rgba(58,35,19,.6)}
+.partner-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.partner-grid .partner-card{grid-template-columns:1fr;align-items:start}
+.partner-grid .partner-info{padding:2px 6px 8px}
+.partner-card.own{cursor:default}
+.partner-card.own:hover{transform:none;box-shadow:0 14px 34px -26px rgba(58,35,19,.55)}
 .partner-plaque{display:grid;place-items:center;padding:28px 22px;border-radius:9px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 22px -16px #000}
 .partner-plaque img{display:block;width:min(100%,340px);height:auto}
 .partner-info{display:grid;gap:6px;padding:6px 10px 6px 0}
@@ -704,7 +709,7 @@ body.doc-open{overflow:hidden}
 .partner-info b{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;line-height:1.05;color:var(--ink)}
 .partner-desc{font-size:14.5px;line-height:1.55;color:var(--ink-soft)}
 .partner-info em{font-style:normal;font:700 13.5px "PT Serif",Georgia,serif;color:var(--sanguine);margin-top:2px}
-@media(max-width:700px){.partner-card{grid-template-columns:1fr;gap:14px}.partner-info{padding:0 6px 6px}.partner-info b{font-size:26px}}
+@media(max-width:700px){.partner-grid{grid-template-columns:1fr}.partner-card{grid-template-columns:1fr;gap:14px}.partner-info{padding:0 6px 6px}.partner-info b{font-size:26px}}
 .home-block>h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;color:var(--ink);font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 12px;text-align:center;letter-spacing:-.005em}
 .home-block>.lead{max-width:720px;margin:0 auto 28px;text-align:center;color:var(--ink-soft);font-size:17px;line-height:1.7}
 .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -2045,15 +2050,26 @@ body.no-fab .ask-fab{display:none}
 </div></section>
 <section class="home-block partners" id="partners">
   <div class="partners-head"><span class="eyebrow">Партнёры</span><h2>С кем мы строим</h2><p class="section-intro">Наборы и материалы для проектов мы выбираем вместе с теми, кто делает их для детей.</p></div>
-  <a class="partner-card" href="https://konstruktorium.ru/" target="_blank" rel="noopener">
-    <span class="partner-plaque"><img src="/assets/partners/konstruktorium.svg" alt="Конструкториум — деревянные конструкторы"></span>
-    <span class="partner-info">
-      <span class="partner-tag">Партнёр клуба</span>
-      <b>Конструкториум</b>
-      <span class="partner-desc">Деревянные конструкторы, с которыми удобно ставить первые инженерные опыты — от машинки до вертолёта.</span>
-      <em>konstruktorium.ru <span aria-hidden="true">→</span></em>
-    </span>
-  </a>
+  <div class="partner-grid">
+    <div class="partner-card own">
+      <span class="partner-plaque"><img src="/assets/brand/club-logo-light.svg" alt="Инженерный клуб"></span>
+      <span class="partner-info">
+        <span class="partner-tag">Организатор</span>
+        <b>Инженерный клуб</b>
+        <span class="partner-desc">Занятия и проекты для школьников 9–14 лет: исследования, опыты и собственные инженерные идеи.</span>
+        <em>engineeringclub.ru</em>
+      </span>
+    </div>
+    <a class="partner-card" href="https://konstruktorium.ru/" target="_blank" rel="noopener">
+      <span class="partner-plaque"><img src="/assets/partners/konstruktorium.svg" alt="Конструкториум — деревянные конструкторы"></span>
+      <span class="partner-info">
+        <span class="partner-tag">Партнёр клуба</span>
+        <b>Конструкториум</b>
+        <span class="partner-desc">Деревянные конструкторы, с которыми удобно ставить первые инженерные опыты — от машинки до вертолёта.</span>
+        <em>konstruktorium.ru <span aria-hidden="true">→</span></em>
+      </span>
+    </a>
+  </div>
 </section>
 </main>
 <section class="section page" id="howPage" style="display:none"><nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <span>Как проходят занятия</span></nav><h1 class="course-title">Как проходят онлайн-занятия</h1>
