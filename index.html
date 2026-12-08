@@ -284,7 +284,7 @@ table.research input:focus{background:rgba(154,58,27,.07)}
 .meet-box h4{margin:0 0 6px;font:700 21px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--sanguine)}
 .meet-box ol{margin:0;padding-left:22px;display:grid;gap:4px}.meet-box p{margin:0}.meet-box .note{margin-top:8px}
 /* «Подумай»: вопросы к теме — пергаментные карточки, а не сухие цитаты */
-.think-box{margin:0 0 18px;padding:18px 20px 16px;border:1px solid rgba(58,35,19,.22);border-radius:10px;background:linear-gradient(180deg,rgba(255,250,236,.75),rgba(244,231,205,.55));box-shadow:0 10px 24px -22px rgba(58,35,19,.5)}
+.think-box{margin:14px 0 0;padding:14px 16px 12px;border:1.5px solid var(--line);border-left:5px solid var(--sanguine);border-radius:4px;background:rgba(255,248,230,.6)}
 .think-head{margin:0 0 12px}
 .think-kicker{display:inline-block;font:700 10.5px/1.2 Manrope,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a5a44;border:1px solid rgba(138,90,68,.35);border-radius:999px;padding:3px 9px;margin-bottom:6px}
 .think-head h3{margin:0 0 4px;font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
@@ -295,6 +295,13 @@ table.research input:focus{background:rgba(154,58,27,.07)}
 .think-list p{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
 .think-hint{display:block;margin-top:4px;font-size:12.5px;line-height:1.45;color:#7a5a3a;font-style:italic}
 @media(max-width:600px){.think-box{padding:14px 14px 12px}.think-head h3{font-size:21px}}
+/* выбор тарифа в окне программы */
+.tariff-choice{display:grid;gap:10px;margin:16px 0 10px}
+.tariff-opt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 12px;align-items:center;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:6px;background:rgba(255,248,230,.6);color:var(--ink);cursor:pointer;transition:.18s}
+.tariff-opt:hover{border-color:var(--sanguine);background:rgba(154,58,27,.07)}
+.to-badge{grid-row:1/3;display:grid;place-items:center;padding:6px 10px;border:1.5px solid var(--sanguine);border-radius:999px;color:var(--sanguine);font:700 12px/1 Manrope,Arial,sans-serif;white-space:nowrap}
+.tariff-opt b{font:700 28px/1 "Cormorant Garamond",Georgia,serif;color:var(--sanguine)}
+.tariff-opt small{font-size:13.5px;line-height:1.4;color:var(--ink-soft)}
 /* серия-мультфильм в занятии (episode.js): карточка-перевёртыш — спереди серия, на обороте встреча с преподавателем */
 .ep-card{perspective:1800px;margin:20px 0}
 .ep-flip{display:grid;transition:transform .8s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
@@ -2388,10 +2395,22 @@ function startProgramSignup(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug==
   const i=COURSE_SLUGS.indexOf(p.slug);
   if(i<0){closeModal();Support.open({from:'программы'});return}
   selectedCourse=i;programKind='full';programTrial=p.slug==='intro';programName=p.title;closeModal();goPayment()}
-function startCourseSignup(i){selectedCourse=i;programKind='full';programTrial=COURSE_SLUGS[i]==='intro';programName='';goPayment()}async function openCourse(i){selectedCourse=i;let c=courses[i];
+function startCourseSignup(i){if(COURSE_SLUGS[i]!=='intro'){chooseCourseTariff(COURSE_SLUGS[i]);return}selectedCourse=i;programKind='full';programTrial=true;programName='';goPayment()}
+// выбор тарифа: 3 встречи за 9 500 ₽ или 1 встреча за 3 500 ₽
+function chooseCourseTariff(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug===slug);const title=p?p.title:slug;
+  window.__tariffSlug=slug;window.__tariffTitle=title;
+  show(`<div class="eyebrow">Тариф</div><h2>Курс «${escapeHtml(title)}»</h2><p>Выберите, сколько встреч с преподавателем вам нужно. Тариф выбирается один раз — потом нельзя будет доплатить и получить больше встреч.</p>
+  <div class="tariff-choice">
+    <button type="button" class="tariff-opt" onclick="pickTariff('full')"><span class="to-badge">3 встречи</span><b>9 500 ₽</b><small>весь курс и встречи на 3-й, 5-й и 7-й темах</small></button>
+    <button type="button" class="tariff-opt" onclick="pickTariff('light')"><span class="to-badge">1 встреча</span><b>3 500 ₽</b><small>весь курс и одна встреча — на 3-й теме</small></button>
+  </div><p class="note">Оплата курса происходит один раз. После покупки тариф не меняется.</p>`)}
+function pickTariff(kind){const slug=window.__tariffSlug,title=window.__tariffTitle||'Курс';closeModal();
+  if(kind==='light'){openLightTariff(title);return}
+  startProgramSignup(slug)}
+async function openCourse(i){selectedCourse=i;let c=courses[i];
   if(!coursesLoaded){show('<p class="note">Загружаем курс…</p>');if(!await ensureCourses()){show('<h2>Нет связи с сервером</h2><p>Не получилось загрузить данные курса. Проверьте интернет (попробуйте Wi‑Fi вместо мобильной сети) и нажмите ещё раз.</p><button class="btn primary" onclick="openCourse('+i+')">Попробовать ещё раз</button>');return}
     if(selectedCourse!==i)return}
-  show(`<div class="eyebrow">Программа ${i+1}</div><h2>${c[1]}</h2><p><b>${c[2]}.</b> ${c[3]}</p><p>Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на темах с исследованиями обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.</p><div class="modal-actions"><a class="btn" href="/kursy/${COURSE_SLUGS[i]}/" onclick="return go(event,'course','${COURSE_SLUGS[i]}')">Подробнее о программе курса →</a>${isAvailable(i)?`<button class="btn primary" onclick="closeModal();programKind='full';programTrial=false;programName='';goPayment()">Выбрать этот курс</button>`:''}</div>${isAvailable(i)?'':`<p class="note">Курс в разработке — запись откроется позже.</p>`}`)}
+  show(`<div class="eyebrow">Программа ${i+1}</div><h2>${c[1]}</h2><p><b>${c[2]}.</b> ${c[3]}</p><p>Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на темах с исследованиями обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.</p><div class="modal-actions"><a class="btn" href="/kursy/${COURSE_SLUGS[i]}/" onclick="return go(event,'course','${COURSE_SLUGS[i]}')">Подробнее о программе курса →</a>${isAvailable(i)?`<button class="btn primary" onclick="chooseCourseTariff('${COURSE_SLUGS[i]}')">Выбрать этот курс</button>`:''}</div>${isAvailable(i)?'':`<p class="note">Курс в разработке — запись откроется позже.</p>`}`)}
 // Одна цена: у пробного — цена пробного занятия, у курса — цена всего курса
 function setSignupPrice(pr){const trial=programTrial;
   signupLabel.textContent=trial?'Пробное занятие':'Весь курс';
@@ -3032,13 +3051,13 @@ function renderAddons(){
 }
 // Один товар: карточка заказа без выбора вариантов
 function renderSinglePlan(){const p=payCourse,c=p.c,trial=programTrial;
-  const total=p.mods.reduce((n,m)=>n+m.lessons.length,0),amount=Math.max(c.price-p.paid,0);
+  const total=p.mods.reduce((n,m)=>n+m.lessons.length,0),amount=Math.max(c.price-p.paid,0),free=amount<=0;
   const title=trial?'Пробное занятие':'Весь курс';
   const text=trial?'Первое занятие и встреча с преподавателем — дальше решите, продолжать ли курс.'
     :'Все '+total+' '+plural(total,'модуль','модуля','модулей')+' курса.'+(p.paid?' Уже оплаченные '+RUB(p.paid)+' вычтены.':'');
-  planBox.innerHTML='<div class="plan-sum"><span class="plan-badge">'+(trial?'Пробное':'Весь курс')+'</span><b>'+title+'</b><span class="plan-price">'+RUB(amount)+'</span><small>'+text+'</small></div>'+
-    '<p class="plan-total">К оплате: <b>'+RUB(amount)+'</b></p>'+(p.trialUsed?'<p class="note">Пробное занятие уже было — оформляем весь курс.</p>':'');
-  payBtn.textContent='Оплатить '+RUB(amount)}
+  planBox.innerHTML='<div class="plan-sum"><span class="plan-badge">'+(trial?'Пробное':'Весь курс')+'</span><b>'+title+'</b><span class="plan-price">'+(free?'Курс уже оплачен':RUB(amount))+'</span><small>'+text+'</small></div>'+
+    '<p class="plan-total">'+(free?'<b>Доступ уже открыт</b>':'К оплате: <b>'+RUB(amount)+'</b>')+'</p>'+(p.trialUsed?'<p class="note">Пробное занятие уже было — оформляем весь курс.</p>':'');
+  payBtn.dataset.free=free?'1':'';payBtn.textContent=free?'Перейти в кабинет':'Оплатить '+RUB(amount)}
 function renderPlans(){const p=payCourse;if(!p||!p.c){planBox.innerHTML='<p class="note">Не удалось загрузить варианты оплаты. Обновите страницу.</p>';return}
   if(p.kind)return renderSinglePlan();
   const c=p.c,total=p.mods.reduce((n,m)=>n+m.lessons.length,0),blockPrice=m=>m.lessons.length*c.price_lesson,first=p.mods[0]&&p.mods[0].lessons[0],full=Math.max(c.price-p.paid,0);
@@ -3075,6 +3094,7 @@ function updatePlan(e){
   if(planHint)planHint.textContent=sel&&sel.kind==='custom'?(!sel.amount?'Отметьте модули или блоки.':sel.amount>=full?'Выгоднее купить весь курс — '+RUB(full)+'.':''):'';
   payBtn.textContent=total?'Оплатить '+RUB(total):'Оплатить'}
 async function completePayment(){
+  if(payCourse&&Math.max(payCourse.c.price-payCourse.paid,0)<=0&&!addonSum()){openCourseDashboard(selectedCourse);return}
   const btn=document.querySelector('#paymentForm .btn.primary');payMsg.textContent='';
   const{data:{session}}=await sb.auth.getSession();
   if(!payConsent.checked){payMsg.textContent='Чтобы продолжить, примите условия оферты и дайте согласие на обработку персональных данных.';return}
@@ -3571,8 +3591,10 @@ async function openLesson(id){flushSave();closeChat();stopEpisode();const l=dash
   // встречи — 3-я, 5-я и 7-я темы; в тарифе «одна встреча» — только первая
   const meetIds=[14,20,32].slice(0,dash.tariff==='light'?1:3);
   const hasMeeting=meetIds.includes(l.id)||dash.slug==='intro';
+  // вопросы «подумай» — после видео, чтобы не spoilerить серию
+  const think=thinkHtml(content&&content.body,l.id);
   const steps=[];
-  if(ep)steps.push({id:'ep',t:'Посмотри серию',s:'«'+escapeHtml((window.Episode&&Episode.titles[ep[1]])||'Мультфильм')+'» — отвечай героям голосом или кнопками',body:episodeHtml(l,ep[1],'',hasMeeting),prize:'очки героя'});
+  if(ep)steps.push({id:'ep',t:'Посмотри серию',s:'«'+escapeHtml((window.Episode&&Episode.titles[ep[1]])||'Мультфильм')+'» — отвечай героям голосом или кнопками',body:episodeHtml(l,ep[1],'',hasMeeting)+think,prize:'очки героя'});
   if(task)steps.push({id:'res',t:'Проведи исследование',s:task,body:research,prize:'очки героя'});
   // встреча с преподавателем — только на темах с исследованиями (и на пробном занятии)
   steps.push(hasMeeting
@@ -3583,7 +3605,7 @@ async function openLesson(id){flushSave();closeChat();stopEpisode();const l=dash
   const unread=dash.unread[l.id]||0;
   const html=`${back}<div class="q-head"><div class="q-kicker">${escapeHtml(l.module.title)}${dash.slug==='intro'?'':' · '+(dash.tariff==='light'?'тариф с одной встречей':'3 встречи')}</div><h2>${title}</h2>
     <div class="q-prog"><span class="q-bar"><i id="qBar"></i></span><b id="qCount"></b></div></div>
-    ${thinkHtml(content&&content.body,l.id)}
+    ${ep?'':think}
     <ol class="quest" id="quest">${steps.map(st=>`<li class="qs" data-step="${st.id}"><button type="button" class="qs-head" onclick="questOpen('${st.id}')"><span class="qs-ico">${Q_ICO[st.id]}<i class="qs-mark"></i></span><span class="qs-txt"><b>${st.t}</b><small>${st.s}</small></span><span class="qs-prize">+ ${st.prize}</span></button><div class="qs-body">${st.body}</div></li>`).join('')}</ol>
     <div class="q-more"><details class="feature cab-more" id="chatDet"${unread?' open':''}><summary><span class="fact-icon" aria-hidden="true">${Q_ICO.chat}</span>Чат с преподавателем${unread?`<small class="cab-hint q-unread">${unread} новых</small>`:''}</summary><div id="chatBox"><p class="note">Задай вопрос по теме, пришли фото или видео опыта. Файлы — до 50 МБ.</p><div id="chatMount" style="margin-top:12px"></div></div></details>
     <details class="feature cab-more"><summary><span class="fact-icon" aria-hidden="true">${Q_ICO.folder}</span>Материалы темы${mats.length?`<small class="cab-hint">${mats.length}</small>`:''}</summary><div class="mat-list">${matsHtml}</div></details></div>${questNav(l)}`;
