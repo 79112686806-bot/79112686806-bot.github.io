@@ -286,13 +286,13 @@ table.research input:focus{background:rgba(154,58,27,.07)}
 /* «Подумай»: вопросы к теме — пергаментные карточки, а не сухие цитаты */
 .think-box{margin:14px 0 0;padding:14px 16px 12px;border:1.5px solid var(--line);border-left:5px solid var(--sanguine);border-radius:4px;background:rgba(255,248,230,.6)}
 .think-head{margin:0 0 12px}
-.think-kicker{display:inline-block;font:700 10.5px/1.2 Manrope,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a5a44;border:1px solid rgba(138,90,68,.35);border-radius:999px;padding:3px 9px;margin-bottom:6px}
+.think-kicker{display:block;font-family:"Marck Script",cursive;font-size:22px;color:var(--sanguine);margin:0 0 2px}
 .think-head h3{margin:0 0 4px;font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
-.think-head p{margin:0;font-size:13.5px;line-height:1.5;color:#6e4b2c}
+.think-head p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-soft)}
 .think-list{list-style:none;counter-reset:none;margin:0;padding:0;display:grid;gap:8px}
 .think-list li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid rgba(154,58,27,.2);border-radius:8px;background:rgba(255,252,242,.6)}
 .think-n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--sanguine);color:var(--sanguine);font:700 14px/1 "PT Serif",Georgia,serif}
-.think-list p{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+.think-list p{margin:0;font-size:16px;line-height:1.6;color:var(--ink)}
 .think-hint{display:block;margin-top:4px;font-size:12.5px;line-height:1.45;color:#7a5a3a;font-style:italic}
 @media(max-width:600px){.think-box{padding:14px 14px 12px}.think-head h3{font-size:21px}}
 /* выбор тарифа в окне программы */
@@ -2405,8 +2405,8 @@ function chooseCourseTariff(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug==
     <button type="button" class="tariff-opt" onclick="pickTariff('light')"><span class="to-badge">1 встреча</span><b>3 500 ₽</b><small>весь курс и одна встреча — на 3-й теме</small></button>
   </div><p class="note">Оплата курса происходит один раз. После покупки тариф не меняется.</p>`)}
 function pickTariff(kind){const slug=window.__tariffSlug,title=window.__tariffTitle||'Курс';closeModal();
-  if(kind==='light'){openLightTariff(title);return}
-  startProgramSignup(slug)}
+  if(kind==='light'){const i=COURSE_SLUGS.indexOf(slug);selectedCourse=i<0?selectedCourse:i;programKind='light';programTrial=false;programName=title;goPayment();return}
+  programKind='full';startProgramSignup(slug)}
 async function openCourse(i){selectedCourse=i;let c=courses[i];
   if(!coursesLoaded){show('<p class="note">Загружаем курс…</p>');if(!await ensureCourses()){show('<h2>Нет связи с сервером</h2><p>Не получилось загрузить данные курса. Проверьте интернет (попробуйте Wi‑Fi вместо мобильной сети) и нажмите ещё раз.</p><button class="btn primary" onclick="openCourse('+i+')">Попробовать ещё раз</button>');return}
     if(selectedCourse!==i)return}
@@ -3012,10 +3012,10 @@ async function goPayment(){if(window.signupParent)buyer={parent_name:signupParen
   if(paySub)paySub.textContent='Данные для входа в кабинет';
   if(productBox)productBox.hidden=true;
   if(accountFields)accountFields.hidden=false;
-  const trial=programTrial,title=programName||courses[selectedCourse][1];
+  const trial=programTrial,light=programKind==='light',title=programName||courses[selectedCourse][1];
   paymentTitle.textContent=(trial?'«':'Онлайн-курс — «')+title+'»';
-  paymentH.textContent=trial?'Пробное занятие':'Оплата курса';
-  paymentText.textContent=trial?'Одно занятие и встреча с преподавателем — дальше решите, продолжать ли курс.':'Весь курс и встречи с преподавателем на исследованиях.';
+  paymentH.textContent=trial?'Пробное занятие':light?'Оплата курса · 1 встреча':'Оплата курса';
+  paymentText.textContent=trial?'Одно занятие и встреча с преподавателем — дальше решите, продолжать ли курс.':light?'Весь курс и одна встреча с преподавателем — на 3-й теме.':'Весь курс и встречи с преподавателем на исследованиях.';
   paymentForm.style.display='block';paymentSuccess.style.display='none';payMsg.textContent='';
   const{data:{session}}=await sb.auth.getSession();
   accountFields.innerHTML=session
@@ -3035,7 +3035,7 @@ async function loadPayCourse(){await ensureCourses();const slug=courseSlug[selec
       sb.from('lesson_access').select('lesson_id').eq('user_id',uid),
       sb.from('orders').select('amount').eq('user_id',uid).eq('course_id',c.id).eq('status','paid')]);
     scope=e?e.scope:null;(a||[]).forEach(x=>owned.add(x.lesson_id));paid=(o||[]).reduce((n,x)=>n+x.amount,0)}
-  payCourse={c,mods,owned,paid,scope,kind:'full',trialUsed:false,trialOk:!scope&&!paid}
+  payCourse={c,mods,owned,paid,scope,kind:programKind==='light'?'light':'full',trialUsed:false,trialOk:!scope&&!paid}
   try{const{data:ad}=await sb.from('products').select('id,title,price,stock,image_url').eq('course_id',c.id).eq('is_published',true).gt('stock',0).order('sort');
     payAddons=ad||[]}catch(e){payAddons=[]}
   renderAddons()}
@@ -3050,13 +3050,16 @@ function renderAddons(){
   box.querySelectorAll('[data-addon]').forEach(i=>i.onchange=()=>{const d=document.getElementById('deliveryBox');if(d)d.hidden=!addonSum();updatePlan()});
 }
 // Один товар: карточка заказа без выбора вариантов
-function renderSinglePlan(){const p=payCourse,c=p.c,trial=programTrial;
-  const total=p.mods.reduce((n,m)=>n+m.lessons.length,0),amount=Math.max(c.price-p.paid,0),free=amount<=0;
-  const title=trial?'Пробное занятие':'Весь курс';
+function renderSinglePlan(){const p=payCourse,c=p.c,trial=programTrial,light=p.kind==='light';
+  const total=p.mods.reduce((n,m)=>n+m.lessons.length,0),amount=light?3500:Math.max(c.price-p.paid,0),free=!light&&amount<=0;
+  const title=trial?'Пробное занятие':light?'Курс · 1 встреча':'Весь курс';
   const text=trial?'Первое занятие и встреча с преподавателем — дальше решите, продолжать ли курс.'
+    :light?'Весь курс и одна встреча с преподавателем — на 3-й теме.'
     :'Все '+total+' '+plural(total,'модуль','модуля','модулей')+' курса.'+(p.paid?' Уже оплаченные '+RUB(p.paid)+' вычтены.':'');
-  planBox.innerHTML='<div class="plan-sum"><span class="plan-badge">'+(trial?'Пробное':'Весь курс')+'</span><b>'+title+'</b><span class="plan-price">'+(free?'Курс уже оплачен':RUB(amount))+'</span><small>'+text+'</small></div>'+
-    '<p class="plan-total">'+(free?'<b>Доступ уже открыт</b>':'К оплате: <b>'+RUB(amount)+'</b>')+'</p>'+(p.trialUsed?'<p class="note">Пробное занятие уже было — оформляем весь курс.</p>':'');
+  planBox.innerHTML='<div class="plan-sum"><span class="plan-badge">'+(trial?'Пробное':light?'1 встреча':'Весь курс')+'</span><b>'+title+'</b><span class="plan-price">'+(free?'Курс уже оплачен':RUB(amount))+'</span><small>'+text+'</small></div>'+
+    '<p class="plan-total">'+(free?'<b>Доступ уже открыт</b>':'К оплате: <b>'+RUB(amount)+'</b>')+'</p>'+
+    (trial?'':'<p class="note">Тариф выбирается один раз. После покупки курса нельзя будет доплатить и получить больше встреч.</p>')+
+    (p.trialUsed?'<p class="note">Пробное занятие уже было — оформляем весь курс.</p>':'');
   payBtn.dataset.free=free?'1':'';payBtn.textContent=free?'Перейти в кабинет':'Оплатить '+RUB(amount)}
 function renderPlans(){const p=payCourse;if(!p||!p.c){planBox.innerHTML='<p class="note">Не удалось загрузить варианты оплаты. Обновите страницу.</p>';return}
   if(p.kind)return renderSinglePlan();
@@ -3077,7 +3080,7 @@ function renderPlans(){const p=payCourse;if(!p||!p.c){planBox.innerHTML='<p clas
   updatePlan()}
 function planSelection(){const p=payCourse;if(!p||!p.c)return null;
   // один товар: у программы одна цена, выбора «пробное или весь курс» больше нет
-  if(p.kind)return{kind:p.kind,module_ids:[],lesson_ids:[],amount:p.kind==='trial'?p.c.price_trial:Math.max(p.c.price-p.paid,0)};
+  if(p.kind)return{kind:p.kind,module_ids:[],lesson_ids:[],amount:p.kind==='trial'?p.c.price_trial:p.kind==='light'?3500:Math.max(p.c.price-p.paid,0)};
   const c=p.c,el=planBox.querySelector('input[name=plan]:checked');if(!el)return null;const kind=el.value;
   if(kind==='custom'){const mods=[...planBox.querySelectorAll('[data-mod]:checked')].map(i=>+i.dataset.mod);
     const les=[...planBox.querySelectorAll('[data-les]:checked')].filter(i=>!mods.includes(+i.dataset.modOf)).map(i=>+i.dataset.les);
@@ -3094,7 +3097,7 @@ function updatePlan(e){
   if(planHint)planHint.textContent=sel&&sel.kind==='custom'?(!sel.amount?'Отметьте модули или блоки.':sel.amount>=full?'Выгоднее купить весь курс — '+RUB(full)+'.':''):'';
   payBtn.textContent=total?'Оплатить '+RUB(total):'Оплатить'}
 async function completePayment(){
-  if(payCourse&&Math.max(payCourse.c.price-payCourse.paid,0)<=0&&!addonSum()){openCourseDashboard(selectedCourse);return}
+  if(payCourse&&payCourse.kind!=='light'&&Math.max(payCourse.c.price-payCourse.paid,0)<=0&&!addonSum()){openCourseDashboard(selectedCourse);return}
   const btn=document.querySelector('#paymentForm .btn.primary');payMsg.textContent='';
   const{data:{session}}=await sb.auth.getSession();
   if(!payConsent.checked){payMsg.textContent='Чтобы продолжить, примите условия оферты и дайте согласие на обработку персональных данных.';return}
@@ -3237,14 +3240,18 @@ async function openCourseDashboard(i){const session=await requireLogin();if(!ses
   dashBar.innerHTML='';railLab.hidden=slug!=='wheel';
   dashCourse.textContent=courses[i][1];dashH.textContent='Курс «'+courses[i][1]+'»';dashIntro.textContent='';dashCheer.innerHTML='';toggleProgram(false);
   sideAccordion.innerHTML='<p class="note">Загружаем программу…</p>';lessonArea.innerHTML='';showPage('dashboard');
-  const courseQ=f=>sb.from('courses').select(`modules(id,sort,title,lessons(id,sort,title,research_task${f}))`).eq('slug',slug).single();
+  const courseQ=f=>sb.from('courses').select(`id,price,modules(id,sort,title,lessons(id,sort,title,research_task${f}))`).eq('slug',slug).single();
   const[{data:course,error},{data:prog},{data:calls},{data:enr},{data:acc}]=await Promise.all([
     courseQ(',research_plan').then(res=>res.error?courseQ(''):res),
     sb.from('lesson_progress').select('lesson_id,status,teacher_comment').eq('user_id',uid),
     sb.from('lesson_calls').select('lesson_id,url,starts_at,note,duration_min,ended_at').eq('user_id',uid),
-    sb.from('enrollments').select('scope,tariff,courses!inner(slug)').eq('user_id',uid).eq('courses.slug',slug).limit(1).then(r=>r.error?sb.from('enrollments').select('scope,courses!inner(slug)').eq('user_id',uid).eq('courses.slug',slug).limit(1):r),
+    sb.from('enrollments').select('scope,courses!inner(slug)').eq('user_id',uid).eq('courses.slug',slug).limit(1),
     sb.from('lesson_access').select('lesson_id').eq('user_id',uid)]);
-  dash.scope=enr&&enr[0]?enr[0].scope:'full';dash.tariff=enr&&enr[0]&&enr[0].tariff==='light'?'light':'full';(acc||[]).forEach(a=>dash.access.add(a.lesson_id));
+  dash.scope=enr&&enr[0]?enr[0].scope:'full';(acc||[]).forEach(a=>dash.access.add(a.lesson_id));
+  // тариф определяем по оплаченным заказам: 9 500 — три встречи, 3 500 — одна
+  const {data:ords}=await sb.from('orders').select('amount').eq('user_id',uid).eq('course_id',course.id).eq('status','paid');
+  const paidSum=(ords||[]).reduce((n,o)=>n+(o.amount||0),0);
+  dash.tariff=paidSum>=8000?'full':paidSum>=3000?'light':'full';
   if(error||!course){sideAccordion.innerHTML='<p class="note">Не удалось загрузить программу. Обновите страницу.</p>';return}
   dash.modules=(course.modules||[]).sort((a,b)=>a.sort-b.sort);
   dash.modules.forEach(m=>{m.lessons.sort((a,b)=>a.sort-b.sort);m.lessons.forEach(l=>{l.module=m;dash.lessons.push(l)})});

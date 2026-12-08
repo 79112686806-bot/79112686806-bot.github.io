@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
 
   // Что покупают: пробное занятие, блоки и темы или весь курс. Сумму считает база (quote_order),
   // цену из браузера не берём.
-  const kind = body.kind === 'trial' || body.kind === 'custom' ? body.kind : 'full';
+  const kind = body.kind === 'trial' || body.kind === 'custom' || body.kind === 'light' ? body.kind : 'full';
   const ids = (v: unknown) => (Array.isArray(v) ? v.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 200) : []);
   const moduleIds = kind === 'custom' ? ids(body.module_ids) : [];
   const lessonIds = kind === 'custom' ? ids(body.lesson_ids) : [];
