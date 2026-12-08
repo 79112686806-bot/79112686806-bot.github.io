@@ -73,7 +73,8 @@
     <ul class="fact-prices">
       <li class="fact-best"><span>${c.slug === 'intro' ? 'Пробное занятие' : 'Весь курс · 3 встречи'}</span><b>${rub(c.price, 9500)}</b><small>${c.slug === 'intro' ? 'первое занятие и встреча с преподавателем' : 'уже оплаченное вычитается'}</small></li>
       ${c.slug === 'intro' ? '' : '<li><span>Весь курс · 1 встреча</span><b>3 500 ₽</b><small>весь курс, одна встреча — на 3-й теме</small></li>'}
-    </ul></div>
+    </ul>
+    ${c.slug === 'intro' ? '' : '<p class="fact-small fact-once">Тариф выбирается один раз. После покупки курса нельзя будет доплатить и получить больше встреч — выбирайте сразу.</p>'}</div>
 </div>
 </div>
 ${available
