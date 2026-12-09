@@ -539,7 +539,8 @@ function startRun(v) {
   onFlat = !fromHill;
   ball.linearDamping = fromHill ? 0.03 : runDamp;
   ball.angularDamping = fromHill ? 0.06 : runDamp * 1.6;
-  if (v.push) ball.velocity.set(v.push, 0, 0);
+  if (v.push) ball.velocity.set(v.push * (0.94 + Math.random() * 0.12), 0, 0);
+  ball.linearDamping *= 0.94 + Math.random() * 0.12;
   runR = v.r; visYSmooth = 0; pitchSmooth = 0;
   passPencil = false; passBook = false;
   prevX = ball.position.x; stillT = 0; running = true;

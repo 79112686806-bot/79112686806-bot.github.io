@@ -411,7 +411,7 @@ const blockMat = new THREE.MeshStandardMaterial({ color: 0x7f8c95, roughness: 0.
 const holeMat = new THREE.MeshStandardMaterial({ color: 0x3a2313, roughness: 0.9 });
 function buildCart(r, w, shape, coinsN) {
   const seg = shape === 'hex' ? 6 : shape === 'square' ? 4 : 40;
-  const coins = Math.max(0, Math.min(3, coinsN || 0));
+  const coins = Math.max(0, Math.min(15, coinsN || 0));
   while (cartG.children.length) cartG.remove(cartG.children[0]);
   wheels = [];
   const tpl = cartTemplates[r];
@@ -425,14 +425,21 @@ function buildCart(r, w, shape, coinsN) {
   const geo = new THREE.ExtrudeGeometry(roundedShape(1.5, 0.8, 0.06), { depth: 0.04, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 10 });
   geo.rotateX(-Math.PI / 2); geo.translate(0, plateY, 0);
   const plate = new THREE.Mesh(geo, plateMat); plate.castShadow = true; plate.receiveShadow = true; cartG.add(plate);
-  for (const [x, z] of [[-0.3, 0.14], [-0.3, -0.14], [0.1, 0]]) {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.09, 28), cupMat);
-    cup.position.set(x, plateY + 0.06, z); cup.castShadow = true; cartG.add(cup);
+  // три круглые выемки на основании; монеты заполняют их по одной
+  const WELLS = [[-0.35, 0.22], [-0.35, -0.22], [0.15, 0]];
+  const wellMat = new THREE.MeshStandardMaterial({ color: 0x6b3418, roughness: 0.85 });
+  for (const [x, z] of WELLS) {
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 28), wellMat);
+    hole.position.set(x, plateY + 0.045, z); cartG.add(hole);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 10, 28), cupMat);
+    rim.rotation.x = Math.PI / 2; rim.position.set(x, plateY + 0.06, z); cartG.add(rim);
   }
-  // монеты кладём стопкой в центральную лунку — лежат на её краю, а не висят
+  const PER_WELL = 5;
   for (let i = 0; i < coins; i++) {
-    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 24), new THREE.MeshStandardMaterial({ color: 0xffcc4d, emissive: 0x6b4a00, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.85 }));
-    coin.position.set(0.1, plateY + 0.12 + i * 0.033, 0); coin.castShadow = true; cartG.add(coin);
+    const wi = Math.floor(i / PER_WELL), k = i % PER_WELL;
+    const [x, z] = WELLS[wi];
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.03, 24), new THREE.MeshStandardMaterial({ color: 0xffd45e, emissive: 0x8a5a00, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.9 }));
+    coin.position.set(x, plateY + 0.07 + k * 0.022, z); coin.castShadow = true; cartG.add(coin);
   }
   // оси, колпачки и подшипниковые корпуса
   const shaftLen = 2 * (0.42 + w / 2) + 0.1;
@@ -557,12 +564,12 @@ function startRun(v) {
   const y0 = fromHill ? surface(startX) + v.r + 0.02 : v.r + 0.005;
   makeBall(v.r, startX, y0);
   const load = coinsN || 0;
-  if (load) { ball.mass = 1.6 + load * 0.5; ball.updateMassProperties(); }
-  runDamp = (v.damp || 0.15) * (1 - load * 0.12);
+  if (load) { ball.mass = 1.6 + load * 0.06; ball.updateMassProperties(); }
+  runDamp = (v.damp || 0.15) * (1 - load * 0.02);
   onFlat = !fromHill;
-  ball.linearDamping = (fromHill ? 0.03 : runDamp) * (1 - load * 0.1);
+  ball.linearDamping = (fromHill ? 0.03 : runDamp) * (1 - load * 0.02);
   ball.angularDamping = fromHill ? 0.06 : runDamp * 1.6;
-  if (fromHill && v.shape === 'round') ball.velocity.x = 0.15 + Math.random() * 0.25 + load * 0.05;
+  if (fromHill && v.shape === 'round') ball.velocity.x = 0.15 + Math.random() * 0.25 + load * 0.012;
   if (v.shape && v.shape !== 'round') {
     // некруглое колесо не катится и не скользит — тележка стоит на месте
     ball.mass = 0; ball.type = CANNON.Body.STATIC;
@@ -680,7 +687,7 @@ function renderChips() {
   minus.onclick = () => { if (coinsN > 0) { coinsN--; renderChips(); previewCart(); } };
   const count = document.createElement('div'); count.className = 'chip on'; count.textContent = '🪙 ' + coinsN;
   const plus = document.createElement('div'); plus.className = 'chip'; plus.textContent = '+ монета';
-  plus.onclick = () => { if (coinsN < 3) { coinsN++; renderChips(); previewCart(); } };
+  plus.onclick = () => { if (coinsN < 15) { coinsN++; renderChips(); previewCart(); } };
   coinsEl.append(minus, count, plus);
 }
 function flashStage() { stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash'); }
