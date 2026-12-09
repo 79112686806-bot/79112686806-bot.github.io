@@ -559,23 +559,45 @@ function startRun(v) {
   clearTimeout(runTimer); runTimer = setTimeout(() => { if (running) finish(); }, 5000);
 }
 
+function numberSprite(text, x) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+  const g = c.getContext('2d'); g.fillStyle = '#7a2e1e'; g.font = 'bold 38px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 34);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
+  s.position.set(x, 0.22, 2.98); s.scale.set(0.34, 0.17, 1); return s;
+}
+
 function showMeasure(fromX, toX, cm, tool) {
   if (measureG) scene.remove(measureG);
   const from = Math.min(fromX, toX), to = Math.max(fromX, toX);
   const len = Math.max(0.2, to - from), mid = (from + to) / 2;
   const g = new THREE.Group();
-  const color = tool === 'Рулетка' ? 0xe8c34a : tool === 'Шаг' ? 0xb98c5a : 0xf4e3c0;
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.35), new THREE.MeshStandardMaterial({ color, roughness: 0.8 }));
+  const barMat = new THREE.MeshStandardMaterial({ color: tool === 'Рулетка' ? 0xe8c34a : 0xf4e3c0, roughness: 0.75 });
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.35), barMat);
   bar.position.set(mid, 0.06, 2.7); bar.receiveShadow = true; g.add(bar);
   for (let x = from; x <= to + 0.001; x += 0.1) {
-    const tick = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, Math.round((x - from) * 10) % 5 === 0 ? 0.26 : 0.16), new THREE.MeshStandardMaterial({ color: 0x7a2e1e, roughness: 0.7 }));
+    const cmMark = Math.round((x - from) * 10);
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, cmMark % 5 === 0 ? 0.28 : 0.16), new THREE.MeshStandardMaterial({ color: 0x7a2e1e, roughness: 0.7 }));
     tick.position.set(x, 0.08, 2.7); g.add(tick);
+    if (cmMark % 5 === 0) g.add(numberSprite(String(cmMark), x));
+  }
+  if (tool === 'Рулетка') {
+    const caseBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.4), new THREE.MeshStandardMaterial({ color: 0xd9a021, roughness: 0.5 }));
+    caseBox.position.set(from - 0.2, 0.18, 2.7); caseBox.castShadow = true; g.add(caseBox);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.12), new THREE.MeshStandardMaterial({ color: 0x7a2e1e, roughness: 0.6 }));
+    handle.position.set(from - 0.2, 0.4, 2.7); g.add(handle);
+  }
+  if (tool === 'Шаг') {
+    for (let x = from; x <= to; x += 0.5) {
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.12), new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.8 }));
+      shoe.position.set(x, 0.07, 2.7); g.add(shoe);
+    }
   }
   scene.add(g); measureG = g;
   const ro = document.getElementById('readout');
   ro.textContent = tool + ': ' + cm + ' см'; ro.style.display = 'block';
-  controls.target.set(mid, 0.2, 2.3);
-  camera.position.set(mid, 2.1, 5.2);
+  controls.target.set(mid, 0.15, 2.5);
+  camera.position.set(mid, 1.7, 4.6);
   controls.update();
 }
 
@@ -655,9 +677,6 @@ renderer.setAnimationLoop((now) => { controls.update(); physicsStep(now); });
 
 const CONDS = [
   { key: 'floor', name: 'Гладкий пол' },
-  { key: 'cereal', name: 'Крупа' },
-  { key: 'hill', name: 'С горки' },
-  { key: 'threshold', name: 'Порог' },
 ];
 const WHEELS = [
   { label: 'Линейка', r: 0.25, w: 0.175 },

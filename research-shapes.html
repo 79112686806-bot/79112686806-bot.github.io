@@ -164,6 +164,7 @@
 <div class="panel">
   <div class="group"><span class="glabel">Где машинка</span><div class="chips" id="conds"></div></div>
   <div class="group"><span class="glabel">Колёса</span><div class="chips" id="wheels"></div></div>
+  <div class="group"><span class="glabel">Монеты на тележке</span><div class="chips" id="coins"></div></div>
   <div class="go"><button id="go" type="button">▶ Поехали</button></div>
 </div>
 <p class="cap" id="cap"></p>
@@ -408,12 +409,13 @@ function roundedShape(w, h, r) {
 }
 const blockMat = new THREE.MeshStandardMaterial({ color: 0x7f8c95, roughness: 0.5, metalness: 0.3 });
 const holeMat = new THREE.MeshStandardMaterial({ color: 0x3a2313, roughness: 0.9 });
-function buildCart(r, w, shape) {
+function buildCart(r, w, shape, coinsN) {
   const seg = shape === 'hex' ? 6 : shape === 'square' ? 4 : 40;
+  const coins = Math.max(0, Math.min(3, coinsN || 0));
   while (cartG.children.length) cartG.remove(cartG.children[0]);
   wheels = [];
   const tpl = cartTemplates[r];
-  if (tpl && shape === 'round') {
+  if (tpl && shape === 'round' && coins === 0) {
     const inst = tpl.clone(true);
     inst.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } if (/^wheel_/.test(o.name)) wheels.push(o); });
     cartG.add(inst);
@@ -426,6 +428,13 @@ function buildCart(r, w, shape) {
   for (const [x, z] of [[-0.3, 0.14], [-0.3, -0.14], [0.1, 0]]) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.09, 28), cupMat);
     cup.position.set(x, plateY + 0.06, z); cup.castShadow = true; cartG.add(cup);
+    if (coins > 0) {
+      const idx = Math.abs(x) < 0.2 ? 2 : z > 0 ? 0 : 1;
+      if (idx < coins) {
+        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.025, 24), new THREE.MeshStandardMaterial({ color: 0xd9b25a, roughness: 0.3, metalness: 0.8 }));
+        coin.position.set(x, plateY + 0.12, z); coin.castShadow = true; cartG.add(coin);
+      }
+    }
   }
   // оси, колпачки и подшипниковые корпуса
   const shaftLen = 2 * (0.42 + w / 2) + 0.1;
@@ -531,7 +540,8 @@ const EXPS = {
   hill: { name: 'С горки', variants: [ { label: 'Маленькие Ø30', r: 0.15, w: 0.175, damp: 0.42 }, { label: 'Средние Ø50', r: 0.25, w: 0.175, damp: 0.3 }, { label: 'Большие Ø80', r: 0.4, w: 0.175, damp: 0.2 } ] },
   threshold: { name: 'Порог', variants: [ { label: 'Маленькие Ø30', r: 0.15, w: 0.175, damp: 0.3 }, { label: 'Средние Ø50', r: 0.25, w: 0.175, damp: 0.3 }, { label: 'Большие Ø80', r: 0.4, w: 0.175, damp: 0.3 } ] },
 };
-let exp = 'floor', running = false, startX = 0, prevX = 0, stillT = 0;
+let exp = 'hill', running = false, startX = 0, prevX = 0, stillT = 0;
+let coinsN = 0;
 let runDamp = 0.15, onFlat = false, passPencil = false, passBook = false, runR = 0.25, visYSmooth = 0, pitchSmooth = 0;
 const previewTarget = new THREE.Vector3(); let previewPitch = 0;
 
@@ -543,18 +553,22 @@ function setScene() {
 
 function startRun(v) {
   setScene();
-  buildCart(v.r, v.w, v.shape);
-  const fromHill = exp === 'hill' || exp === 'threshold' || exp === 'cereal';
+  buildCart(v.r, v.w, v.shape, coinsN);
+  const fromHill = exp === 'hill';
   startX = fromHill ? -4.6 : 0.6;
   const y0 = fromHill ? surface(startX) + v.r + 0.02 : v.r + 0.005;
   makeBall(v.r, startX, y0);
+  if (coinsN) { ball.mass = 1.6 + coinsN * 0.5; ball.updateMassProperties(); }
   runDamp = v.damp || 0.15;
   onFlat = !fromHill;
   ball.linearDamping = fromHill ? 0.03 : runDamp;
   ball.angularDamping = fromHill ? 0.06 : runDamp * 1.6;
+  if (v.shape && v.shape !== 'round') {
+    // некруглое колесо не катится: только скольжение, без вращения
+    ball.linearDamping = 0.9; ball.angularDamping = 0.9; ball.angularVelocity.set(0, 0, 0);
+  }
   if (v.push) ball.velocity.set(v.push, 0, 0);
-  if (v.shape && v.shape !== 'round') ball.velocity.x = Math.max(ball.velocity.x || 0, 0.6);
-  runR = v.r; visYSmooth = 0; pitchSmooth = 0;
+  runR = v.r; visYSmooth = fromHill ? surface(startX) : 0; pitchSmooth = fromHill ? -RAMP.ang : 0;
   passPencil = false; passBook = false;
   prevX = ball.position.x; stillT = 0; running = true;
 }
@@ -613,9 +627,9 @@ function physicsStep(now) {
     visYSmooth += (baseY - visYSmooth) * 0.45;
     pitchSmooth += (pitch - pitchSmooth) * 0.45;
     cartG.position.set(p.x, Math.max(0, visYSmooth), 0);
-    cartG.rotation.z = WHEELS[wheel].shape === 'round' ? pitchSmooth : 0;
+    cartG.rotation.z = pitchSmooth;
     const dx = p.x - prevX; prevX = p.x;
-    cartG.traverse((o) => { if (o.userData.wheel) o.rotation.z -= dx / r; });
+    if (WHEELS[wheel].shape === 'round') cartG.traverse((o) => { if (o.userData.wheel) o.rotation.z -= dx / r; });
     if (WHEELS[wheel].shape !== 'round') cartG.position.y += Math.abs(Math.sin(ball.position.x * 9)) * 0.01;
     document.getElementById('badge').textContent = 'x=' + p.x.toFixed(2) + ' м · v=' + ball.velocity.length().toFixed(2) + ' м/с';
     if (ball.velocity.length() < 0.05) { stillT += dt; if (stillT > 0.6) finish(); } else stillT = 0;
@@ -630,10 +644,7 @@ function physicsStep(now) {
 renderer.setAnimationLoop((now) => { controls.update(); physicsStep(now); });
 
 const CONDS = [
-  { key: 'floor', name: 'Гладкий пол' },
-  { key: 'cereal', name: 'Крупа' },
   { key: 'hill', name: 'С горки' },
-  { key: 'threshold', name: 'Порог' },
 ];
 const WHEELS = [
   { label: 'Круглое', r: 0.25, w: 0.18, shape: 'round' },
@@ -649,7 +660,7 @@ function variantFor(c, wr) {
   return { r: wr.r, w: wr.w, shape: wr.shape, damp: wr.shape === 'round' ? 0.3 : 0.55 };
 }
 
-const condsEl = document.getElementById('conds'), wheelsEl = document.getElementById('wheels');
+const condsEl = document.getElementById('conds'), wheelsEl = document.getElementById('wheels'), coinsEl = document.getElementById('coins');
 function renderChips() {
   condsEl.innerHTML = '';
   CONDS.forEach((c) => {
@@ -663,11 +674,18 @@ function renderChips() {
     b.onclick = () => { wheel = i; renderChips(); previewCart(); };
     wheelsEl.appendChild(b);
   });
+  coinsEl.innerHTML = '';
+  const minus = document.createElement('div'); minus.className = 'chip'; minus.textContent = '− монета';
+  minus.onclick = () => { if (coinsN > 0) { coinsN--; renderChips(); previewCart(); } };
+  const count = document.createElement('div'); count.className = 'chip on'; count.textContent = '🪙 ' + coinsN;
+  const plus = document.createElement('div'); plus.className = 'chip'; plus.textContent = '+ монета';
+  plus.onclick = () => { if (coinsN < 3) { coinsN++; renderChips(); previewCart(); } };
+  coinsEl.append(minus, count, plus);
 }
 function flashStage() { stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash'); }
 function previewCart() {
   const wr = WHEELS[wheel];
-  buildCart(wr.r, wr.w, wr.shape);
+  buildCart(wr.r, wr.w, wr.shape, coinsN);
   const fromHill = cond === 'hill' || cond === 'threshold' || cond === 'cereal';
   previewTarget.set(fromHill ? -4.6 : 0.6, fromHill ? surface(-4.6) : 0, 0);
   previewPitch = fromHill ? -RAMP.ang : 0;
