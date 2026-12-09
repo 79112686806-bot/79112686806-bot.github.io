@@ -431,8 +431,8 @@ function buildCart(r, w, shape, coinsN) {
     if (coins > 0) {
       const idx = Math.abs(x) < 0.2 ? 2 : z > 0 ? 0 : 1;
       if (idx < coins) {
-        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.025, 24), new THREE.MeshStandardMaterial({ color: 0xd9b25a, roughness: 0.3, metalness: 0.8 }));
-        coin.position.set(x, plateY + 0.12, z); coin.castShadow = true; cartG.add(coin);
+        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 24), new THREE.MeshStandardMaterial({ color: 0xffcc4d, emissive: 0x6b4a00, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.85 }));
+        coin.position.set(x, plateY + 0.17, z); coin.castShadow = true; cartG.add(coin);
       }
     }
   }
@@ -564,8 +564,9 @@ function startRun(v) {
   ball.linearDamping = fromHill ? 0.03 : runDamp;
   ball.angularDamping = fromHill ? 0.06 : runDamp * 1.6;
   if (v.shape && v.shape !== 'round') {
-    // некруглое колесо не катится: только скольжение, без вращения
-    ball.linearDamping = 0.9; ball.angularDamping = 0.9; ball.angularVelocity.set(0, 0, 0);
+    // некруглое колесо не катится и не скользит — тележка стоит на месте
+    ball.mass = 0; ball.type = CANNON.Body.STATIC;
+    ball.velocity.set(0, 0, 0); ball.angularVelocity.set(0, 0, 0); ball.updateMassProperties();
   }
   if (v.push) ball.velocity.set(v.push, 0, 0);
   runR = v.r; visYSmooth = fromHill ? surface(startX) : 0; pitchSmooth = fromHill ? -RAMP.ang : 0;
