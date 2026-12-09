@@ -716,7 +716,7 @@ body.doc-open{overflow:hidden}
 .partner-card{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;padding:16px;border-radius:14px;border:1px solid rgba(58,35,19,.28);background:rgba(255,252,242,.5);box-shadow:0 14px 34px -26px rgba(58,35,19,.55);text-decoration:none;color:var(--ink);transition:transform .22s ease,box-shadow .22s ease}
 .partner-card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(154,58,27,.28);border-radius:10px;pointer-events:none}
 .partner-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -24px rgba(58,35,19,.6)}
-.partner-plaque{display:grid;place-items:center;padding:28px 22px;border-radius:9px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 22px -16px #000}
+.partner-plaque{display:grid;place-items:center;padding:28px 22px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1px rgba(58,35,19,.16),0 10px 22px -18px rgba(58,35,19,.45)}
 .partner-plaque img{display:block;width:min(100%,340px);height:auto}
 .partner-info{display:grid;gap:6px;padding:6px 10px 6px 0}
 .partner-tag{justify-self:start;font:700 10.5px/1.2 Manrope,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a5a44;border:1px solid rgba(138,90,68,.35);border-radius:999px;padding:4px 9px}
@@ -2065,7 +2065,7 @@ body.no-fab .ask-fab{display:none}
 <section class="home-block partners" id="partners">
   <div class="partners-head"><span class="eyebrow">Партнёры</span><h2>С кем мы строим</h2><p class="section-intro">Наборы и материалы для проектов мы выбираем вместе с теми, кто делает их для детей.</p></div>
   <a class="partner-card" href="https://konstruktorium.ru/" target="_blank" rel="noopener">
-    <span class="partner-plaque"><img src="/assets/partners/konstruktorium.svg" alt="Конструкториум — деревянные конструкторы"></span>
+    <span class="partner-plaque"><img src="/assets/partners/konstruktorium-blue.jpg" alt="Конструкториум — деревянные конструкторы"></span>
     <span class="partner-info">
       <span class="partner-tag">Партнёр клуба</span>
       <b>Конструкториум</b>
@@ -3252,7 +3252,7 @@ async function openCourseDashboard(i){const session=await requireLogin();if(!ses
   // тариф определяем по оплаченным заказам: 9 500 — три встречи, 3 500 — одна
   const {data:ords}=await sb.from('orders').select('amount').eq('user_id',uid).eq('course_id',course.id).eq('status','paid');
   const paidSum=(ords||[]).reduce((n,o)=>n+(o.amount||0),0);
-  dash.tariff=paidSum>=8000?'full':paidSum>=3000?'light':'full';
+  dash.tariff=paidSum>=8000?'full':dash.scope==='full'?(paidSum>=3000?'light':'full'):'none';
   if(error||!course){sideAccordion.innerHTML='<p class="note">Не удалось загрузить программу. Обновите страницу.</p>';return}
   dash.modules=(course.modules||[]).sort((a,b)=>a.sort-b.sort);
   dash.modules.forEach(m=>{m.lessons.sort((a,b)=>a.sort-b.sort);m.lessons.forEach(l=>{l.module=m;dash.lessons.push(l)})});
@@ -3597,7 +3597,8 @@ async function openLesson(id){flushSave();closeChat();stopEpisode();const l=dash
       `<p class="note" id="researchSaved" style="margin-top:10px"></p><p class="note">Шаг засчитается, когда заполнишь вывод.</p></div>`}
   // шаги темы: серия → исследование → встреча с преподавателем (подтверждение открывает следующую тему)
   // встречи — 3-я, 5-я и 7-я темы; в тарифе «одна встреча» — только первая
-  const meetIds=[14,20,32].slice(0,dash.tariff==='light'?1:3);
+  const meetCount=dash.tariff==='light'?1:dash.tariff==='none'?0:3;
+  const meetIds=[14,20,32].slice(0,meetCount);
   const hasMeeting=meetIds.includes(l.id)||dash.slug==='intro';
   // вопросы «подумай» — после видео, чтобы не spoilerить серию
   const think=thinkHtml(content&&content.body,l.id);
@@ -3611,7 +3612,7 @@ async function openLesson(id){flushSave();closeChat();stopEpisode();const l=dash
     : {id:'meet',t:'Отправить преподавателю',s:'Отправь работу — проверим и откроем следующую тему',prize:'новая тема',
        body:statusHtml(l)});
   const unread=dash.unread[l.id]||0;
-  const html=`${back}<div class="q-head"><div class="q-kicker">${escapeHtml(l.module.title)}${dash.slug==='intro'?'':' · '+(dash.tariff==='light'?'тариф с одной встречей':'3 встречи')}</div><h2>${title}</h2>
+  const html=`${back}<div class="q-head"><div class="q-kicker">${escapeHtml(l.module.title)}${dash.slug==='intro'?'':' · '+(dash.tariff==='light'?'тариф с одной встречей':dash.tariff==='none'?'без встреч':'3 встречи')}</div><h2>${title}</h2>
     <div class="q-prog"><span class="q-bar"><i id="qBar"></i></span><b id="qCount"></b></div></div>
     ${ep?'':think}
     <ol class="quest" id="quest">${steps.map(st=>`<li class="qs" data-step="${st.id}"><button type="button" class="qs-head" onclick="questOpen('${st.id}')"><span class="qs-ico">${Q_ICO[st.id]}<i class="qs-mark"></i></span><span class="qs-txt"><b>${st.t}</b><small>${st.s}</small></span><span class="qs-prize">+ ${st.prize}</span></button><div class="qs-body">${st.body}</div></li>`).join('')}</ol>
