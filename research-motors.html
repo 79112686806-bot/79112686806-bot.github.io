@@ -453,9 +453,9 @@ function startRun(v) {
   const startY = v.books ? surfaceY(startX) + ballR + 0.02 : ballR;
   ball = new CANNON.Body({ mass: 1.6, material: wMat, shape: new CANNON.Sphere(ballR) });
   ball.position.set(startX, startY, 0);
-  ball.linearDamping = (v.books ? 0.03 : 0.12) * (0.94 + Math.random() * 0.12);
+  ball.linearDamping = (v.books ? 0.03 : 0.12) * (0.86 + Math.random() * 0.24);
   ball.angularDamping = ball.linearDamping * 2;
-  ball.velocity.x = v.books ? Math.random() * 0.12 : 0;
+  ball.velocity.x = v.books ? Math.random() * 0.2 : 0.05 + Math.random() * 0.15;
   world.addBody(ball);
   runStartX = startX;
   drive = v.kind === 'rubber' ? { kind: 'rubber', f: 3.0, until: 2.1, start: 0.8 } : v.kind === 'balloon' ? { kind: 'balloon', f: 2.6, until: 2.8, start: 0.8 } : null;

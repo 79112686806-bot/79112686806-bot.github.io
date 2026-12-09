@@ -352,9 +352,9 @@ tableBody.position.set(0, -0.25, 0); world.addBody(tableBody);
 let fallBody = null, falling = false;
 
 const MATS = {
-  plasticine: { label: 'Пластилин', limit: 5, hits: 0 },
-  glue: { label: 'Термоклей', limit: 11, hits: 0 },
-  tape: { label: 'Скотч', limit: 18, hits: 0 },
+  plasticine: { label: 'Пластилин', base: 5, limit: 5, hits: 0 },
+  glue: { label: 'Термоклей', base: 11, limit: 11, hits: 0 },
+  tape: { label: 'Скотч', base: 18, limit: 18, hits: 0 },
 };
 let current = null, waiting = true;
 let phase = 'rest', pt = 0, ang = 0.55, shock = 0, hitsVisual = 0;
@@ -367,6 +367,7 @@ Object.entries(MATS).forEach(([key, m]) => {
     rows.querySelectorAll('.row').forEach((x) => x.classList.remove('on'));
     b.classList.add('on');
     current = key; m.hits = 0; waiting = false;
+    m.limit = m.base + (Math.random() < 0.5 ? 0 : 1);
     phase = 'rest'; pt = 0; ang = 0.55; shock = 0; hitsVisual = 0;
     dentMat.opacity = 0; dent.scale.setScalar(1);
     setMaterialBlob(key);

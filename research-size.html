@@ -518,20 +518,20 @@ const EXPS = {
   hill: { name: 'С горки', variants: [ { label: 'Маленькие Ø30', r: 0.15, w: 0.175, damp: 0.42 }, { label: 'Средние Ø50', r: 0.25, w: 0.175, damp: 0.3 }, { label: 'Большие Ø80', r: 0.4, w: 0.175, damp: 0.2 } ] },
   threshold: { name: 'Порог', variants: [ { label: 'Маленькие Ø30', r: 0.15, w: 0.175, damp: 0.3 }, { label: 'Средние Ø50', r: 0.25, w: 0.175, damp: 0.3 }, { label: 'Большие Ø80', r: 0.4, w: 0.175, damp: 0.3 } ] },
 };
-let exp = 'floor', running = false, startX = 0, prevX = 0, stillT = 0;
+let exp = 'floor', running = false, startX = 0, prevX = 0, stillT = 0, runTimer = 0;
 let runDamp = 0.15, onFlat = false, passPencil = false, passBook = false, runR = 0.25, visYSmooth = 0, pitchSmooth = 0;
 const previewTarget = new THREE.Vector3(); let previewPitch = 0;
 
 function setScene() {
   cereal.visible = exp === 'cereal';
-  hill.visible = exp === 'hill' || exp === 'threshold' || exp === 'cereal';
+  hill.visible = exp === 'hill' || exp === 'threshold';
   setObstacles(exp === 'threshold');
 }
 
 function startRun(v) {
   setScene();
   buildCart(v.r, v.w);
-  const fromHill = exp === 'hill' || exp === 'threshold' || exp === 'cereal';
+  const fromHill = exp === 'hill' || exp === 'threshold';
   startX = fromHill ? -4.6 : 0.6;
   const y0 = fromHill ? surface(startX) + v.r + 0.02 : v.r + 0.005;
   makeBall(v.r, startX, y0);
@@ -539,15 +539,19 @@ function startRun(v) {
   onFlat = !fromHill;
   ball.linearDamping = fromHill ? 0.03 : runDamp;
   ball.angularDamping = fromHill ? 0.06 : runDamp * 1.6;
-  if (v.push) ball.velocity.set(v.push * (0.94 + Math.random() * 0.12), 0, 0);
-  ball.linearDamping *= 0.94 + Math.random() * 0.12;
+  const jitter = 0.9 + Math.random() * 0.2;
+  if (v.push) ball.velocity.set(v.push * jitter, 0, 0);
+  ball.linearDamping *= 0.9 + Math.random() * 0.2;
+  ball.position.x += (Math.random() - 0.5) * 0.1;
   runR = v.r; visYSmooth = 0; pitchSmooth = 0;
   passPencil = false; passBook = false;
   prevX = ball.position.x; stillT = 0; running = true;
+  clearTimeout(runTimer); runTimer = setTimeout(() => { if (running) finish(); }, 6500);
 }
 
 function finish() {
   running = false;
+  clearTimeout(runTimer);
   previewTarget.copy(cartG.position); previewPitch = cartG.rotation.z;
   const cap = document.getElementById('cap');
   if (exp === 'threshold') {
@@ -631,7 +635,7 @@ let cond = 'floor', wheel = 2;
 
 function variantFor(c, wr) {
   if (c === 'floor') return { r: wr.r, w: wr.w, push: 2.0, damp: 0.25 };
-  if (c === 'cereal') { const d = wr.r <= 0.16 ? 0.78 : wr.r <= 0.3 ? (wr.w < 0.2 ? 0.68 : 0.55) : 0.42; return { r: wr.r, w: wr.w, damp: d }; }
+  if (c === 'cereal') { const d = wr.r <= 0.16 ? 0.78 : wr.r <= 0.3 ? (wr.w < 0.2 ? 0.68 : 0.55) : 0.42; return { r: wr.r, w: wr.w, damp: d, push: 1.5 }; }
   if (c === 'hill') return { r: wr.r, w: wr.w, damp: wr.r <= 0.16 ? 0.42 : wr.r <= 0.3 ? 0.3 : 0.2 };
   return { r: wr.r, w: wr.w, damp: 0.3 };
 }
@@ -655,7 +659,7 @@ function flashStage() { stage.classList.remove('flash'); void stage.offsetWidth;
 function previewCart() {
   const wr = WHEELS[wheel];
   buildCart(wr.r, wr.w);
-  const fromHill = cond === 'hill' || cond === 'threshold' || cond === 'cereal';
+  const fromHill = cond === 'hill' || cond === 'threshold';
   previewTarget.set(fromHill ? -4.6 : 0.6, fromHill ? surface(-4.6) : 0, 0);
   previewPitch = fromHill ? -RAMP.ang : 0;
   flashStage();

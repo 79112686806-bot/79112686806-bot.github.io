@@ -459,8 +459,9 @@ function startRun(v) {
   ball = new CANNON.Body({ mass: 1.6, material: wMat, shape: new CANNON.Sphere(0.25) });
   ball.position.set(-1.5, 0.25, 0);
   ball.linearDamping = v.damp; ball.angularDamping = Math.min(0.95, v.damp * 1.5);
-  ball.velocity.set(v.push * (0.94 + Math.random() * 0.12), 0, 0);
-  ball.linearDamping *= 0.94 + Math.random() * 0.12;
+  ball.velocity.set(v.push * (0.88 + Math.random() * 0.24), 0, 0);
+  ball.linearDamping *= 0.88 + Math.random() * 0.24;
+  ball.position.x += (Math.random() - 0.5) * 0.06;
   world.addBody(ball);
   prevX = -1.5; stillT = 0; running = true;
   document.getElementById('cap').textContent = locked ? 'Колёса заблокированы — машинка скользит' : 'Колёса свободны — машинка катится';
