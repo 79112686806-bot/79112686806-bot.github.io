@@ -428,13 +428,11 @@ function buildCart(r, w, shape, coinsN) {
   for (const [x, z] of [[-0.3, 0.14], [-0.3, -0.14], [0.1, 0]]) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.09, 28), cupMat);
     cup.position.set(x, plateY + 0.06, z); cup.castShadow = true; cartG.add(cup);
-    if (coins > 0) {
-      const idx = Math.abs(x) < 0.2 ? 2 : z > 0 ? 0 : 1;
-      if (idx < coins) {
-        const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 24), new THREE.MeshStandardMaterial({ color: 0xffcc4d, emissive: 0x6b4a00, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.85 }));
-        coin.position.set(x, plateY + 0.17, z); coin.castShadow = true; cartG.add(coin);
-      }
-    }
+  }
+  // монеты кладём стопкой в центральную лунку — лежат на её краю, а не висят
+  for (let i = 0; i < coins; i++) {
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 24), new THREE.MeshStandardMaterial({ color: 0xffcc4d, emissive: 0x6b4a00, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.85 }));
+    coin.position.set(0.1, plateY + 0.12 + i * 0.033, 0); coin.castShadow = true; cartG.add(coin);
   }
   // оси, колпачки и подшипниковые корпуса
   const shaftLen = 2 * (0.42 + w / 2) + 0.1;
@@ -558,11 +556,13 @@ function startRun(v) {
   startX = fromHill ? -4.6 : 0.6;
   const y0 = fromHill ? surface(startX) + v.r + 0.02 : v.r + 0.005;
   makeBall(v.r, startX, y0);
-  if (coinsN) { ball.mass = 1.6 + coinsN * 0.5; ball.updateMassProperties(); }
-  runDamp = v.damp || 0.15;
+  const load = coinsN || 0;
+  if (load) { ball.mass = 1.6 + load * 0.5; ball.updateMassProperties(); }
+  runDamp = (v.damp || 0.15) * (1 - load * 0.12);
   onFlat = !fromHill;
-  ball.linearDamping = fromHill ? 0.03 : runDamp;
+  ball.linearDamping = (fromHill ? 0.03 : runDamp) * (1 - load * 0.1);
   ball.angularDamping = fromHill ? 0.06 : runDamp * 1.6;
+  if (fromHill && v.shape === 'round') ball.velocity.x = 0.15 + Math.random() * 0.25 + load * 0.05;
   if (v.shape && v.shape !== 'round') {
     // некруглое колесо не катится и не скользит — тележка стоит на месте
     ball.mass = 0; ball.type = CANNON.Body.STATIC;

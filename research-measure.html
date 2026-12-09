@@ -553,6 +553,12 @@ function startRun(v) {
   ball.linearDamping = fromHill ? 0.03 : runDamp;
   ball.angularDamping = fromHill ? 0.06 : runDamp * 1.6;
   if (v.push) ball.velocity.set(v.push, 0, 0);
+  if (exp === 'floor') {
+    // каждый запуск чуть отличается: скорость и трение не идеально повторяются
+    runDamp = 0.18 + Math.random() * 0.12;
+    ball.linearDamping = runDamp;
+    ball.velocity.x = 1.6 + Math.random() * 0.9;
+  }
   runR = v.r; visYSmooth = 0; pitchSmooth = 0;
   passPencil = false; passBook = false;
   prevX = ball.position.x; stillT = 0; running = true;
