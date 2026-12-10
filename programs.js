@@ -36,8 +36,8 @@
   function tariffSwitchHtml() {
     return `<div class="ptariff" role="group" aria-label="Формат участия">
   <span class="pt-lbl">Формат участия</span>
-  <button type="button" class="pt-opt${programTariff === 'full' ? ' on' : ''}" data-tariff="full">3 встречи · 9 500 ₽</button>
-  <button type="button" class="pt-opt${programTariff === 'light' ? ' on' : ''}" data-tariff="light">1 встреча · 3 500 ₽</button>
+  <button type="button" class="pt-opt${programTariff === 'full' ? ' on' : ''}" data-tariff="full"><span>3 встречи</span><b>9 500 ₽</b></button>
+  <button type="button" class="pt-opt${programTariff === 'light' ? ' on' : ''}" data-tariff="light"><span>1 встреча</span><b>3 500 ₽</b></button>
 </div>
 <p class="pt-note">Тариф выбирается один раз — после покупки нельзя будет доплатить и получить больше встреч.</p>`;
   }

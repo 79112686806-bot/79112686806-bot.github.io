@@ -234,7 +234,8 @@
   const walkers = (n, r) => Array.from({ length: n }, (_, i) => `<g class="ct-walk" style="--d:${(r() * 6).toFixed(1)}s;--x:${Math.round(r() * 24 - 12)}px">${person(Math.round(r() * 20 - 10), Math.round(r() * 8 + 6), ['#9a3a1b', '#5f7f8f', '#7f9a6a', '#a06a33'][i % 4])}</g>`).join('');
   // ---------- Жизнь в группах: чем больше одинаковых клеток рядом, тем больше движения ----------
   // Движение — только transform (CSS-переменные --ax/--ay → --bx/--by), каждое — маленький элемент; всего не больше LIFE_MAX на город.
-  const LIFE_MAX = 70;
+  const MOBILE = typeof matchMedia === 'function' && matchMedia('(max-width:600px)').matches;
+  const LIFE_MAX = MOBILE ? 24 : 70;
   const way = (a, b, dur, delay, body, cls = 'ct-way') => `<g class="${cls}" style="--ax:${f1(a[0])}px;--ay:${f1(a[1])}px;--bx:${f1(b[0])}px;--by:${f1(b[1])}px;animation-duration:${f1(dur)}s;animation-delay:-${f1(delay)}s">${body}</g>`;
   // повозка (до эпохи 3) или машинка в изометрии, нос — вправо-вниз (flip — влево)
   const cart = (era, col, flip) => `<g transform="scale(${flip ? -1 : 1} 1)">` + (era >= 3
@@ -378,6 +379,11 @@
 .cp-need em{font-style:normal;text-align:right;color:#6e4b2c;font-size:11px}
 .cp-link{border:0;background:none;padding:0;color:#9a3a1b;font:700 12.5px "PT Serif",Georgia,serif;cursor:pointer;text-decoration:underline}
 .cp-contracts{display:grid;gap:7px;margin:6px 0}
+.cp-more{display:grid;gap:7px;margin:6px 0}
+.cp-more button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1.5px solid rgba(74,44,20,.24);border-radius:10px;background:rgba(255,252,242,.95);color:#3a2313;text-align:left;cursor:pointer}
+.cp-more button:disabled{opacity:.5;cursor:default}
+.cp-more b{font:700 17px "Cormorant Garamond",Georgia,serif}
+.cp-more small{font-size:12px;color:#6e4b2c}
 .cp-contract{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:9px;padding:8px 10px;border:1.5px solid rgba(74,44,20,.22);border-radius:10px;background:rgba(255,252,242,.95)}
 .cp-contract.done{opacity:.55}
 .cp-contract .ci{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#fff3cf;border:1.5px solid rgba(138,109,31,.45)}
@@ -461,6 +467,7 @@
 .race-res .why{font-size:13.5px;color:var(--ink-soft,#6e4b2c);max-width:420px;margin:6px auto 12px}
 .cw-fly{position:absolute;z-index:6;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;background:#e3b341;border:2px solid #8a6d1f;color:#3a2313;transition:transform .8s cubic-bezier(.5,-.3,.6,1),opacity .8s;pointer-events:none}
 .city-tools{margin-top:12px}
+.cw-dock{display:none}
 .city-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .city-tabs button{flex:none;padding:7px 14px;border-radius:18px;border:1.5px solid var(--line,rgba(74,44,20,.3));background:#fffaf0;font:700 14px "PT Serif",Georgia,serif;color:var(--ink-soft,#6e4b2c);cursor:pointer}
 .city-tabs button.on{background:var(--sanguine,#9a3a1b);border-color:var(--sanguine,#9a3a1b);color:#fff6e6}
@@ -486,6 +493,8 @@
 .city-era{text-align:center}.city-era h3{font:700 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:6px 0}
 .city-era .pair{display:flex;justify-content:center;align-items:center;gap:8px}.city-era .pair .ct-th{width:130px;height:120px}
 @media(max-width:600px){
+  .ct-smoke circle,.ct-flame,.ct-water,.ct-ripple,.ct-jet,.ct-glow,.ct-blink,.ct-spin,.ct-nod,.ct-bounce{animation:none!important}
+  .city-wrap svg *{animation:none!important}
   .city{height:100svh;min-height:560px;display:flex;flex-direction:column}
   .cw-start{flex:none;margin:0 0 6px;padding:6px 9px;border-radius:8px}
   .cw-start-h{font-size:12.5px;gap:6px;margin:0}
@@ -499,16 +508,13 @@
   .cw-hud{display:block;top:6px;left:6px;right:6px}
   .cw-left{width:100%}
   .cw-top{padding-right:92px}
-  .cw-actions{flex-direction:row;flex-wrap:wrap;width:100%;gap:6px;padding:2px 0 4px;pointer-events:auto}
-  .cw-actions::-webkit-scrollbar{display:none}
-  .cw-actions>*{flex:none}
-  .cw-actions #cwJobs{order:1}
-  .cw-actions #cwContracts{order:2}
-  .cw-actions #cwGarage{order:3}
-  .cw-actions #cwRace{order:4}
-  .cw-actions #cwLand{order:5}
-  .cw-actions #cwParts{order:6}
-  .cw-actions #cwReset{order:7}
+  .cw-actions{display:none}
+  .cw-dock{display:flex;flex:none;gap:1px;background:#2a1c12;color:#f4e3c0;padding:6px 5px calc(6px + env(safe-area-inset-bottom));z-index:9;border-top:2px solid rgba(201,162,39,.5);box-shadow:0 -8px 20px rgba(42,28,18,.22)}
+  .cw-dock button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:4px 2px;border:0;border-radius:10px;background:none;color:inherit;font:700 9.5px "PT Serif",Georgia,serif;cursor:pointer}
+  .cw-dock button:active{background:rgba(255,255,255,.09)}
+  .cw-dock button b{font-size:20px;line-height:1}
+  .cw-dock button span{white-space:nowrap;letter-spacing:.02em}
+  .cw-dock button i{position:absolute;top:1px;right:calc(50% - 20px);min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:#c9a227;color:#2a1c12;font:700 9px/15px "PT Serif",Georgia,serif;font-style:normal;text-align:center}
   .cw-gears{position:absolute;right:0;top:0;padding:5px 9px 5px 7px}
   .cw-gears b{font-size:18px}
   .cw-gears .i{width:24px;height:24px}
@@ -517,6 +523,7 @@
   .cw-chip .i{width:24px;height:24px;font-size:13px}
   .cw-era{display:none}
   .cw-actions .cw-job,.cw-actions .cw-land,.cw-actions .cw-part,.cw-actions .cw-race,.cw-actions .cw-reset{padding:6px 10px;font-size:12px;border-radius:16px;box-shadow:0 2px 0 rgba(74,44,20,.18);white-space:nowrap}
+  .cw-tip{font-size:11.5px;padding:6px 10px;max-width:calc(100% - 28px);bottom:10px;border-radius:14px;line-height:1.3}
   .cw-board{left:auto;right:6px;top:196px;bottom:auto;min-width:0;font-size:11px;padding:6px 8px;max-width:160px}
   .cw-side{right:6px;top:46%;gap:6px}
   .cw-side button{width:34px;height:34px;font-size:19px}
@@ -701,7 +708,15 @@
     el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
       + `<div class="cw-hud"><div class="cw-left"><div class="cw-top"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div></div><div class="cw-actions"><button type="button" class="cw-job" id="cwJobs" hidden>👷 Работа</button><button type="button" class="cw-job cw-contract" id="cwContracts" hidden>📜 Заказы</button><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
       + `<div class="cw-side"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button><button type="button" data-z="0" aria-label="Показать весь город" style="font-size:17px">⌂</button></div><div id="cwAct"></div><div class="cw-tip" id="cwTip" hidden></div></div>`
-      + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div></div>`;
+      + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div>`
+      + `<div class="cw-dock" id="cwDock">`
+      + `<button type="button" data-m="build"><b>🔨</b><span>Строить</span></button>`
+      + `<button type="button" data-m="city"><b>🏙</b><span>Город</span><i id="cwDockCity" hidden></i></button>`
+      + `<button type="button" data-m="parts"><b>📦</b><span>Склад</span></button>`
+      + `${onGarage ? '<button type="button" data-m="garage"><b>🔧</b><span>Гараж</span></button>' : ''}`
+      + `<button type="button" data-m="race"><b>🏁</b><span>Гонка</span></button>`
+      + `<button type="button" data-m="more"><b>⋯</b><span>Ещё</span></button>`
+      + `</div></div>`;
     const $ = (id) => el.querySelector('#' + id);
     const wrap = $('cwWrap'), svg = $('cwSvg'), world = $('cwWorld'), ghost = $('cwGhost');
 
@@ -940,6 +955,8 @@
       }
       const gb = $('cwGearsBox');
       if (gb) { gb.style.cursor = S.budget ? 'pointer' : 'default'; gb.title = S.budget ? 'Бюджет города' : 'Шестерёнки'; }
+      const dc = $('cwDockCity');
+      if (dc) { dc.hidden = !readyContracts; dc.textContent = readyContracts || ''; }
       $('cwGears').textContent = S.gears;
       const partTotal = (S.parts || []).reduce((a, p) => a + (p.qty || 0), 0);
       const pb = $('cwParts');
@@ -1345,6 +1362,27 @@
       });
     }
     const openJobs = () => openCity('work');
+
+    // «Ещё» на телефоне: участок, склад и пересоздание города — без свалки кнопок на карте
+    function openMore() {
+      const land = (S.plot_options || [])[0];
+      const parts = (S.parts || []).reduce((a, p) => a + (p.qty || 0), 0);
+      const o = H().overlay(`<div class="city-sheet" style="text-align:left"><h3>Ещё</h3>` +
+        `<div class="cp-more">` +
+        `<button type="button" data-more="land"${land ? '' : ' disabled'}><b>＋ Участок</b><small>${land ? `от ${land.price} ⚙` : 'рядом пока нет свободной земли'}</small></button>` +
+        `<button type="button" data-more="parts"><b>📦 Склад деталей</b><small>${parts} ${plural(parts, 'деталь', 'детали', 'деталей')}</small></button>` +
+        (S.admin ? `<button type="button" data-more="reset"><b>↺ Город заново</b><small>начать первый вечер</small></button>` : '') +
+        `</div><div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Готово</button></div></div>`);
+      o.box.querySelector('.hero-b.main').onclick = o.close;
+      o.box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-more]'); if (!b) return;
+        const what = b.dataset.more;
+        o.close();
+        if (what === 'land') startPlot();
+        else if (what === 'parts') openParts();
+        else if (what === 'reset') resetCity();
+      });
+    }
     function openParts() {
       const parts = S.parts || [];
       const eco = !!S.budget;
@@ -1596,6 +1634,17 @@
     el.querySelector('.city-tools').addEventListener('click', (e) => {
       const t = e.target.closest('[data-cat]'); if (t) { cat = t.dataset.cat; drawCards(); return; }
       const c = e.target.closest('.city-card'); if (c) startBuild(c.dataset.code);
+    });
+    const dock = $('cwDock');
+    if (dock) dock.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-m]'); if (!b) return;
+      const what = b.dataset.m;
+      if (what === 'build') { cat = 'home'; drawCards(); tip('Выбери постройку внизу — и поставь её на карту.'); setTimeout(() => tip(''), 2600); }
+      else if (what === 'city') openCity('work');
+      else if (what === 'parts') openParts();
+      else if (what === 'garage') onGarage && onGarage();
+      else if (what === 'race') raceMenu();
+      else if (what === 'more') openMore();
     });
     document.addEventListener('keydown', function onKey(e) { if (!el.isConnected) return document.removeEventListener('keydown', onKey); if (e.key === 'Escape' && mode) cancel(); });
     // пока ребёнок сам не двигал карту — город целиком по размеру окна (и после поворота телефона)
