@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><script type="importmap">{"imports":{"three":"/vendor/three.module.min.js","three/addons/":"/vendor/addons/"}}</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
 <meta name="yandex-verification" content="26878f9f69d53159" />
 <!-- Yandex.Metrika counter (только на боевом домене) -->
 <script type="text/javascript">
@@ -1312,6 +1312,13 @@ body.no-fab .ask-fab{display:none}
 .pword span{font-size:16px;line-height:1}
 .pstage{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#7a2e1e;font-weight:700;text-align:center}
 .pstage span{font-size:18px;line-height:1}
+/* формат участия: обе цены видны сразу, карточки показывают выбранную */
+.ptariff{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;margin:18px 0 0}
+.pt-lbl{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#7a2e1e;font-weight:700}
+.pt-opt{border:1px solid rgba(122,46,30,.45);background:rgba(255,252,242,.5);color:#7a2e1e;border-radius:999px;padding:7px 13px;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;transition:.18s}
+.pt-opt:hover{border-color:#7a2e1e;background:rgba(122,46,30,.07)}
+.pt-opt.on{background:#7a2e1e;color:#f4e3c0;border-color:#7a2e1e}
+.pt-note{width:100%;text-align:center;font-size:12px;line-height:1.4;color:#6e4b2c;margin:2px 0 0}
 .pstage-end{margin-top:46px}
 .pbranches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;width:100%;margin-top:48px;position:relative}
 .pbranches:before{content:"";position:absolute;top:-26px;left:10%;right:10%;height:2px;background:rgba(122,46,30,.55)}
@@ -2391,10 +2398,10 @@ function openProgram(e,slug){if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button==
   const p=(window.PROGRAMS||[]).find(x=>x.slug===slug);if(!p||typeof programModalHtml!=='function')return true;
   if(e)e.preventDefault();show(programModalHtml(p));return false}
 // Оплата программы: пробный курс — пробное занятие курса «Колесо», направление — весь курс
-function startProgramSignup(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug===slug);if(!p)return;
+function startProgramSignup(slug,tariff){const p=(window.PROGRAMS||[]).find(x=>x.slug===slug);if(!p)return;
   const i=COURSE_SLUGS.indexOf(p.slug);
   if(i<0){closeModal();Support.open({from:'программы'});return}
-  selectedCourse=i;programKind='full';programTrial=p.slug==='intro';programName=p.title;closeModal();goPayment()}
+  selectedCourse=i;programKind=p.slug==='intro'?'full':(tariff||(window.programTariff==='light'?'light':'full'));programTrial=p.slug==='intro';programName=p.title;closeModal();goPayment()}
 function startCourseSignup(i){selectedCourse=i;programKind='full';programTrial=COURSE_SLUGS[i]==='intro';programName='';goPayment()}
 function startLightSignup(i){selectedCourse=i;programKind='light';programTrial=false;programName='';goPayment()}
 // выбор тарифа: 3 встречи за 9 500 ₽ или 1 встреча за 3 500 ₽
@@ -2407,7 +2414,7 @@ function chooseCourseTariff(slug){const p=(window.PROGRAMS||[]).find(x=>x.slug==
   </div><p class="note">Оплата курса происходит один раз. После покупки тариф не меняется.</p>`)}
 function pickTariff(kind){const slug=window.__tariffSlug,title=window.__tariffTitle||'Курс';closeModal();
   if(kind==='light'){const i=COURSE_SLUGS.indexOf(slug);selectedCourse=i<0?selectedCourse:i;programKind='light';programTrial=false;programName=title;goPayment();return}
-  programKind='full';startProgramSignup(slug)}
+  programKind='full';startProgramSignup(slug,'full')}
 async function openCourse(i){selectedCourse=i;let c=courses[i];
   if(!coursesLoaded){show('<p class="note">Загружаем курс…</p>');if(!await ensureCourses()){show('<h2>Нет связи с сервером</h2><p>Не получилось загрузить данные курса. Проверьте интернет (попробуйте Wi‑Fi вместо мобильной сети) и нажмите ещё раз.</p><button class="btn primary" onclick="openCourse('+i+')">Попробовать ещё раз</button>');return}
     if(selectedCourse!==i)return}
