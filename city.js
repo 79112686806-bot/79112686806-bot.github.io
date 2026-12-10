@@ -532,6 +532,10 @@
   .cw-era{display:none}
   .cw-actions .cw-job,.cw-actions .cw-land,.cw-actions .cw-part,.cw-actions .cw-race,.cw-actions .cw-reset{padding:6px 10px;font-size:12px;border-radius:16px;box-shadow:0 2px 0 rgba(74,44,20,.18);white-space:nowrap}
   .cw-tip{font-size:11.5px;padding:6px 10px;max-width:calc(100% - 28px);bottom:10px;border-radius:14px;line-height:1.3}
+  .cw-act{left:6px!important;right:6px!important;top:auto!important;bottom:6px!important;transform:none!important;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px 7px;border-radius:12px;background:rgba(255,250,238,.97);border:1.5px solid rgba(74,44,20,.28);box-shadow:0 8px 24px rgba(58,35,19,.22);z-index:7}
+  .cw-act .name{flex:1 1 100%;justify-content:flex-start;text-align:left;padding:3px 5px;border:0;background:rgba(58,35,19,.06);color:#3a2313;border-radius:8px;font-size:13px;line-height:1.2}
+  .cw-act button{height:36px;min-height:36px;padding:6px 9px;font-size:12px;border-radius:8px;white-space:nowrap}
+  .cw-act .no{width:36px;min-width:36px;padding:0;font-size:16px}
   .cw-board{left:50%;right:auto;top:auto;bottom:10px;transform:translateX(-50%);width:calc(100% - 20px);max-width:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;font-size:11px}
   .city-wrap.racing ~ .city-tools,.city-wrap.racing ~ .cw-dock{display:none}
   .city-wrap.racing .cw-tip{display:none}
@@ -809,7 +813,7 @@
           + (okMark && canPlace(okMark, x, y, mode.from)[0] ? '<path d="M-30 0L0 15L30 0L0-15z" fill="#7eaa62" fill-opacity=".22" stroke="#3f6a32" stroke-opacity=".5" stroke-width="1"/>' : '') + '</g>';
         if (code === 'hill') ground += `<g transform="translate(${sx} ${sy})" opacity=".9">${ART.hill(era, rr())}</g>`;
         if (!code || !ART[code] || code === 'hill') continue;
-        const k = key(x, y), sel = mode && mode.kind === 'sel' && mode.x === x && mode.y === y, hide = mode && mode.kind === 'move' && mode.from.x === x && mode.from.y === y;
+        const k = key(x, y), sel = !MOBILE && mode && mode.kind === 'sel' && mode.x === x && mode.y === y, hide = mode && mode.kind === 'move' && mode.from.x === x && mode.from.y === y;
         const g = `<g class="ct-b${fresh === k ? ' new' : ''}${sel ? ' sel' : ''}${hide ? ' hide' : ''}" data-x="${x}" data-y="${y}" transform="translate(${sx} ${sy})"><g class="ct-in">${ART[code](era, rr(), nb, grp[k] && { n: grp[k].n, front: grp[k].front === k })}${jobFigs(code, k)}${!MOBILE && grp[k] ? life(code, era, lvl(grp[k].n), SIDES.filter(([dx, dy]) => nb(dx, dy) === code), grp[k].front === k, rr, take, nb) : ''}</g>${!MOBILE && (code === 'house' || code === 'hall') ? walkers(code === 'hall' ? 2 : 1, rr) : ''}${fresh === k ? `<g class="ct-puff">${[[-20, -4], [20, -4], [-12, 8], [14, 8]].map(([dx, dy]) => `<circle r="5" style="--x:${dx}px;--y:${dy}px"/>`).join('')}</g>` : ''}</g>`;
         const live = sel || hide || fresh === k;
         if (FLAT.has(code)) { if (live) groundLive += g; else ground += g; } else if (live) rowLive[d] += g; else rows[d] += g;
@@ -879,6 +883,11 @@
             + `<g transform="translate(${f1(cx)} ${f1(cy - 16)})"><rect x="-34" y="-15" width="68" height="24" rx="12" fill="#fff8ea" stroke="#8a6d1f" stroke-width="1.4"/>`
             + `<text y="2" text-anchor="middle" font-family="PT Serif,Georgia,serif" font-weight="700" font-size="12" fill="#5a3414">＋ ${o.price} ⚙</text></g></g>`;
         }).join('');
+        return;
+      }
+      if (mode && mode.kind === 'sel' && mode.x != null) {
+        const [ssx, ssy] = scr(mode.x, mode.y);
+        ghost.innerHTML = `<g pointer-events="none" transform="translate(${f1(ssx)} ${f1(ssy)})"><path d="M-30 0L0 15L30 0L0-15z" fill="#fff3c4" fill-opacity=".28" stroke="#c9a227" stroke-width="2.4"/></g>`;
         return;
       }
       if (!mode || (mode.kind !== 'build' && mode.kind !== 'move') || mode.x == null) { ghost.innerHTML = ''; return; }
@@ -1067,7 +1076,7 @@
       redraw(); drawCards();
       if (matchMedia('(max-width:900px)').matches) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    function cancel() { mode = null; tip(''); redraw(); drawCards(); }
+    function cancel() { mode = null; tip(''); drawGhost(); placeAct(); drawCards(); }
     async function confirm() {
       if (busy || !mode || mode.x == null) return;
       const m = mode, [ok, why] = canPlace(m.code, m.x, m.y, m.from); if (!ok) return tip(why);
@@ -1621,6 +1630,8 @@
       if (racing) return;
       if (hit && hit.closest('[data-bub]')) return collect();
       if (hit && hit.closest('[data-part]')) { const [px, py] = hit.closest('[data-part]').dataset.part.split(':').map(Number); return collectPart(px, py); }
+      // тап мимо постройки закрывает карточку здания
+      if (mode && mode.kind === 'sel' && (!inside(x, y) || !codeAt(x, y))) { mode = null; drawGhost(); placeAct(); return; }
       // клик по чужой земле: рядом продаются участки 4×4
       if (!inside(x, y)) {
         if (mode && mode.kind !== 'plot') return tip('Это чужая земля — купи участок рядом с городом.');
@@ -1636,9 +1647,12 @@
       const b = hit && hit.closest('.ct-b'), [bx, by] = b ? [+b.dataset.x, +b.dataset.y] : pick(cx, cy), code = codeAt(bx, by);
       const cell = occ[key(bx, by)];
       if (cell && cell.r) { tip('Это часть природы: реку, горы и холмы не убрать. Строй рядом — мост через реку, мельницу у воды.'); return; }
-      if (code === 'hall') { mode = null; redraw(); return toast(`${thumb('hall', S.era)}<h3>Сердце города</h3><p>Оно меняется с каждой новой эпохой. Пройди следующий блок курса — и увидишь!</p>`); }
-      if (code) { mode = { kind: 'sel', x: bx, y: by, code }; tip(''); redraw(); return; }
-      if (mode) { mode = null; redraw(); }
+      if (code === 'hall') {
+        mode = null; drawGhost(); placeAct();
+        return toast(`${thumb('hall', S.era)}<h3>Сердце города</h3><p>Оно меняется с каждой новой эпохой. Пройди следующий блок курса — и увидишь!</p>`);
+      }
+      if (code) { mode = { kind: 'sel', x: bx, y: by, code }; tip(''); drawGhost(); placeAct(); return; }
+      if (mode) { mode = null; drawGhost(); placeAct(); }
     }
     wrap.addEventListener('click', (e) => {
       const z = e.target.closest('[data-z]');
