@@ -959,7 +959,7 @@
       const o = H().overlay(`<div class="city-sheet"><h3>${esc(name)} · собрана</h3>` +
         (rows ? `<table class="p3d-rep"><tr><th>Операция</th><th>Замер</th><th>Допуск</th><th></th></tr>${rows}</table>` : '') +
         (defs.length ? `<ul class="p3d-defects">${defs.map((d) => `<li><b>${esc(d.title || '')}.</b> ${esc(d.text || '')}</li>`).join('')}</ul>` : '<p class="gr-slot-state gr-ok">Все замеры в допуске — дефектов нет.</p>') +
-        `<p><b>${partStars(q)}</b> ${(PART_QUAL[q] || {}).n || ''}${res.base ? ` · база ★${res.base}, точность ${res.skill != null ? res.skill : ''}%` : ''}</p>` +
+        `<p><b>${partStars(q)}</b> ${res.part ? esc(res.part) + ' · ' : ''}${(PART_QUAL[q] || {}).n || ''}${res.base ? ` · база ★${res.base}, точность ${res.skill != null ? res.skill : ''}%` : ''}</p>` +
         `<p class="pt-note">${defs.length ? 'Дефекты снизили качество — деталь будет слабее. В гараже её можно переделать.' : 'Деталь уйдёт на склад — потом поставь её на машину в гараже.'}</p>` +
         (!res.base && defs.length ? '<p class="pt-note" style="color:#a65435"><b>В базе старая версия сборки</b> — дефекты показаны, но качество не уменьшили. Примените <b>20261210000083_workshop_process.sql</b> в Supabase.</p>' : '') +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Готово</button></div></div>`);
@@ -982,15 +982,15 @@
           H().ding(true);
           const name = PART_NAME[data.kind] || 'деталь';
           await load(); redraw(); drawCards(); onChange && onChange();
-          tip(`Собрал: ${name} ${partStars(data.quality)} · ${data.qty} шт${data.quality === 5 ? ' — идеально!' : ''}`);
+          tip(`Собрал: ${data.part || name} ${partStars(data.quality)} · ${data.qty} шт${data.quality === 5 ? ' — идеально!' : ''}`);
           setTimeout(() => tip(''), 3600);
           let after = null;
           if (!localSeen('partFirst')) {
             localMark('partFirst');
-            after = () => congrats(`<h3>Первая деталь!</h3><p>${name} ${partStars(data.quality)} — теперь её можно поставить на машину в гараже.</p>`);
+            after = () => congrats(`<h3>Первая деталь!</h3><p>${esc(data.part || name)} ${partStars(data.quality)} — теперь её можно поставить на машину в гараже.</p>`);
           } else if (data.quality === 5 && !localSeen('partGold')) {
             localMark('partGold');
-            after = () => congrats(`<h3>Золотая деталь!</h3><p>${name} ★★★★★ — идеальная сборка. Скорее в гараж!</p>`);
+            after = () => congrats(`<h3>Золотая деталь!</h3><p>${esc(data.part || name)} ★★★★★ — идеальная сборка. Скорее в гараж!</p>`);
           }
           partAcceptance(r, data, after);
         } catch (e) { tip(e.message); }

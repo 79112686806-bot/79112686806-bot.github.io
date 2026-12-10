@@ -104,15 +104,18 @@
   }
   const colorOf = (p) => COLORS[((p && p.paint) || 'paint_red').replace('paint_', '')] || COLORS.red;
 
-  // характеристики машины: сумма по деталям + тюнинг из мастерских города, каждая — от 0 до 10
-  function stats(parts, cat, tuning) {
+  // характеристики машины: сумма по деталям (ступень ★ уже в коде детали), каждая — от 0 до 10.
+  // legacy — до миграции 84: у деталей старый код, а качество лежало отдельно в tuning.
+  function stats(parts, cat, tuning, legacy) {
     const s = { pw: 0, gr: 0, ar: 0, fr: 0, ms: 0 };
     for (const code of Object.values(parts || {})) { const it = cat.find((i) => i.code === code); if (it && it.stats) for (const k in s) s[k] += it.stats[k] || 0; }
-    const t = tuning || {};
-    s.gr += (t.wheels || 2) - 2;      // колёса — сцепление
-    s.fr -= (t.axle || 2) - 2;        // ось — трение (меньше лучше)
-    s.pw += (t.engine || 2) - 2;      // двигатель — мощность
-    s.ar += (t.body || 2) - 2;        // кузов — обтекаемость
+    if (legacy) {
+      const t = tuning || {};
+      s.gr += (t.wheels || 2) - 2;      // колёса — сцепление
+      s.fr -= (t.axle || 2) - 2;        // ось — трение (меньше лучше)
+      s.pw += (t.engine || 2) - 2;      // двигатель — мощность
+      s.ar += (t.body || 2) - 2;        // кузов — обтекаемость
+    }
     for (const k in s) s[k] = Math.max(0, Math.min(10, s[k]));
     return s;
   }
@@ -255,6 +258,7 @@
 .gr-slot-state{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#6e4b2c}
 .gr-slot-state .gr-ok{color:#2f7a3a;font-weight:700}
 .gr-slot-state .gr-bad{color:#a65435;font-weight:700}
+.gr-up{font-size:11.5px;line-height:1.35;color:#8a6d1f}
 .gr-defs{display:flex;flex-wrap:wrap;gap:5px}
 .gr-def{padding:2px 8px;border-radius:999px;border:1px solid rgba(154,58,27,.45);background:rgba(154,58,27,.08);color:#8a3a1b;font-size:11.5px;font-weight:700;cursor:help}
 .gr-slot-actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -291,6 +295,20 @@
   const mark = (k) => { try { localStorage.setItem(k, '1'); } catch (e) {} };
 
   const PARTS = [['wheels', 'Колёса'], ['axle', 'Ось'], ['engine', 'Двигатель'], ['body', 'Кузов']];
+  // ступени ★ → конкретная деталь: качество из мастерской и есть деталь, отдельного «типа» больше нет
+  const TIERS = {
+    wheels: ['wood', 'spoke', 'rubber', 'wide', 'slick'],
+    axle: ['axle', 'axle2', 'axle3', 'axle4', 'bearing'],
+    engine: ['slope', 'rubber_m', 'spring', 'steam', 'electric'],
+    body: ['cart', 'wedge', 'drop', 'racer', 'stream']
+  };
+  const UP = {
+    wheels: 'Сцепление растёт со ★: дерево → спицы → резина → широкие → слики',
+    axle: 'Трение падает со ★: втулки → бронза → подшипники → усиленная → гоночная',
+    engine: 'Мощность растёт со ★: горка → резиномотор → пружина → паровой котёл → электромотор',
+    body: 'Обтекаемость растёт со ★: тележка → клин → капля → болид → стрела'
+  };
+  const codeFor = (kind, q) => (TIERS[kind] || [])[Math.max(1, Math.min(5, q || 1)) - 1];
   const KIND_STAT = { wheels: 'Сцепление', axle: 'Трение', engine: 'Мощность', body: 'Обтекаемость' };
   const PROC_TEXT = {
     wheels: 'шиномонтаж: борт, давление, баланс, затяжка',
@@ -300,7 +318,7 @@
   };
   const TABS = [['parts', '🔧', 'Детали машины'], ['paint', '🎨', 'Краска'], ['extra', '⭐', 'Украшение']];
   const HINT = {
-    parts: 'Детали делают в мастерских города. Нажми «Поставить деталь» — начнётся установка с приборами: зазор, момент, биение. Ошибся — останется дефект, его можно переделать.',
+    parts: 'Деталь — это то, что сделала мастерская: ★1 — простая, ★5 — лучшая (слики, электромотор, стрела). Собирай детали выше ★ — мощность, сцепление и обтекаемость растут. При установке приборы проверяют зазор, момент и биение; ошибка оставит дефект.',
     paint: 'Цвет на скорость не влияет — просто красиво.',
     extra: 'Украшения — для красоты и характера.'
   };
@@ -322,14 +340,18 @@
     const defectsOf = (k) => { const i = inst(k); return i && Array.isArray(i.defects) ? i.defects : []; };
     const qOf = (k) => Math.max(0, Math.min(5, (S.tuning || {})[k] || 0));
     const invOf = (k) => (S.inventory || []).filter((i) => i.kind === k && i.qty > 0).sort((a, b) => b.quality - a.quality);
-    const baseTitle = (k) => { const it = item((S.car.parts || {})[k]); return it ? it.title : '—'; };
     const reworkCost = (k) => 5 + 5 * defectsOf(k).length;
+    // миграция 84: в каталоге появляются ступени axle2/stream, а код детали уже соответствует ★.
+    // Пока их нет — считаем по-старому, с бонусом tuning.
+    const modern = () => !!(S && S.installs !== undefined && (S.parts || []).some((i) => i.code === 'axle2' || i.code === 'stream'));
+    const calc = (p, t) => stats(p, S.parts, t, !modern());
+    const partTitle = (k) => { const it = item((S.car.parts || {})[k]); return it ? it.title : '—'; };
     const toast = (h) => { const o = H().overlay(`<div class="city-sheet" style="text-align:center">${h}<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Хорошо</button></div></div>`); o.box.querySelector('.hero-b').onclick = o.close; };
     const congrats = (html) => { const o = H().overlay(`<div class="city-sheet">${H().bits()}<div>${html}</div><div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Здорово!</button></div></div>`); o.box.querySelector('.hero-b').onclick = o.close; H().ding(true); };
 
     function draw(up) {
-      const p = S.car.parts, s = stats(p, S.parts, S.tuning), s0 = up ? up.s0 : s, pt = power(s), K = klass(pt), nx = nextK(pt), K0 = up ? klass(power(s0)) : K;
-      const tip = seen('grTip') ? '' : `<div class="gr-tip"><b class="h">🏎️</b><ol><li>Собери деталь в мастерской города: <b>колёса, ось, двигатель или кузов</b>.</li><li>Здесь нажми <b>«Поставить деталь»</b> — приборы проверят зазор, момент и биение. Ошибка оставит дефект.</li><li>Жми <b>«🏁 На гонку»</b> — машина поедет по дорогам твоего города.</li></ol><button type="button" data-a="tip">Понятно</button></div>`;
+      const p = S.car.parts, s = calc(p, S.tuning), s0 = up ? up.s0 : s, pt = power(s), K = klass(pt), nx = nextK(pt), K0 = up ? klass(power(s0)) : K;
+      const tip = seen('grTip') ? '' : `<div class="gr-tip"><b class="h">🏎️</b><ol><li>Собери деталь в мастерской города: <b>колёса, ось, двигатель или кузов</b>. Чем выше ★, тем лучшая это деталь: ★1 горка → ★5 электромотор.</li><li>Здесь нажми <b>«Поставить деталь»</b> — приборы проверят зазор, момент и биение. Ошибка оставит дефект.</li><li>Жми <b>«🏁 На гонку»</b> — машина поедет по дорогам твоего города.</li></ol><button type="button" data-a="tip">Понятно</button></div>`;
       el.innerHTML = `<div class="gr">${tip}<div class="gr-show"><div class="gr-stage${up ? ' upg' : ''}"><div class="gr-spot"></div>${side(p, '', true)}${up ? '<div class="gr-flash"></div>' + Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return `<span class="gr-sp" style="--x:${Math.round(Math.cos(a) * 110)}px;--y:${Math.round(Math.sin(a) * 70)}px;animation-delay:${0.1 + (i % 3) * 0.06}s"></span>`; }).join('') : ''}</div>
         ${up ? `<div class="gr-banner${up.worse ? ' worse' : ''}"><b>${up.worse ? '⚠ СТАЛО ХУЖЕ' : '⚡ УЛУЧШЕНО!'}</b><span>${esc(up.title)}</span>${up.d ? `<small>${up.d.replace(/<[^>]+>/g, '')}</small>` : ''}${K0[1] !== K[1] ? `<small>Класс ${K0[1]} → ${K[1]}</small>` : ''}</div>` : ''}
         <div class="gr-panel"><div class="gr-name"><span class="gr-cls${up && K0[1] !== K[1] ? ' pop' : ''}" style="--k:${K[2]}" title="Класс машины">${K[1]}</span><span class="gr-nm"><b>«${esc(S.car.name)}»</b><small>Сила ${pt} из 100${nx ? ` · до класса ${nx[1]} — ${nx[0] - pt}` : ' · высший класс!'}<button type="button" data-a="name">✎ имя</button></small></span></div>
@@ -346,36 +368,36 @@
     function machineHtml() {
       const total = (S.inventory || []).reduce((n, i) => n + (i.qty || 0), 0);
       return `<div class="gr-mach"><div class="gr-inv-head"><b>Детали машины</b><span>На складе города: ${plural(total, 'деталь', 'детали', 'деталей')}</span></div>` +
-        `<p class="gr-step-note">У каждой детали свой техпроцесс: колёса — шиномонтаж, ось — кузница, двигатель — моторный цех, кузов — стапель. При установке приборы показывают зазоры, момент и биение: за допуском — дефект.</p>` +
+        `<p class="gr-step-note">Колёса — шиномонтаж, ось — кузница, двигатель — моторный цех, кузов — стапель. Приборы показывают зазоры, момент и биение: ошибка за допуском оставляет дефект и снижает ступень детали.</p>` +
         (total ? `<button type="button" class="gr-assemble" data-assemble="1"><b>🏗 Собрать машину целиком</b><small>Взять лучшие детали со склада и поставить по очереди — ось, колёса, двигатель, кузов</small></button>` : '') +
         PARTS.map(([k, t]) => slotHtml(k, t)).join('') + '</div>';
     }
 
     function slotHtml(kind, name) {
-      const p = S.car.parts, q = qOf(kind), info = inst(kind), defs = defectsOf(kind);
+      const q = qOf(kind), info = inst(kind), defs = defectsOf(kind);
       const inv = invOf(kind), have = inv.reduce((a, i) => a + i.qty, 0);
-      const cat = S.parts.filter((i) => i.slot === kind && (i.owned || !i.price));
       const qc = q ? QUAL[q].c : '#8c8c8c';
       return `<section class="gr-slot"><div class="gr-slot-h">${partIcon(kind, q || 1, 34)}` +
-        `<span class="gr-slot-t"><b>${name}</b><small>${esc(baseTitle(kind))}</small></span>` +
-        `<span class="gr-slot-q" style="--q:${qc}">${q ? `${stars(q)}<small>${QUAL[q].n}</small>` : '—<small>без тюнинга</small>'}</span></div>` +
-        `<div class="gr-slot-state"><span>${info && info.score ? `Точность установки ${info.score}%` : q ? 'Установлено' : 'Стоковая деталь'}</span>` +
+        `<span class="gr-slot-t"><b>${name}</b><small>${esc(partTitle(kind))}</small></span>` +
+        `<span class="gr-slot-q" style="--q:${qc}">${q ? `${stars(q)}<small>${QUAL[q].n}</small>` : '—<small>стоковая</small>'}</span></div>` +
+        `<div class="gr-slot-state"><span>${q ? (info && info.score ? `Точность установки ${info.score}%` : 'Установлено') : 'Стоковая деталь'}</span>` +
         `${defs.length ? `<span class="gr-bad">${plural(defs.length, 'дефект', 'дефекта', 'дефектов')} — работает хуже</span>` : q ? '<span class="gr-ok">дефектов нет</span>' : ''}` +
         `<span>влияет: ${KIND_STAT[kind]}</span></div>` +
+        `<div class="gr-up">${UP[kind]}</div>` +
         (defs.length ? `<div class="gr-defs">${defs.map((d) => `<span class="gr-def" title="${esc(d.text || '')}">${esc(d.title || d.code || 'дефект')}</span>`).join('')}</div>` : '') +
         `<div class="gr-slot-actions">` +
         `<button type="button" class="main" data-install="${kind}" ${have ? '' : 'disabled'}>Поставить деталь${have ? ` · ${have}` : ''}</button>` +
         (q ? `<button type="button" data-remove="${kind}">Снять</button>` : '') +
         (defs.length ? `<button type="button" class="gr-rework" data-rework="${kind}">Переделать · ${reworkCost(kind)} ⚙</button>` : '') +
-        `</div><div class="gr-slot-cat">${cat.map((i) => `<button type="button" class="gr-mini${p[kind] === i.code ? ' on' : ''}" data-equip="${esc(i.code)}" title="${esc(i.note || '')}"><b>${esc(i.title)}</b><small>${p[kind] === i.code ? 'стоит' : i.owned ? 'куплено' : i.price ? `${i.price} ⚙` : 'бесплатно'}</small></button>`).join('') || '<span class="gr-empty">нет вариантов</span>'}</div></section>`;
+        `</div></section>`;
     }
 
     // каталог: краска и украшения
     function cardsHtml(slotKey) {
-      const p = S.car.parts, base = stats(p, S.parts, S.tuning);
+      const p = S.car.parts, base = calc(p, S.tuning);
       return `<div class="gr-cards">` + S.parts.filter((i) => i.slot === slotKey).map((i) => {
         const on = p[slotKey] === i.code, poor = !i.owned && i.price > S.gears;
-        const after = stats({ ...p, [slotKey]: i.code }, S.parts, S.tuning), diff = deltas(base, after), gain = power(after) - power(base);
+        const after = calc({ ...p, [slotKey]: i.code }, S.tuning), diff = deltas(base, after), gain = power(after) - power(base);
         const pic = slotKey === 'paint' ? `<span class="gr-sw" style="background:linear-gradient(${shade(COLORS[i.code.replace('paint_', '')] || '#ccc', 1.4)},${COLORS[i.code.replace('paint_', '')] || '#ccc'})"></span>` : `<span class="pic">${side({ ...p, [slotKey]: i.code })}</span>`;
         return `<button type="button" class="gr-card${on ? ' on' : ''}${i.owned && !on ? ' own' : ''}${poor && !on ? ' poor' : ''}" data-code="${esc(i.code)}">${pic}${gain > 0 && !on ? `<span class="badge">+${gain} сила</span>` : ''}<b>${esc(i.title)}</b>` +
           (diff && !on ? `<span class="gr-d">${diff}</span>` : '') + (i.note ? `<small>${esc(i.note)}</small>` : '') +
@@ -431,7 +453,7 @@
       if (first) mark('grTuneFirst'); else if (gold) mark('grTuneGold');
       const note = first && !worse ? '<p class="gr-step-note">Первая деталь на машине — теперь она сильнее. Проверь её на гонке!</p>'
         : gold && !worse ? '<p class="gr-step-note">Золотая деталь — лучшая установка. Соперники позавидуют.</p>' : '';
-      const o = H().overlay(`<div class="city-sheet"><h3>Приёмка: ${TUNE[kind] || kind}</h3>` +
+      const o = H().overlay(`<div class="city-sheet"><h3>Приёмка: ${TUNE[kind] || kind} · ${esc(partTitle(kind))}</h3>` +
         (rows ? `<table class="p3d-rep"><tr><th>Операция</th><th>Замер</th><th>Допуск</th><th></th></tr>${rows}</table>` : '') +
         (defs.length ? `<ul class="p3d-defects">${defs.map((d) => `<li><b>${esc(d.title || '')}.</b> ${esc(d.text || '')}</li>`).join('')}</ul>` : '<p class="gr-slot-state gr-ok">Все замеры в допуске — дефектов нет.</p>') +
         `<p><b>★${q}</b> ${QUAL[q] ? QUAL[q].n : ''}${info && info.q && info.q !== q ? ` · деталь была ★${info.q}` : ''}${defs.length ? ` · переделать: ${reworkCost(kind)} ⚙` : ''}</p>` +
@@ -444,7 +466,7 @@
 
     async function install(kind, quality, rework) {
       if (busy) return; busy = true;
-      const s0 = stats(S.car.parts, S.parts, S.tuning);
+      const s0 = calc(S.car.parts, S.tuning);
       const res = await installOnce(kind, quality, rework);
       busy = false;
       if (!res.ok) {
@@ -452,9 +474,9 @@
         return;
       }
       H().ding(true); onChange && onChange();
-      const s1 = stats(S.car.parts, S.parts, S.tuning);
+      const s1 = calc(S.car.parts, S.tuning);
       const worse = power(s1) < power(s0);
-      draw({ s0, title: `${TUNE[kind]} ${stars(qOf(kind))}`, d: deltas(s0, s1), worse });
+      draw({ s0, title: `${TUNE[kind]} · ${partTitle(kind)} ${stars(qOf(kind))}`, d: deltas(s0, s1), worse });
       acceptance(kind, res.report, rework, worse, res.legacy);
     }
 
@@ -466,9 +488,10 @@
         `<p class="gr-step-note">Сначала деталь проходит установку: приборы показывают зазор и момент. Точность может добавить звезду, ошибка — дефект.</p>` +
         `<div class="gr-inv-list">${inv.map((i) => {
           const weaker = cur && i.quality <= cur;
+          const target = item(codeFor(kind, i.quality));
           return `<button type="button" class="gr-inv-item" data-pick="${kind}:${i.quality}">` +
             `<span class="gr-part">${partIcon(kind, i.quality, 38)}</span>` +
-            `<span><b class="gr-q" style="--q:${QUAL[i.quality].c}">${stars(i.quality)} ${QUAL[i.quality].n}</b><small>На складе ${i.qty} шт · ${PROC_TEXT[kind]}${weaker ? ` · сейчас стоит ★${cur} — эта не сильнее` : ''}</small></span>` +
+            `<span><b class="gr-q" style="--q:${QUAL[i.quality].c}">${stars(i.quality)} ${QUAL[i.quality].n}${target ? ` · ${esc(target.title)}` : ''}</b><small>На складе ${i.qty} шт · ${PROC_TEXT[kind]}${weaker ? ` · сейчас стоит ★${cur} — эта не сильнее` : ''}</small></span>` +
             `<span class="go">${weaker ? 'Поставить' : 'Установить'}</span></button>`;
         }).join('')}</div></div>`);
       o.box.addEventListener('click', (ev) => {
@@ -522,7 +545,7 @@
       o.box.querySelector('#asNo').onclick = o.close;
       o.box.querySelector('#asGo').onclick = async () => {
         o.close(); busy = true;
-        const s0 = stats(S.car.parts, S.parts, S.tuning);
+        const s0 = calc(S.car.parts, S.tuning);
         const done = [], failed = [];
         for (const pick of picks) {
           const res = await installOnce(pick.kind, pick.quality, false);
@@ -531,7 +554,7 @@
         }
         busy = false;
         H().ding(done.length > 0); onChange && onChange();
-        const s1 = stats(S.car.parts, S.parts, S.tuning);
+        const s1 = calc(S.car.parts, S.tuning);
         draw({ s0, title: 'Машина собрана', d: deltas(s0, s1) });
         congrats(`<h3>${done.length ? 'Машина собрана!' : 'Сборка остановлена'}</h3>` +
           (done.length ? `<p>${done.map((d) => `${TUNE[d.kind]} ${stars(qOf(d.kind))}`).join(' · ')}</p>` : '') +
@@ -542,9 +565,9 @@
 
     async function act(fn, args, title) {
       if (busy) return; busy = true;
-      const s0 = stats(S.car.parts, S.parts, S.tuning);
+      const s0 = calc(S.car.parts, S.tuning);
       try {
-        S = await rpc(fn, args); const s1 = stats(S.car.parts, S.parts, S.tuning);
+        S = await rpc(fn, args); const s1 = calc(S.car.parts, S.tuning);
         draw(fn === 'car_rename' ? null : { s0, title: title || '', d: deltas(s0, s1) });
         H().ding(true); onChange && onChange();
       } catch (e) { toast(`<h3>Не получилось</h3><p>${esc(e.message)}</p>`); }
@@ -553,8 +576,9 @@
 
     function equip(code) {
       const it = item(code); if (!it) return;
-      if (!it.owned && it.price > 0) {
-        return toast(`<h3>Детали делают в мастерских</h3><p>${esc(it.title)} больше не продаётся: построй мастерскую в городе, найми жителей и собери деталь — потом поставь её здесь.</p>`);
+      // детали машины — только из мастерской; краска и украшения покупаются как раньше
+      if (['wheels', 'axle', 'engine', 'body'].includes(it.slot)) {
+        return toast(`<h3>Детали делают в мастерских</h3><p>${esc(it.title)} больше не продаётся: собери деталь в мастерской города — потом поставь её здесь.</p>`);
       }
       if (!it.unlocked) return toast(`<h3>${esc(it.title)}</h3><p>Эта деталь откроется в эпоху «${esc(it.era_name || '')}». Эпохи растут, когда ты проходишь блоки курса.</p>`);
       if (it.owned || !it.price) return act('car_equip', { p_code: it.code }, it.title);
