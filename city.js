@@ -705,7 +705,7 @@
     }
 
     // ---------- разметка: шапка, поле, панель построек ----------
-    el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
+    el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwView"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></g></svg>`
       + `<div class="cw-hud"><div class="cw-left"><div class="cw-top"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div></div><div class="cw-actions"><button type="button" class="cw-job" id="cwJobs" hidden>👷 Работа</button><button type="button" class="cw-job cw-contract" id="cwContracts" hidden>📜 Заказы</button><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
       + `<div class="cw-side"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button><button type="button" data-z="0" aria-label="Показать весь город" style="font-size:17px">⌂</button></div><div id="cwAct"></div><div class="cw-tip" id="cwTip" hidden></div></div>`
       + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div>`
@@ -738,7 +738,10 @@
       if (!(Number.isFinite(cam.x) && Number.isFinite(cam.y) && Number.isFinite(cam.s) && cam.s > 0)) fit();
       cam.s = Math.max(minS, Math.min(3.2, cam.s));
       cam.x = Math.max(-b.w, Math.min(b.w, cam.x)); cam.y = Math.max(b.top, Math.min(b.bot, cam.y));
-      svg.setAttribute('viewBox', `${f1(cam.x - W / 2 / cam.s)} ${f1(cam.y - Hh / 2 / cam.s)} ${f1(W / cam.s)} ${f1(Hh / cam.s)}`);
+      // камера — CSS-transform группы, а не viewBox: на телефоне так плавнее (SVG не пересобирается)
+      svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+      const view = $('cwView');
+      if (view) view.setAttribute('transform', `translate(${f1(W / 2 - cam.x * cam.s)} ${f1(Hh / 2 - cam.y * cam.s)}) scale(${cam.s})`);
       placeAct();
     }
     const toWorld = (cx, cy) => { const r = wrap.getBoundingClientRect(); return [cam.x + (cx - r.left - r.width / 2) / cam.s, cam.y + (cy - r.top - r.height / 2) / cam.s]; };

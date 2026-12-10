@@ -11,6 +11,8 @@
 // Создание — верстак и станок (деталь ставят на место), установка — машина на подъёмнике.
 (function () {
   const H = () => window.Hero;
+  const MOBILE = typeof matchMedia === 'function' && matchMedia('(max-width:600px)').matches;
+  const RATE = MOBILE ? 0.62 : 1;
   const QUAL = [null,
     { c: '#8c8c8c', n: 'Обычная' }, { c: '#4f8a4a', n: 'Хорошая' }, { c: '#3f6d8a', n: 'Редкая' },
     { c: '#7a4fa3', n: 'Отличная' }, { c: '#c9a227', n: 'Золотая' }];
@@ -214,6 +216,22 @@
 .p3d-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid rgba(58,35,19,.18);font-size:14px}
 .p3d-sum b{font:700 22px "Cormorant Garamond",Georgia,serif}
 .p3d-again{margin:0;font-size:12.5px;color:#6e4b2c;text-align:center}
+@media(max-width:600px){
+  .p3d{max-width:100%}
+  .p3d h3{font-size:21px}
+  .p3d-sub{font-size:12.5px;margin-bottom:6px}
+  .p3d canvas{height:220px;border-radius:10px}
+  .p3d-step{padding:8px 10px}
+  .p3d-head b{font-size:17px}
+  .p3d-what{font-size:12.5px;margin-bottom:6px}
+  .p3d-read b{font-size:26px;min-width:48px}
+  .p3d-meter{height:24px;margin-bottom:6px}
+  .p3d-ctl{gap:6px}
+  .p3d-bolt{width:48px;height:48px;font-size:18px}
+  .p3d-bolts{grid-template-columns:repeat(2,48px);gap:8px}
+  .p3d-tip{font-size:12.5px;min-height:16px}
+  .p3d-rep{font-size:11.5px}
+}
 `;
 
   // ================= три.js: сцена и детали =================
@@ -787,7 +805,7 @@
           el.tip.textContent = ok ? 'В допуске ✓' : (defs[0] ? defs[0].title : 'Мимо допуска');
           el.tip.className = 'p3d-tip' + (ok ? '' : ' bad');
           sc.spark(false);
-          setTimeout(() => resolve(res), 420);
+          setTimeout(() => resolve(res), MOBILE ? 200 : 420);
         };
         // отрисовка текущего значения без фиксации
         const live = (v) => { value = v; show(op, v, true); el.fill.style.width = (((v - op.from) / (op.to - op.from || 1)) * 100) + '%'; };
@@ -800,7 +818,7 @@
           const tick = () => {
             if (!on || complete) return;
             t0 += 1 / 60;
-            const k = Math.min(1, t0 / op.rate);
+            const k = Math.min(1, t0 / (op.rate * RATE));
             live(op.from + (op.to - op.from) * k); sc.spark(true);
             timer = requestAnimationFrame(tick);
           };
@@ -808,7 +826,7 @@
           const stop = () => {
             if (!on || complete) return;
             on = false; cancelAnimationFrame(timer); sc.spark(false);
-            commit(op.from + (op.to - op.from) * Math.min(1, t0 / op.rate));
+            commit(op.from + (op.to - op.from) * Math.min(1, t0 / (op.rate * RATE)));
           };
           btn.addEventListener('pointerup', stop); btn.addEventListener('pointerleave', stop); btn.addEventListener('pointercancel', stop);
           setLive0(op, value0);
@@ -856,7 +874,7 @@
             const tick = () => {
               if (!on || complete) return;
               t += 1 / 60;
-              const v = op.from + (op.to - op.from) * Math.min(1, t / op.rate);
+              const v = op.from + (op.to - op.from) * Math.min(1, t / (op.rate * RATE));
               live(v); sc.spark(true);
               timer = requestAnimationFrame(tick);
             };
@@ -864,7 +882,7 @@
             const stop = () => {
               if (!on || complete) return;
               on = false; cancelAnimationFrame(timer); sc.spark(false);
-              const v = op.from + (op.to - op.from) * Math.min(1, t / op.rate);
+              const v = op.from + (op.to - op.from) * Math.min(1, t / (op.rate * RATE));
               commit(v, orderOk ? [] : [op.defectOrder]);
             };
             btn.addEventListener('pointerup', stop); btn.addEventListener('pointerleave', stop); btn.addEventListener('pointercancel', stop);
