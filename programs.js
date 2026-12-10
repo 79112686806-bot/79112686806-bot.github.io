@@ -21,10 +21,43 @@
     return m ? `<b>${esc(m[1])}.</b> ${esc(m[2])}` : `<b>${esc(p.title)}</b>`;
   }
 
+  // выбранный формат участия: 3 встречи (9 500 ₽) или 1 встреча (3 500 ₽)
+  let programTariff = 'full';
+  try { const saved = localStorage.getItem('programTariff'); if (saved === 'light') programTariff = 'light'; } catch (e) {}
+  const priceText = (p) => programTariff === 'light' ? '3 500 ₽' : esc(p.price || '9 500 ₽');
+
   // Карточка программы в дереве: значок, название, цена, пометка «скоро».
   // Ссылка настоящая (поисковики и новая вкладка), обычный клик открывает окно программы.
   function programCard(p, i) {
-    return `<a class="course" href="${programPath(p)}" data-program="${esc(p.slug)}" onclick="return openProgram(event,'${esc(p.slug)}')"><span class="num">${String(i).padStart(2, '0')}</span><span class="icon">${iconHtml(p)}</span><h3>${titleHtml(p)}</h3><small>${esc(p.price)}</small>${isSoon(p) ? '<span class="psoon">скоро</span>' : ''}</a>`;
+    return `<a class="course" href="${programPath(p)}" data-program="${esc(p.slug)}" onclick="return openProgram(event,'${esc(p.slug)}')"><span class="num">${String(i).padStart(2, '0')}</span><span class="icon">${iconHtml(p)}</span><h3>${titleHtml(p)}</h3><small class="pprice" data-full="${esc(p.price || '9 500 ₽')}" data-light="3 500 ₽">${priceText(p)}</small>${isSoon(p) ? '<span class="psoon">скоро</span>' : ''}</a>`;
+  }
+
+  // Переключатель формата: обе цены видны сразу, карточки показывают выбранную.
+  function tariffSwitchHtml() {
+    return `<div class="ptariff" role="group" aria-label="Формат участия">
+  <span class="pt-lbl">Формат участия</span>
+  <button type="button" class="pt-opt${programTariff === 'full' ? ' on' : ''}" data-tariff="full">3 встречи · 9 500 ₽</button>
+  <button type="button" class="pt-opt${programTariff === 'light' ? ' on' : ''}" data-tariff="light">1 встреча · 3 500 ₽</button>
+</div>
+<p class="pt-note">Тариф выбирается один раз — после покупки нельзя будет доплатить и получить больше встреч.</p>`;
+  }
+
+  function syncTariff() {
+    document.querySelectorAll('.ptariff [data-tariff]').forEach((b) => b.classList.toggle('on', b.dataset.tariff === programTariff));
+    document.querySelectorAll('.pbranches .pprice').forEach((s) => { s.textContent = programTariff === 'light' ? s.dataset.light : s.dataset.full; });
+  }
+  if (typeof window !== 'undefined' && !window.programTariff) window.programTariff = programTariff;
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('.ptariff [data-tariff]');
+      if (!b) return;
+      programTariff = b.dataset.tariff;
+      try { localStorage.setItem('programTariff', programTariff); } catch (err) {}
+      window.programTariff = programTariff;
+      syncTariff();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncTariff);
+    else setTimeout(syncTariff, 0);
   }
 
   // Дерево: пробный курс → направления (знающий инженер) → стрелки → индивидуальный проект
@@ -43,6 +76,7 @@
       : '';
     return `<div class="ptree">${rootCard}<span class="pconn" aria-hidden="true"></span>
 <p class="pstage"><span aria-hidden="true">🎖</span> Знающий инженер — выберите направление</p>
+${tariffSwitchHtml()}
 <div class="pbranches">${branches.map((p, i) => `<div class="pbranch">${programCard(p, i + 1)}</div>`).join('')}</div>
 ${merge}
 ${projectCard}</div>`;
@@ -53,7 +87,7 @@ ${projectCard}</div>`;
     const project = isProject(p);
     const soon = isSoon(p);
     const pay = canPay(p)
-      ? `<button class="btn primary" onclick="${p.slug === 'intro' ? `startProgramSignup('${esc(p.slug)}')` : `chooseCourseTariff('${esc(p.slug)}')`}">${p.slug === 'intro' ? 'Оплатить пробное занятие' : 'Выбрать этот курс'}</button>`
+      ? `<button class="btn primary" onclick="startProgramSignup('${esc(p.slug)}')">${p.slug === 'intro' ? 'Оплатить пробное занятие' : 'Выбрать этот курс'}</button>`
       : '';
     const talk = project ? `<button class="btn primary" onclick="closeModal();openProjectForm()">Обсудить проект</button>` : '';
     const more = project ? 'Подробнее о проекте →' : 'Подробнее о программе курса →';
