@@ -457,6 +457,13 @@
 .city-wrap.racing>svg{cursor:default}.city-wrap.racing .ct-traffic{display:none}.cw-land[hidden]{display:none}.cw-land.on{background:#dff0d6;box-shadow:0 0 0 3px rgba(63,106,50,.35)}.cw-reset[hidden]{display:none}.cw-reset{pointer-events:auto;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:20px;border:1.5px dashed rgba(154,58,27,.55);background:rgba(255,248,230,.8);color:#9a3a1b;font:700 13px "PT Serif",Georgia,serif;cursor:pointer}.city-wrap.racing .cw-side,.city-wrap.racing #cwAct{display:none}
 .cw-board{position:absolute;left:10px;bottom:12px;z-index:4;display:grid;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(255,250,238,.94);border:1.5px solid rgba(74,44,20,.3);font-size:12.5px;min-width:150px;pointer-events:none}
 .cw-board div{display:flex;align-items:center;gap:6px}.cw-board i{width:10px;height:10px;border-radius:50%;border:1px solid #4a2c14;flex:none}.cw-board .me{font-weight:700}
+.cw-racepos{display:flex;align-items:baseline;gap:4px}
+.cw-racepos b{font:700 26px/1 "Cormorant Garamond",Georgia,serif;color:#9a3a1b}
+.cw-racepos span{font-size:11px;color:#6e4b2c}
+.cw-racepos em{font-style:normal;font-size:11px;font-weight:700;color:#6e4b2c;margin-left:4px}
+.cw-race-dots{display:flex;gap:4px}
+.cw-race-dots i{width:18px;height:18px;border-radius:50%;background:var(--c);color:#fff;font:700 9px/18px "PT Serif",Georgia,serif;text-align:center;font-style:normal;border:2px solid #fff8ea}
+.cw-race-dots i.me{border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.55)}
 .cw-count{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;font:700 92px/1 "Cormorant Garamond",Georgia,serif;color:#9a3a1b;text-shadow:0 3px 0 #fff6e6}
 .cw-count b{animation:cwCount .9s ease-out both}@keyframes cwCount{from{transform:scale(1.8);opacity:0}30%{opacity:1}to{transform:scale(1);opacity:.85}}
 .race-res{text-align:center}.race-res h3{font:700 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:4px 0}
@@ -524,7 +531,9 @@
   .cw-era{display:none}
   .cw-actions .cw-job,.cw-actions .cw-land,.cw-actions .cw-part,.cw-actions .cw-race,.cw-actions .cw-reset{padding:6px 10px;font-size:12px;border-radius:16px;box-shadow:0 2px 0 rgba(74,44,20,.18);white-space:nowrap}
   .cw-tip{font-size:11.5px;padding:6px 10px;max-width:calc(100% - 28px);bottom:10px;border-radius:14px;line-height:1.3}
-  .cw-board{left:auto;right:6px;top:196px;bottom:auto;min-width:0;font-size:11px;padding:6px 8px;max-width:160px}
+  .cw-board{left:50%;right:auto;top:auto;bottom:10px;transform:translateX(-50%);width:calc(100% - 20px);max-width:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;font-size:11px}
+  .city-wrap.racing ~ .city-tools,.city-wrap.racing ~ .cw-dock{display:none}
+  .city-wrap.racing .cw-tip{display:none}
   .cw-side{right:6px;top:46%;gap:6px}
   .cw-side button{width:34px;height:34px;font-size:19px}
   .city-tools{margin-top:6px;padding-top:4px}
@@ -829,9 +838,21 @@
       const T = (PX.x0 + PX.y0) * TH / 2 - 150, Bt = (PX.x1 + PX.y1) * TH / 2 + 70;
       const B = [L, T, Rr - L, Bt - T];
       const urls = [], my = ++drawN;
-      const html = layer(ground, B, urls) + groundLive
-        + Object.keys(rows).map(Number).sort((a, b) => a - b).map((d) => layer(rows[d], B, urls) + rowLive[d]).join('')
-        + `<g pointer-events="none">${layer(fog, B, urls)}</g>` + brd + partBub + bubbles;
+      const rowKeys = Object.keys(rows).map(Number).sort((a, b) => a - b);
+      const rowsHtml = rowKeys.map((d) => rows[d]).join('');
+      const liveHtml = rowKeys.map((d) => rowLive[d] || '').join('');
+      let html;
+      if (MOBILE && !racing) {
+        // телефон: весь неподвижный город — одна картинка; двигаем её transform'ом, без пересборки SVG
+        const one = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${B.join(' ')}" width="${B[2]}" height="${B[3]}">${ground}${rowsHtml}${fog}</svg>`;
+        const u = URL.createObjectURL(new Blob([one], { type: 'image/svg+xml' })); urls.push(u);
+        html = `<image href="${u}" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}" preserveAspectRatio="none" pointer-events="none"/>`
+          + groundLive + liveHtml + brd + partBub + bubbles;
+      } else {
+        html = layer(ground, B, urls) + groundLive
+          + rowKeys.map((d) => layer(rows[d], B, urls) + rowLive[d]).join('')
+          + `<g pointer-events="none">${layer(fog, B, urls)}</g>` + brd + partBub + bubbles;
+      }
       fresh = null;
       // картинки готовим заранее — город меняется без мигания
       Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); })).then(() => {
@@ -1524,7 +1545,15 @@
       const draw = (t) => {
         const pos = rs.map((q, i) => { const u = Math.min(1, t / dur[i]), [x, y, dx, dy] = L.at(u), n = Math.hypot(dx, dy) || 1, off = (i - 1.5) * 3.2; return { i, u, x: x - (dy / n) * off, y: y + (dx / n) * off - 2, dir: dx >= 0 ? 1 : -1 }; });
         cars.innerHTML = pos.slice().sort((a, b) => a.y - b.y).map((p) => `<g transform="translate(${f1(p.x)} ${f1(p.y)}) scale(1.45)">${Garage.iso(col[p.i], p.dir)}${rs[p.i].me ? '<path d="M-4-24h8l-4 6z" fill="#e3b341" stroke="#4a2c14" stroke-width="1"/>' : ''}</g>`).join('');
-        board.innerHTML = pos.slice().sort((a, b) => b.u - a.u || dur[a.i] - dur[b.i]).map((p, k) => `<div class="${rs[p.i].me ? 'me' : ''}"><span>${k + 1}.</span><i style="background:${col[p.i]}"></i>${esc(rs[p.i].me ? 'Ты' : rs[p.i].name)}${p.u >= 1 ? ' 🏁' : ''}</div>`).join('');
+        board.innerHTML = MOBILE
+          ? (() => {
+              const sorted = pos.slice().sort((a, b) => b.u - a.u || dur[a.i] - dur[b.i]);
+              const mine = sorted.find((p) => rs[p.i].me), place = sorted.indexOf(mine) + 1;
+              const gap = Math.max(0, (sorted[0].u - mine.u) * DUR / 1000);
+              return `<div class="cw-racepos"><b>${place}</b><span>из ${sorted.length}</span><em>${place === 1 ? 'впереди' : `+${gap.toFixed(1)} с`}</em></div>`
+                + `<div class="cw-race-dots">${sorted.map((p, k) => `<i class="${rs[p.i].me ? 'me' : ''}" style="--c:${col[p.i]}" title="${esc(rs[p.i].me ? 'Ты' : rs[p.i].name)}">${k + 1}</i>`).join('')}</div>`;
+            })()
+          : pos.slice().sort((a, b) => b.u - a.u || dur[a.i] - dur[b.i]).map((p, k) => `<div class="${rs[p.i].me ? 'me' : ''}"><span>${k + 1}.</span><i style="background:${col[p.i]}"></i>${esc(rs[p.i].me ? 'Ты' : rs[p.i].name)}${p.u >= 1 ? ' 🏁' : ''}</div>`).join('');
       };
       draw(0);
       const cnt = document.createElement('div'); cnt.className = 'cw-count'; wrap.append(cnt);
