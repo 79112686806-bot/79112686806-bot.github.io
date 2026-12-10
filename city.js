@@ -339,6 +339,23 @@
 .cw-side button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(74,44,20,.25)}
 .cw-land{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #5d8a48;background:#eef6e6;color:#2f5f2a;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(47,95,42,.25)}
 .cw-part{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #8a6d1f;background:#fff3cf;color:#6b4a17;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(138,109,31,.22)}
+.cw-job{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #3f6d8a;background:#eaf2f8;color:#2f4f66;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(47,79,102,.22)}
+.cw-job[hidden]{display:none}
+.cw-job b{font:700 16px/1 "Cormorant Garamond",Georgia,serif}
+.cj-list{display:grid;gap:8px;max-height:58vh;overflow:auto;margin:8px 0}
+.cj-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:9px;padding:8px 10px;border:1.5px solid rgba(74,44,20,.22);border-radius:10px;background:rgba(255,252,242,.95);text-align:left}
+.cj-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#fff3cf;border:1.5px solid rgba(138,109,31,.5);font-size:17px}
+.cj-nm b{display:block;font:700 16px/1.1 "Cormorant Garamond",Georgia,serif;color:#3a2313}
+.cj-nm small{display:block;font-size:12px;color:#6e4b2c;line-height:1.3}
+.cj-ctl{display:flex;align-items:center;gap:6px}
+.cj-ctl button{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(74,44,20,.35);background:#fffaf0;color:#3a2313;font:700 18px/1 "PT Serif",Georgia,serif;cursor:pointer}
+.cj-ctl button:disabled{opacity:.35;cursor:default}
+.cj-ctl b{min-width:34px;text-align:center;font:700 15px "PT Serif",Georgia,serif}
+.cj-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;font-size:13px;color:#6e4b2c;margin:0 0 4px}
+.cj-head b{font:700 22px "Cormorant Garamond",Georgia,serif;color:#3a2313}
+.cw-zone{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:rgba(63,109,138,.14);border:1px solid rgba(63,109,138,.45);color:#2f4f66;font:700 10.5px "PT Serif",Georgia,serif;vertical-align:1px}
+.cw-zone.home{background:rgba(63,106,50,.12);border-color:rgba(63,106,50,.4);color:#2f5f2a}
+.city-card .zn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:8px;background:rgba(63,109,138,.9);color:#fff;font:700 10px "PT Serif",Georgia,serif}
 .cw-part[hidden]{display:none}
 .pt-list{display:grid;gap:6px;margin:10px 0}
 .pt-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border:1px solid rgba(58,35,19,.22);border-radius:8px;background:rgba(255,248,230,.55);text-align:left}
@@ -476,6 +493,16 @@
     };
     const codeAt = (x, y) => (x === 0 && y === 0 ? 'hall' : occ[key(x, y)] ? occ[key(x, y)].c : null);
     const item = (c) => (S.items || []).find((i) => i.code === c) || { code: c, title: c, income: 0 };
+    const zoneOf = (code) => (item(code).zone || 'work');
+    // соседняя клетка нужного района (включая угол): промзона и дома не должны соприкасаться
+    const nearZone = (x, y, z) => {
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        if (!dx && !dy) continue;
+        const c = codeAt(x + dx, y + dy);
+        if (c && zoneOf(c) === z) return true;
+      }
+      return false;
+    };
     const inside = (x, y) => (hasPlots() ? plotOwned(plotOf(x), plotOf(y)) : Math.abs(x) <= S.radius && Math.abs(y) <= S.radius);
     // клетки, которые рисуем: все купленные участки + один участок тумана вокруг
     function cellExtent() {
@@ -523,7 +550,8 @@
     const roadOk = (x, y) => connected(x, y) || (roadNear(x, y) && !roadRooted());
     const NEEDS_ROAD = new Set(['house', 'sawmill', 'smithy', 'garden', 'well', 'stall', 'wheelshop', 'watermill', 'windmill', 'ferris', 'lab', 'fountain', 'leonardo', 'garage', 'solar', 'monument', 'fire']);
 
-    const income = (t) => { const it = item(t.c); return (it.income || 0) + (it.merge && near(t) ? it.merge : 0); };
+    const jobIncome = (t) => { const it = item(t.c), j = jobAt(t.x, t.y); return j && (it.jobs || 0) && !WORKSHOP.has(t.c) ? (j.workers || 0) : 0; };
+    const income = (t) => { const it = item(t.c); return (it.income || 0) + (it.merge && near(t) ? it.merge : 0) + jobIncome(t); };
     const built = (c) => (S.tiles || []).some((t) => t.c === c);
     const hasRoads = () => (S.tiles || []).some((t) => t.c === 'road' || t.c === 'bridge');
     // мастерские: куда можно нанять жителей и что они делают
@@ -532,7 +560,8 @@
     const jobAt = (x, y) => jobMap[key(x, y)];
     const jobFigs = (code, k) => {
       const j = jobMap[k];
-      if (!j || !WORKSHOP.has(code)) return '';
+      const slots = item(code).jobs ?? (WORKSHOP.has(code) ? 3 : 0);
+      if (!j || !slots) return '';
       const cols = ['#9a3a1b', '#3f6d8a', '#7a4f2a'];
       return Array.from({ length: Math.min(3, j.workers) }, (_, i) => person(-16 + i * 15, 12 + (i === 1 ? -3 : 0), cols[i % 3])).join('');
     };
@@ -549,12 +578,15 @@
       if (here === 'hill' && !from && !PAINT.has(code) && !roadOk(x, y)) return [false, 'На склоне строят у дороги — проложи дорогу рядом'];
       // дорога должна дотянуться: постройка работает только у живой дороги
       if (NEEDS_ROAD.has(code) && !from && !roadOk(x, y) && hasRoads()) return [false, 'Нет дороги — проложи её от сердца города'];
+      // промзона и дома не соприкасаются: между ними должна быть хотя бы одна клетка
+      if (it.zone === 'industry' && nearZone(x, y, 'home')) return [false, 'Промзона не ставится вплотную к домам — отступи клетку'];
+      if (it.zone === 'home' && nearZone(x, y, 'industry')) return [false, 'Дом не ставится вплотную к промзоне — отступи клетку'];
       return [true, ''];
     }
 
     // ---------- разметка: шапка, поле, панель построек ----------
     el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
-      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
+      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-job" id="cwJobs" hidden>👷 Работа</button><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
       + `<div class="cw-side"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button><button type="button" data-z="0" aria-label="Показать весь город" style="font-size:17px">⌂</button></div><div id="cwAct"></div><div class="cw-tip" id="cwTip" hidden></div></div>`
       + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div></div>`;
     const $ = (id) => el.querySelector('#' + id);
@@ -703,6 +735,13 @@
       const [sx, sy] = scr(mode.x, mode.y), [ok] = canPlace(mode.code, mode.x, mode.y, mode.from);
       const nb = (dx, dy) => codeAt(mode.x + dx, mode.y + dy);
       ghost.innerHTML = `<g class="ct-ghost${ok ? '' : ' bad'}" transform="translate(${sx} ${sy})"><path class="ct-mark" d="M-32 0L0 16L32 0L0-16z"/><g class="ct-art">${ART[mode.code](S.era, 0.3, nb)}</g></g>`;
+      // подсказка районов: красным обводим дома рядом с промзоной (или промзону рядом с домами)
+      const z = item(mode.code).zone;
+      if (z === 'industry' || z === 'home') {
+        const target = z === 'industry' ? 'home' : 'industry';
+        ghost.innerHTML += (S.tiles || []).filter((t) => zoneOf(t.c) === target && Math.abs(t.x - mode.x) <= 1 && Math.abs(t.y - mode.y) <= 1)
+          .map((t) => { const [gx, gy] = scr(t.x, t.y); return `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="22" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/>`; }).join('');
+      }
     }
     // ---------- «Первый вечер», а после него — цели города ----------
     const claimed = new Set(); let collectedOnce = false;
@@ -760,11 +799,25 @@
     }
     function drawHud() {
       const E = ERAS[S.era], nx = ERAS[S.era + 1];
-      const pop = (S.tiles || []).reduce((a, t) => a + (item(t.c).pop || 0) + (t.c === 'house' && near(t) ? 1 : 0), 0) + 4;
-      const busyWork = (S.jobs || []).reduce((a, j) => a + (j.workers || 0), 0);
+      const popCalc = (S.tiles || []).reduce((a, t) => a + (item(t.c).pop || 0) + (t.c === 'house' && near(t) ? 1 : 0), 0) + 4;
+      const pop = S.pop_total ?? popCalc;
+      const busyWork = S.jobs_used ?? (S.jobs || []).reduce((a, j) => a + (j.workers || 0), 0);
+      const free = S.pop_free ?? Math.max(0, pop - busyWork);
       $('cwEra').textContent = E.name;
-      $('cwPop').textContent = busyWork ? `${pop} · 👷 ${busyWork}` : pop;
-      $('cwPop').title = busyWork ? `Работают ${busyWork}, свободных ${pop - busyWork}` : `Свободных жителей ${pop}`;
+      $('cwPop').textContent = pop;
+      $('cwPop').title = `Жителей ${pop}: работают ${busyWork}, свободны ${free}. Нажми «Работа», чтобы распределить.`;
+      const popChip = $('cwPop').parentElement;
+      popChip.style.cursor = 'pointer';
+      popChip.onclick = () => openJobs();
+      const jb = $('cwJobs');
+      if (jb) {
+        const jt = S.jobs_total ?? (S.tiles || []).reduce((a, t) => a + (item(t.c).jobs ?? (WORKSHOP.has(t.c) ? 3 : 0)), 0);
+        jb.hidden = !jt;
+        jb.innerHTML = jt ? `👷 Работа <b>${busyWork}/${jt}</b>` : '👷 Работа';
+        jb.title = free ? `Свободных жителей: ${free}` : 'Все жители заняты';
+      }
+      const rb = $('cwRace');
+      if (rb) rb.title = S.prize_left === undefined ? 'Гонка по дорогам города: 6 / 3 / 1 ⚙ за место' : S.prize_left ? `Гонка: сегодня ещё ${S.prize_left} с наградой` : 'Гонка: награды на сегодня закончились — тренировка';
       $('cwGears').textContent = S.gears;
       const partTotal = (S.parts || []).reduce((a, p) => a + (p.qty || 0), 0);
       const pb = $('cwParts');
@@ -784,9 +837,12 @@
       const codes = CATS.find((c) => c[0] === cat)[2];
       $('cwCards').innerHTML = codes.map(item).filter((i) => i.title).map((i) => {
         const lock = !i.unlocked, gift = i.unlocked && i.free, has = i.once && built(i.code), poor = !gift && !has && i.price > S.gears;
-        const gain = i.code === 'house' ? `+${i.pop} ${plural(i.pop, 'житель', 'жителя', 'жителей')} · рядом с домом +1` : i.merge ? (i.income ? `+${i.income} ⚙ в день · рядом +${i.merge}` : `+${i.merge} ⚙ в день, если рядом такой же`)
+        const jobs = i.jobs ?? (WORK_KIND[i.code] ? 3 : 0);
+        const gain = i.code === 'house' ? `+${i.pop} ${plural(i.pop, 'житель', 'жителя', 'жителей')} · рядом с домом +1`
+          : jobs ? (WORK_KIND[i.code] ? `детали: ${WORK_KIND[i.code]} · 👷 ${jobs} ${plural(jobs, 'место', 'места', 'мест')}` : `+${i.income} ⚙ в день · 👷 ${jobs} ${plural(jobs, 'место', 'места', 'мест')}`)
+          : i.merge ? (i.income ? `+${i.income} ⚙ в день · рядом +${i.merge}` : `+${i.merge} ⚙ в день, если рядом такой же`)
           : i.income ? `+${i.income} ⚙ в день` : i.pop ? `+${i.pop} ${plural(i.pop, 'житель', 'жителя', 'жителей')}` : 'для красоты';
-        return `<button type="button" class="city-card${lock ? ' lock' : ''}${poor ? ' poor' : ''}${has ? ' has' : ''}${mode && mode.kind === 'build' && mode.code === i.code ? ' on' : ''}" data-code="${esc(i.code)}">${i.need && !lock ? `<span class="nd">${i.need === 'on_water' ? 'на реку' : 'у реки'}</span>` : ''}${i.once ? '<span class="one" title="Особое здание: в городе только одно">★ одно</span>' : ''}${thumb(i.code, S.era)}<b>${esc(i.title)}</b>`
+        return `<button type="button" class="city-card${lock ? ' lock' : ''}${poor ? ' poor' : ''}${has ? ' has' : ''}${mode && mode.kind === 'build' && mode.code === i.code ? ' on' : ''}" data-code="${esc(i.code)}">${i.need && !lock ? `<span class="nd">${i.need === 'on_water' ? 'на реку' : 'у реки'}</span>` : ''}${i.zone === 'industry' ? '<span class="zn">🏭 промзона</span>' : ''}${i.once ? '<span class="one" title="Особое здание: в городе только одно">★ одно</span>' : ''}${thumb(i.code, S.era)}<b>${esc(i.title)}</b>`
           + (lock ? `<span class="lk">🔒 ${i.lesson ? 'Откроется после темы «' + esc(i.lesson) + '»' : 'Откроется в эпохе «' + esc(ERAS[i.era].name) + '»'}</span>`
             : has ? '<span class="pr ok">✓ Уже в городе</span><small>нажми — покажем</small>'
             : `<span class="pr">${gift ? '<span class="gift">🎁 Подарок за тему</span>' : gear(15) + ' ' + i.price}</span><small>${gain}</small>`)
@@ -807,7 +863,9 @@
           const it = item(mode.code), t = occ[key(mode.x, mode.y)] || {}, g = grp[key(mode.x, mode.y)];
           const gi = (g && g.n > 1 ? (S.tiles || []).filter((q) => grp[key(q.x, q.y)] === g).reduce((a, q) => a + income(q), 0) : income(t)) + (g && BONUS.has(mode.code) ? lvBonus(g.n) : 0);
           const name = g && g.n > 1 ? `${lvName(mode.code, g.n)} · ${g.n} ${plural(g.n, 'клетка', 'клетки', 'клеток')}` : it.title;
-          box.innerHTML = `<div class="cw-act"><button type="button" class="name" tabindex="-1">${esc(name)}${gi ? ' · +' + gi + ' ⚙/день' : ''}</button>${WORKSHOP.has(mode.code) ? `<button type="button" data-a="workers">👷 ${(jobAt(mode.x, mode.y) || {}).workers || 0}/3</button>` : ''}${['water', 'bridge'].includes(mode.code) ? '' : '<button type="button" data-a="move">✥ Переставить</button>'}<button type="button" data-a="sell">Убрать${it.refund && !t.g ? ' +' + it.refund + ' ⚙' : ''}</button><button type="button" class="no" data-a="cancel" aria-label="Закрыть">✕</button></div>`;
+          const slots = it.jobs ?? (WORKSHOP.has(mode.code) ? 3 : 0), workers = (jobAt(mode.x, mode.y) || {}).workers || 0;
+          const zl = it.zone === 'industry' ? '<span class="cw-zone">🏭 промзона</span>' : it.zone === 'home' ? '<span class="cw-zone home">🏠 жилая</span>' : '';
+          box.innerHTML = `<div class="cw-act"><button type="button" class="name" tabindex="-1">${esc(name)}${zl}${gi ? ' · +' + gi + ' ⚙/день' : ''}</button>${slots ? `<button type="button" data-a="workers">👷 ${workers}/${slots}</button>` : ''}${['water', 'bridge'].includes(mode.code) ? '' : '<button type="button" data-a="move">✥ Переставить</button>'}<button type="button" data-a="sell">Убрать${it.refund && !t.g ? ' +' + it.refund + ' ⚙' : ''}</button><button type="button" class="no" data-a="cancel" aria-label="Закрыть">✕</button></div>`;
         } else box.innerHTML = `<div class="cw-act"><button type="button" class="no" data-a="cancel" aria-label="Отмена">✕</button><button type="button" class="ok" data-a="ok" aria-label="Построить здесь">✓</button></div>`;
       }
       const a = box.firstChild; a.style.left = f1(px) + 'px'; a.style.top = f1(Math.max(56, py)) + 'px';
@@ -844,7 +902,7 @@
       if (!it.free && it.price > S.gears) return poor(`${thumb(code, S.era)}<h3>${esc(it.title)}</h3><p>Нужно ${it.price} ⚙, а у тебя ${S.gears} — не хватает ${it.price - S.gears}. Заработай их прямо сейчас: победа в Мемо — до 14 ⚙, задачка — 2 ⚙.</p>`);
       if (mode && mode.kind === 'build' && mode.code === code) return cancel();
       if (PAINT.has(code)) { mode = { kind: 'build', code, paint: true }; tip(it.merge || code === 'house' ? `Нажимай на клетки рядом друг с другом — «${it.title}» срастётся и даст больше` : `Нажимай на зелёные клетки — «${it.title}» строится сразу`); }
-      else { const [x, y] = bestCell(code); mode = { kind: 'build', code, x, y }; tip(NEED[it.need] ? NEED[it.need] + '. Перетащи постройку или нажми на клетку, потом ✓' : 'Перетащи постройку или нажми на клетку, потом ✓'); }
+      else { const [x, y] = bestCell(code); mode = { kind: 'build', code, x, y }; const zt = it.zone === 'industry' ? ' Промзона: не ставь вплотную к домам — отступи клетку.' : ''; tip((NEED[it.need] ? NEED[it.need] + '. ' : '') + 'Перетащи постройку или нажми на клетку, потом ✓.' + zt); }
       redraw(); drawCards();
       if (matchMedia('(max-width:900px)').matches) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -1002,27 +1060,63 @@
       } catch (e) { finish({ pos: 70, timing: 70, score: 70, defects: [], ops: [] }); }
     }
 
-    // ---------- жители и мастерские ----------
+    // ---------- жители: мастерские и обычная работа ----------
     function openWorkers(x, y) {
-      const j = jobAt(x, y), w = j ? j.workers : 0;
-      const code = codeAt(x, y), kind = WORK_KIND[code] || 'детали';
-      const busy = (S.jobs || []).reduce((a, q) => a + (q.workers || 0), 0);
-      const free = Math.max(0, (S.pop_total ?? busy) - busy);
-      const o = H().overlay(`<div class="city-sheet"><h3>${esc(item(code).title)}</h3>` +
-        `<p>Здесь делают: <b>${esc(kind.toLowerCase())}</b>. Деталь — раз в 15 минут, даже когда город закрыт.</p>` +
-        `<p>Работают: <b>${w} из 3</b> · свободных жителей: <b>${free}</b></p>` +
-        (j && j.pending > 0
-          ? `<p class="pt-note">Готово ${j.pending} — забери над мастерской в городе.</p>`
-          : (j ? `<p class="pt-note">Следующая деталь — через ${Math.max(1, Math.ceil((j.ready_in || 0) / 60))} мин.</p>` : '')) +
-        `<p class="pt-note">Деталь собирают руками: у каждой свой техпроцесс с приборами. База — до ★4 (рабочие, эпоха, мастерство), дальше точность добавляет звезду, а каждая ошибка оставляет дефект и снижает ★.</p>` +
+      const code = codeAt(x, y), it = item(code), workshop = WORKSHOP.has(code);
+      const j = jobAt(x, y), w = j ? j.workers : 0, slots = it.jobs ?? (workshop ? 3 : 0);
+      const kind = WORK_KIND[code] || '';
+      const busy = S.jobs_used ?? (S.jobs || []).reduce((a, q) => a + (q.workers || 0), 0);
+      const free = S.pop_free ?? Math.max(0, (S.pop_total ?? busy) - busy);
+      const o = H().overlay(`<div class="city-sheet"><h3>${esc(it.title)}<span class="cw-zone${it.zone === 'home' ? ' home' : ''}">${it.zone === 'industry' ? '🏭 промзона' : it.zone === 'home' ? '🏠 жилая' : '🏘 работа'}</span></h3>` +
+        (workshop
+          ? `<p>Здесь делают: <b>${esc(kind.toLowerCase())}</b>. Деталь — раз в 15 минут, даже когда город закрыт.</p>`
+          : `<p>Здесь работают жители: каждый приносит <b>+1 ⚙ в день</b>. Сейчас: <b>+${w} ⚙/день</b>.</p>`) +
+        `<p>Работают: <b>${w} из ${slots}</b> · свободных жителей: <b>${free}</b></p>` +
+        (workshop
+          ? (j && j.pending > 0 ? `<p class="pt-note">Готово ${j.pending} — забери над мастерской в городе.</p>`
+            : (j ? `<p class="pt-note">Следующая деталь — через ${Math.max(1, Math.ceil((j.ready_in || 0) / 60))} мин.</p>` : ''))
+          : `<p class="pt-note">Обычная работа не мешает мастерским: одни жители делают детали, другие — приносят монеты.</p>`) +
+        (workshop ? `<p class="pt-note">Деталь собирают руками: у каждой свой техпроцесс с приборами. База — до ★4 (рабочие, эпоха, мастерство), дальше точность добавляет звезду, а каждая ошибка оставляет дефект и снижает ★.</p>` : '') +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="-1" ${w <= 0 ? 'disabled' : ''}>−</button>` +
-        `<button type="button" class="hero-b main" data-w="1" ${w >= 3 || free <= 0 ? 'disabled' : ''}>+</button></div>` +
+        `<button type="button" class="hero-b main" data-w="1" ${w >= slots || free <= 0 ? 'disabled' : ''}>+</button></div>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="0">Готово</button></div></div>`);
       o.box.addEventListener('click', async (e) => {
         const b = e.target.closest('[data-w]'); if (!b) return;
         const dw = +b.dataset.w; o.close();
         if (!dw) return;
-        if (await act('city_assign', { p_x: x, p_y: y, p_workers: Math.max(0, Math.min(3, w + dw)) })) openWorkers(x, y);
+        if (await act('city_assign', { p_x: x, p_y: y, p_workers: Math.max(0, Math.min(slots, w + dw)) })) openWorkers(x, y);
+      });
+    }
+    const JOB_ICON = { field: '🌾', stall: '🏪', garden: '🌿', ferris: '🎡', watermill: '💧', windmill: '🌬', solar: '☀️', lab: '🔭', leonardo: '🛠' };
+    // все рабочие места города: распределить жителей и увидеть доход
+    function openJobs() {
+      const cells = (S.tiles || []).filter((t) => (item(t.c).jobs ?? (WORKSHOP.has(t.c) ? 3 : 0)) > 0);
+      const busy = S.jobs_used ?? (S.jobs || []).reduce((a, q) => a + (q.workers || 0), 0);
+      const free = S.pop_free ?? Math.max(0, (S.pop_total ?? busy) - busy);
+      const rows = cells.sort((a, b) => (zoneOf(b.c) === 'industry') - (zoneOf(a.c) === 'industry') || a.y - b.y || a.x - b.x).map((t) => {
+        const it = item(t.c), j = jobAt(t.x, t.y), w = j ? j.workers : 0, slots = it.jobs ?? (WORKSHOP.has(t.c) ? 3 : 0);
+        const workshop = WORKSHOP.has(t.c), kind = WORK_KIND[t.c];
+        const ikind = (j && j.kind) || { wheelshop: 'wheels', smithy: 'axle', garage: 'engine', sawmill: 'body' }[t.c];
+        const sub = workshop
+          ? `Мастерская · делает ${esc((kind || 'детали').toLowerCase())} · ${j && j.pending ? `готово ${j.pending}` : 'деталь раз в 15 минут'}`
+          : `Обычная работа · +${w} ⚙ в день`;
+        return `<div class="cj-row"><span class="cj-ic">${workshop ? partIcon(ikind, (j && j.quality) || 1, 24) : (JOB_ICON[t.c] || '🏘')}</span>` +
+          `<span class="cj-nm"><b>${esc(it.title)}</b><small>${sub}</small></span>` +
+          `<span class="cj-ctl"><button type="button" data-j="${t.x}:${t.y}:-1" ${w <= 0 ? 'disabled' : ''}>−</button><b>${w}/${slots}</b><button type="button" data-j="${t.x}:${t.y}:1" ${w >= slots || free <= 0 ? 'disabled' : ''}>+</button></span></div>`;
+      }).join('');
+      const o = H().overlay(`<div class="city-sheet" style="text-align:left"><h3>Работа в городе</h3>` +
+        `<div class="cj-head"><span>Жителей: <b>${S.pop_total ?? 0}</b> · свободны: <b>${free}</b> · заняты: <b>${busy}</b></span></div>` +
+        (cells.length ? `<div class="cj-list">${rows}</div>` : '<p class="pt-note">Пока негде работать. Построй <b>поле</b> или <b>рынок</b> (обычная работа) или мастерскую (детали) — жители придут сами.</p>') +
+        `<p class="pt-note">Обычная работа приносит <b>+1 ⚙ в день</b> за жителя и складывается в доход города. В мастерских жители делают детали для машины.</p>` +
+        `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Готово</button></div></div>`);
+      o.box.querySelector('.hero-b.main').onclick = o.close;
+      o.box.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-j]'); if (!b) return;
+        const [x, y, d] = b.dataset.j.split(':').map(Number);
+        const t = occ[key(x, y)]; if (!t) return;
+        const slots = item(t.c).jobs || 0, w = (jobAt(x, y) || {}).workers || 0;
+        o.close();
+        if (await act('city_assign', { p_x: x, p_y: y, p_workers: Math.max(0, Math.min(slots, w + d)) })) openJobs();
       });
     }
     function openParts() {
@@ -1104,6 +1198,22 @@
       return { at };
     }
     const KIND = { me: 'это ты', player: 'машина игрока', bot: 'тренировочная' };
+    // перед гонкой — короткая сводка: трасса, соперники, награда и как стать быстрее
+    function raceMenu() {
+      if (racing || busy) return;
+      const roads = (S.tiles || []).filter((t) => isRoad(t.x, t.y)).length;
+      const ring = roads < 4;
+      const deg = (t) => SIDES.filter(([dx, dy]) => isRoad(t.x + dx, t.y + dy)).length;
+      const turns = ring ? 4 : (S.tiles || []).filter((t) => isRoad(t.x, t.y) && deg(t) !== 2).length;
+      const prize = S.prize_left;
+      const o = H().overlay(`<div class="city-sheet" style="text-align:left"><h3>🏁 Гонка по городу</h3>` +
+        `<p>${ring ? 'Пока нет дороги из четырёх клеток — машины едут по кольцу вокруг города. Проложи улицы, и трасса пойдёт по ним.' : `Трасса — по твоим улицам: <b>${roads}</b> ${plural(roads, 'клетка', 'клетки', 'клеток')} дороги${turns ? `, <b>${turns}</b> ${plural(turns, 'поворот', 'поворота', 'поворотов')}` : ''}. Туда и обратно.`}</p>` +
+        `<p>Соперники: три машины, подобранные по силе твоей. Время считает сервер, поэтому гонка честная.</p>` +
+        `<p>Награда за место: <b>6 · 3 · 1 ⚙</b>. ${prize === undefined ? 'Первые 5 гонок в день — с наградой.' : prize ? `Сегодня осталось <b>${prize}</b> ${plural(prize, 'гонка', 'гонки', 'гонок')} с наградой.` : 'Награды на сегодня закончились — это тренировка.'}</p>` +
+        `<p class="pt-note">Быстрее едут: мощный двигатель на прямых, сцепление колёс в поворотах, обтекаемый кузов и лёгкая машина. Детали выше ★ — в мастерской города.</p>` +
+        `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main" data-r="go">Поехали!</button>${onGarage ? '<button type="button" class="hero-b" data-r="garage">🔧 В гараж</button>' : ''}<button type="button" class="hero-b" data-r="">Позже</button></div></div>`);
+      o.box.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; o.close(); if (b.dataset.r === 'go') race(); if (b.dataset.r === 'garage' && onGarage) onGarage(); });
+    }
     async function race() {
       if (racing || busy) return;
       const btn = $('cwRace'); btn.disabled = true;
@@ -1129,7 +1239,9 @@
       const t0 = performance.now(), end = Math.max(...dur) + 500;
       await new Promise((ok) => { const step = (now) => { const t = now - t0; draw(t); if (t < end && el.isConnected) requestAnimationFrame(step); else ok(); }; requestAnimationFrame(step); });
       board.remove(); cars.innerHTML = ''; wrap.classList.remove('racing'); racing = false; btn.disabled = false; tip('');
-      S.gears = R.balance ?? S.gears; drawHud(); drawCards(); onChange && onChange();
+      S.gears = R.balance ?? S.gears;
+      try { await load(); } catch (e) { /* остаёмся с тем, что есть */ }
+      drawHud(); drawCards(); onChange && onChange();
       if (!el.isConnected) return;
       const me = rs.find((q) => q.me), win = rs[0];
       const why = R.place === 1 ? 'Твоя машина быстрее всех на этой трассе!' : (() => {
@@ -1211,9 +1323,10 @@
       const z = e.target.closest('[data-z]');
       if (z) { if (z.dataset.z === '0') fit(), applyCam(); else zoomAt(z.dataset.z === '1' ? 1.3 : 1 / 1.3); return; }
       if (e.target.closest('#cwLand')) return startPlot();
+      if (e.target.closest('#cwJobs')) return openJobs();
       if (e.target.closest('#cwParts')) return openParts();
       if (e.target.closest('#cwReset')) return resetCity();
-      if (e.target.closest('#cwRace')) return race();
+      if (e.target.closest('#cwRace')) return raceMenu();
       if (e.target.closest('#cwGarage')) return onGarage();
       const a = e.target.closest('[data-a]'); if (!a) return;
       if (a.dataset.a === 'ok') return confirm();

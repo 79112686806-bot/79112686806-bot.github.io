@@ -377,13 +377,14 @@
       const q = qOf(kind), info = inst(kind), defs = defectsOf(kind);
       const inv = invOf(kind), have = inv.reduce((a, i) => a + i.qty, 0);
       const qc = q ? QUAL[q].c : '#8c8c8c';
+      const next = q < 5 ? item(codeFor(kind, Math.max(1, q + 1))) : null;
       return `<section class="gr-slot"><div class="gr-slot-h">${partIcon(kind, q || 1, 34)}` +
         `<span class="gr-slot-t"><b>${name}</b><small>${esc(partTitle(kind))}</small></span>` +
         `<span class="gr-slot-q" style="--q:${qc}">${q ? `${stars(q)}<small>${QUAL[q].n}</small>` : '—<small>стоковая</small>'}</span></div>` +
         `<div class="gr-slot-state"><span>${q ? (info && info.score ? `Точность установки ${info.score}%` : 'Установлено') : 'Стоковая деталь'}</span>` +
         `${defs.length ? `<span class="gr-bad">${plural(defs.length, 'дефект', 'дефекта', 'дефектов')} — работает хуже</span>` : q ? '<span class="gr-ok">дефектов нет</span>' : ''}` +
         `<span>влияет: ${KIND_STAT[kind]}</span></div>` +
-        `<div class="gr-up">${UP[kind]}</div>` +
+        `<div class="gr-up">${UP[kind]}${next ? ` · следующая ступень: <b>${esc(next.title)}</b>` : ' · это максимум'}</div>` +
         (defs.length ? `<div class="gr-defs">${defs.map((d) => `<span class="gr-def" title="${esc(d.text || '')}">${esc(d.title || d.code || 'дефект')}</span>`).join('')}</div>` : '') +
         `<div class="gr-slot-actions">` +
         `<button type="button" class="main" data-install="${kind}" ${have ? '' : 'disabled'}>Поставить деталь${have ? ` · ${have}` : ''}</button>` +
