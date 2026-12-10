@@ -647,6 +647,7 @@
       if (!hasPlots()) { const R = S.radius + 1; return { x0: -R, x1: R, y0: -R, y1: R }; }
       let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
       for (const p of S.plots) { const r = plotRect(p); x0 = Math.min(x0, r.x0); x1 = Math.max(x1, r.x1); y0 = Math.min(y0, r.y0); y1 = Math.max(y1, r.y1); }
+      if (MOBILE) return { x0: x0 - 1, x1: x1 + 1, y0: y0 - 1, y1: y1 + 1 };
       return { x0: x0 - 3, x1: x1 + 3, y0: y0 - 3, y1: y1 + 3 };
     }
     // группы одинаковых соседей (поле, лес, парк, квартал): клетка → { id, n, front }
@@ -804,6 +805,7 @@
         const [sx, sy] = scr(x, y), rr = rnd(x * 73856093 ^ y * 19349663), d = x + y;
         rows[d] ??= ''; rowLive[d] ??= '';
         if (!inside(x, y)) {
+          if (MOBILE) continue;
           // чужая земля: темнее и в тумане — своя видна сразу
           ground += `<g transform="translate(${sx} ${sy})">${flat(1, E.wild, ' stroke-width=".5" opacity=".85"')}${flat(1, '#3a2b12', ' opacity=".12" stroke="none"')}</g>`;
           if (rr() > 0.52) rows[d] += `<g transform="translate(${sx + Math.round(rr() * 10 - 5)} ${sy})" opacity=".8">${ART.tree(era, rr())}</g>`;
@@ -1006,6 +1008,10 @@
         : nx ? `⏳<span>Новая эпоха — <b>${esc(nx.name)}</b>: ${S.next_hint ? 'пройди ' + esc(S.next_hint) : 'пройди следующий блок курса'}. Город вырастет и перестроится.</span>${S.next_total ? `<span class="bar" style="--p:${Math.round((100 * S.next_done) / S.next_total)}%"><i></i></span>` : ''}` : '🏆<span>Ты построил <b>город будущего</b>! Украшай его дальше.</span>';
     }
     function drawCards() {
+      if (MOBILE) {
+        const city = el.querySelector('.city');
+        if (!city || !city.classList.contains('build-open')) { const c = $('cwCards'); if (c) c.innerHTML = ''; return; }
+      }
       el.querySelectorAll('#cwTabs button').forEach((b) => b.classList.toggle('on', b.dataset.cat === cat));
       const codes = CATS.find((c) => c[0] === cat)[2];
       $('cwCards').innerHTML = codes.map(item).filter((i) => i.title).map((i) => {
@@ -1072,6 +1078,7 @@
       if (city) city.classList.remove('build-open');
       const b = el.querySelector('[data-m="build"]');
       if (b) { b.classList.remove('on'); const t = b.querySelector('span'); if (t) t.textContent = 'Строить'; }
+      const cards = el.querySelector('#cwCards'); if (cards) cards.innerHTML = '';
     }
     function startBuild(code) {
       if (racing) return;
@@ -1697,7 +1704,7 @@
         const city = el.querySelector('.city');
         const open = city && !city.classList.contains('build-open');
         if (open) {
-          cat = 'home'; drawCards(); city.classList.add('build-open'); b.classList.add('on');
+          cat = 'home'; city.classList.add('build-open'); drawCards(); b.classList.add('on');
           const t = b.querySelector('span'); if (t) t.textContent = 'Скрыть';
           tip('Выбери постройку внизу и поставь её на карту.');
           setTimeout(() => tip(''), 2800);
