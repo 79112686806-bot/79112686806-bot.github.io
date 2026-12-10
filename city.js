@@ -324,6 +324,7 @@
 .city-next .bar{flex:0 0 120px;height:8px;border-radius:4px;background:rgba(74,44,20,.14);overflow:hidden}.city-next .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#e0661b);width:var(--p)}
 .city-wrap{position:relative;contain:layout paint;isolation:isolate;height:min(64vh,620px);min-height:360px;border:1.5px solid var(--line,rgba(74,44,20,.3));border-bottom-width:4px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#fbf1dc 0,#ead8b0 75%);touch-action:none;user-select:none;-webkit-user-select:none}
 .city-wrap>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;will-change:transform;contain:strict}
+.city-wrap>svg #cwView{will-change:transform}
 .city-card .ct-th *{animation:none!important}
 .city-wrap.panning>svg{cursor:grabbing}
 .city-wrap.panning svg *,.city-wrap.off svg *{animation-play-state:paused!important}
@@ -576,6 +577,7 @@
   async function open(el, { sb, onChange, onEarn, guest, onGarage }) {
     style();
     let S = null, mode = null, cat = 'home', fresh = null, cam = null, busy = false, touched = false, racing = false;
+    let wrapW = 0, wrapH = 0;
     let ecoProbe = null;   // есть ли миграция 86: бюджет и заказы
     const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message || 'Ошибка'); return data; };
     const load = async () => {
@@ -742,7 +744,7 @@
       cam = { x: 0, y: (b.top + b.bot) / 2 + 10, s };
     }
     function applyCam() {
-      const W = wrap.clientWidth, Hh = wrap.clientHeight, b = bounds(), minS = Math.min(W / (2 * b.w), Hh / (b.bot - b.top)) * 0.8;
+      const W = wrapW || wrap.clientWidth, Hh = wrapH || wrap.clientHeight, b = bounds(), minS = Math.min(W / (2 * b.w), Hh / (b.bot - b.top)) * 0.8;
       if (!W || !Hh) return;
       if (!(Number.isFinite(cam.x) && Number.isFinite(cam.y) && Number.isFinite(cam.s) && cam.s > 0)) fit();
       cam.s = Math.max(minS, Math.min(3.2, cam.s));
@@ -787,7 +789,7 @@
       const era = S.era, E = ERAS[era], cells = [], PX = cellExtent();
       for (let y = PX.y0; y <= PX.y1; y++) for (let x = PX.x0; x <= PX.x1; x++) cells.push([x, y]);
       cells.sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || a[0] - b[0]);
-      let ground = '', groundLive = '', fog = '', bubbles = '', brd = '', budget = LIFE_MAX;
+      let ground = '', groundLive = '', fog = '', bubbles = '', brd = '', budget = MOBILE ? 0 : LIFE_MAX;
       const take = () => budget-- > 0;
       const rows = {}, rowLive = {};
       const okMark = mode && (mode.kind === 'build' || mode.kind === 'move') ? mode.code : null;
@@ -798,7 +800,7 @@
           // чужая земля: темнее и в тумане — своя видна сразу
           ground += `<g transform="translate(${sx} ${sy})">${flat(1, E.wild, ' stroke-width=".5" opacity=".85"')}${flat(1, '#3a2b12', ' opacity=".12" stroke="none"')}</g>`;
           if (rr() > 0.52) rows[d] += `<g transform="translate(${sx + Math.round(rr() * 10 - 5)} ${sy})" opacity=".8">${ART.tree(era, rr())}</g>`;
-          fog += `<ellipse cx="${sx}" cy="${sy - 6}" rx="42" ry="21" fill="#f5ead2" opacity=".66"/>`;
+          if (!MOBILE) fog += `<ellipse cx="${sx}" cy="${sy - 6}" rx="42" ry="21" fill="#f5ead2" opacity=".66"/>`;
           continue;
         }
         const code = codeAt(x, y), nb = (dx, dy) => codeAt(x + dx, y + dy);
@@ -808,7 +810,7 @@
         if (code === 'hill') ground += `<g transform="translate(${sx} ${sy})" opacity=".9">${ART.hill(era, rr())}</g>`;
         if (!code || !ART[code] || code === 'hill') continue;
         const k = key(x, y), sel = mode && mode.kind === 'sel' && mode.x === x && mode.y === y, hide = mode && mode.kind === 'move' && mode.from.x === x && mode.from.y === y;
-        const g = `<g class="ct-b${fresh === k ? ' new' : ''}${sel ? ' sel' : ''}${hide ? ' hide' : ''}" data-x="${x}" data-y="${y}" transform="translate(${sx} ${sy})"><g class="ct-in">${ART[code](era, rr(), nb, grp[k] && { n: grp[k].n, front: grp[k].front === k })}${jobFigs(code, k)}${grp[k] ? life(code, era, lvl(grp[k].n), SIDES.filter(([dx, dy]) => nb(dx, dy) === code), grp[k].front === k, rr, take, nb) : ''}</g>${code === 'house' || code === 'hall' ? walkers(code === 'hall' ? 2 : 1, rr) : ''}${fresh === k ? `<g class="ct-puff">${[[-20, -4], [20, -4], [-12, 8], [14, 8]].map(([dx, dy]) => `<circle r="5" style="--x:${dx}px;--y:${dy}px"/>`).join('')}</g>` : ''}</g>`;
+        const g = `<g class="ct-b${fresh === k ? ' new' : ''}${sel ? ' sel' : ''}${hide ? ' hide' : ''}" data-x="${x}" data-y="${y}" transform="translate(${sx} ${sy})"><g class="ct-in">${ART[code](era, rr(), nb, grp[k] && { n: grp[k].n, front: grp[k].front === k })}${jobFigs(code, k)}${!MOBILE && grp[k] ? life(code, era, lvl(grp[k].n), SIDES.filter(([dx, dy]) => nb(dx, dy) === code), grp[k].front === k, rr, take, nb) : ''}</g>${!MOBILE && (code === 'house' || code === 'hall') ? walkers(code === 'hall' ? 2 : 1, rr) : ''}${fresh === k ? `<g class="ct-puff">${[[-20, -4], [20, -4], [-12, 8], [14, 8]].map(([dx, dy]) => `<circle r="5" style="--x:${dx}px;--y:${dy}px"/>`).join('')}</g>` : ''}</g>`;
         const live = sel || hide || fresh === k;
         if (FLAT.has(code)) { if (live) groundLive += g; else ground += g; } else if (live) rowLive[d] += g; else rows[d] += g;
         if (S.ready > 0 && occ[k] && income(occ[k])) bubbles += `<g class="ct-bub" data-bub="1" transform="translate(${sx} ${sy - 62})"><g>${coin}<path d="M0 11l-4 6h8z" fill="#e3b341" stroke="${INK}" stroke-width="1.2"/></g></g>`;
@@ -839,15 +841,11 @@
       const B = [L, T, Rr - L, Bt - T];
       const urls = [], my = ++drawN;
       const rowKeys = Object.keys(rows).map(Number).sort((a, b) => a - b);
-      const rowsHtml = rowKeys.map((d) => rows[d]).join('');
-      const liveHtml = rowKeys.map((d) => rowLive[d] || '').join('');
       let html;
-      if (MOBILE && !racing) {
-        // телефон: весь неподвижный город — одна картинка; двигаем её transform'ом, без пересборки SVG
-        const one = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${B.join(' ')}" width="${B[2]}" height="${B[3]}">${ground}${rowsHtml}${fog}</svg>`;
-        const u = URL.createObjectURL(new Blob([one], { type: 'image/svg+xml' })); urls.push(u);
-        html = `<image href="${u}" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}" preserveAspectRatio="none" pointer-events="none"/>`
-          + groundLive + liveHtml + brd + partBub + bubbles;
+      if (MOBILE) {
+        // телефон: все неподвижные ряды — через layer(), одной валидной SVG-картинкой
+        const body = ground + rowKeys.map((d) => rows[d]).join('');
+        html = layer(body, B, urls) + groundLive + rowKeys.map((d) => rowLive[d]).join('') + brd + partBub + bubbles;
       } else {
         html = layer(ground, B, urls) + groundLive
           + rowKeys.map((d) => layer(rows[d], B, urls) + rowLive[d]).join('')
@@ -1682,7 +1680,7 @@
     // пока ребёнок сам не двигал карту — город целиком по размеру окна (и после поворота телефона)
     // город за экраном — анимации спят
     new IntersectionObserver((es) => wrap.classList.toggle('off', !es[0].isIntersecting)).observe(wrap);
-    new ResizeObserver(() => { if (!wrap.clientWidth) return; if (!touched) fit(); applyCam(); }).observe(wrap);
+    new ResizeObserver(() => { wrapW = wrap.clientWidth; wrapH = wrap.clientHeight; if (!wrapW) return; if (!touched) fit(); applyCam(); }).observe(wrap);
 
     fit(); applyCam(); redraw(); drawCards();
     // отладочная ручка: посмотреть состояние и перерисовать (используется в проверках, не в интерфейсе)
