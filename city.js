@@ -324,6 +324,7 @@
 .city-next .bar{flex:0 0 120px;height:8px;border-radius:4px;background:rgba(74,44,20,.14);overflow:hidden}.city-next .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#e0661b);width:var(--p)}
 .city-wrap{position:relative;contain:layout paint;isolation:isolate;height:min(64vh,620px);min-height:360px;border:1.5px solid var(--line,rgba(74,44,20,.3));border-bottom-width:4px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#fbf1dc 0,#ead8b0 75%);touch-action:none;user-select:none;-webkit-user-select:none}
 .city-wrap>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;will-change:transform;contain:strict}
+
 .city-wrap>svg #cwView{will-change:transform}
 .city-card .ct-th *{animation:none!important}
 .city-wrap.panning>svg{cursor:grabbing}
@@ -541,7 +542,9 @@
   .city-wrap.racing .cw-tip{display:none}
   .cw-side{right:6px;top:46%;gap:6px}
   .cw-side button{width:34px;height:34px;font-size:19px}
-  .city-tools{margin-top:6px;padding-top:4px}
+  .city-tools{display:none;margin-top:6px;padding-top:4px}
+  .city.build-open .city-tools{display:block}
+  .cw-dock button.on{background:rgba(201,162,39,.18);color:#ffd98a}
   .city-tabs{gap:5px;padding-bottom:2px;scrollbar-width:none}
   .city-tabs::-webkit-scrollbar{display:none}
   .city-tabs button{padding:6px 11px;font-size:13px}
@@ -1064,8 +1067,15 @@
         if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) === d && canPlace(code, x, y)[0]) best = [x, y];
       return best || [cx, cy];
     }
+    function closeBuildSheet() {
+      const city = el.querySelector('.city');
+      if (city) city.classList.remove('build-open');
+      const b = el.querySelector('[data-m="build"]');
+      if (b) { b.classList.remove('on'); const t = b.querySelector('span'); if (t) t.textContent = 'Строить'; }
+    }
     function startBuild(code) {
       if (racing) return;
+      closeBuildSheet();
       const it = item(code);
       if (!it.unlocked) return;
       if (it.once && built(code)) { const t = S.tiles.find((q) => q.c === code); mode = { kind: 'sel', x: t.x, y: t.y, code }; tip('Особое здание — в городе может быть только одно. Его можно переставить.'); redraw(); drawCards(); return; }
@@ -1683,7 +1693,16 @@
     if (dock) dock.addEventListener('click', (e) => {
       const b = e.target.closest('[data-m]'); if (!b) return;
       const what = b.dataset.m;
-      if (what === 'build') { cat = 'home'; drawCards(); tip('Выбери постройку внизу — и поставь её на карту.'); setTimeout(() => tip(''), 2600); }
+      if (what === 'build') {
+        const city = el.querySelector('.city');
+        const open = city && !city.classList.contains('build-open');
+        if (open) {
+          cat = 'home'; drawCards(); city.classList.add('build-open'); b.classList.add('on');
+          const t = b.querySelector('span'); if (t) t.textContent = 'Скрыть';
+          tip('Выбери постройку внизу и поставь её на карту.');
+          setTimeout(() => tip(''), 2800);
+        } else { closeBuildSheet(); tip(''); }
+      }
       else if (what === 'city') openCity('work');
       else if (what === 'parts') openParts();
       else if (what === 'garage') onGarage && onGarage();
