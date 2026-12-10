@@ -948,32 +948,58 @@
       s.onload = ok; s.onerror = no;
       document.head.append(s);
     }));
+    const isMissing = (e) => /PGRST202|Could not find the function|schema cache/i.test(String((e && e.message) || e));
+    // приёмка: что показали приборы и какие дефекты остались
+    function partAcceptance(r, res, after) {
+      const name = PART_NAME[res.kind] || 'Деталь';
+      const fv = (v, step) => { const d = !step || step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3; return Number(v).toFixed(d).replace('.', ','); };
+      const rows = ((r.ops) || []).map((o) => `<tr><td>${esc(o.title)}</td><td>${esc(fv(o.value, o.step))} ${esc(o.unit || '')}</td><td>${esc(o.tol || '')}</td><td class="${o.ok ? 'ok' : 'bad'}">${o.ok ? '✓' : '✗'}</td></tr>`).join('');
+      const defs = (res.defects && res.defects.length ? res.defects : r.defects) || [];
+      const q = res.quality || r.quality || 1;
+      const o = H().overlay(`<div class="city-sheet"><h3>${esc(name)} · собрана</h3>` +
+        (rows ? `<table class="p3d-rep"><tr><th>Операция</th><th>Замер</th><th>Допуск</th><th></th></tr>${rows}</table>` : '') +
+        (defs.length ? `<ul class="p3d-defects">${defs.map((d) => `<li><b>${esc(d.title || '')}.</b> ${esc(d.text || '')}</li>`).join('')}</ul>` : '<p class="gr-slot-state gr-ok">Все замеры в допуске — дефектов нет.</p>') +
+        `<p><b>${partStars(q)}</b> ${(PART_QUAL[q] || {}).n || ''}${res.base ? ` · база ★${res.base}, точность ${res.skill != null ? res.skill : ''}%` : ''}</p>` +
+        `<p class="pt-note">${defs.length ? 'Дефекты снизили качество — деталь будет слабее. В гараже её можно переделать.' : 'Деталь уйдёт на склад — потом поставь её на машину в гараже.'}</p>` +
+        (!res.base && defs.length ? '<p class="pt-note" style="color:#a65435"><b>В базе старая версия сборки</b> — дефекты показаны, но качество не уменьшили. Примените <b>20261210000083_workshop_process.sql</b> в Supabase.</p>' : '') +
+        `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Готово</button></div></div>`);
+      o.box.querySelector('.hero-b').onclick = () => { o.close(); if (after) setTimeout(after, 250); };
+    }
     async function collectPart(x, y) {
       if (busy) return;
       const j = jobAt(x, y);
       if (!j) return;
-      const finish = async (pos, timing) => {
+      const finish = async (r) => {
         try {
-          const r = await rpc('city_collect_part', { p_x: x, p_y: y, p_pos: pos, p_timing: timing });
+          let data;
+          try {
+            data = await rpc('city_collect_part_v2', { p_x: x, p_y: y, p_pos: r.pos, p_timing: r.timing, p_report: { score: r.score, defects: r.defects || [], ops: r.ops || [] } });
+          } catch (e) {
+            if (!isMissing(e)) throw e;
+            data = await rpc('city_collect_part', { p_x: x, p_y: y, p_pos: r.pos, p_timing: r.timing });
+            data.defects = r.defects || []; data.score = r.score;
+          }
           H().ding(true);
-          const name = PART_NAME[r.kind] || 'деталь';
+          const name = PART_NAME[data.kind] || 'деталь';
           await load(); redraw(); drawCards(); onChange && onChange();
-          tip(`Собрал: ${name} ${partStars(r.quality)} · ${r.qty} шт${r.quality === 5 ? ' — идеально!' : ''}`);
+          tip(`Собрал: ${name} ${partStars(data.quality)} · ${data.qty} шт${data.quality === 5 ? ' — идеально!' : ''}`);
           setTimeout(() => tip(''), 3600);
+          let after = null;
           if (!localSeen('partFirst')) {
             localMark('partFirst');
-            congrats(`<h3>Первая деталь!</h3><p>${name} ${partStars(r.quality)} — теперь её можно поставить на машину в гараже, вкладка «🛠 Тюнинг».</p>`);
-          } else if (r.quality === 5 && !localSeen('partGold')) {
+            after = () => congrats(`<h3>Первая деталь!</h3><p>${name} ${partStars(data.quality)} — теперь её можно поставить на машину в гараже.</p>`);
+          } else if (data.quality === 5 && !localSeen('partGold')) {
             localMark('partGold');
-            congrats(`<h3>Золотая деталь!</h3><p>${name} ★★★★★ — идеальная сборка. Скорее в гараж!</p>`);
+            after = () => congrats(`<h3>Золотая деталь!</h3><p>${name} ★★★★★ — идеальная сборка. Скорее в гараж!</p>`);
           }
+          partAcceptance(r, data, after);
         } catch (e) { tip(e.message); }
       };
       try {
         await loadParts3D();
-        const started = await window.Parts3D.open({ kind: j.kind, quality: j.quality, mode: 'make', onDone: ({ pos, timing }) => finish(pos, timing) });
-        if (!started) finish(70, 70);
-      } catch (e) { finish(70, 70); }
+        const started = await window.Parts3D.open({ kind: j.kind, quality: j.quality, mode: 'make', onDone: (r) => finish(r), onCancel: () => tip('Сборка остановлена — деталь осталась в мастерской') });
+        if (!started) finish({ pos: 70, timing: 70, score: 70, defects: [], ops: [] });
+      } catch (e) { finish({ pos: 70, timing: 70, score: 70, defects: [], ops: [] }); }
     }
 
     // ---------- жители и мастерские ----------
@@ -988,7 +1014,7 @@
         (j && j.pending > 0
           ? `<p class="pt-note">Готово ${j.pending} — забери над мастерской в городе.</p>`
           : (j ? `<p class="pt-note">Следующая деталь — через ${Math.max(1, Math.ceil((j.ready_in || 0) / 60))} мин.</p>` : '')) +
-        `<p class="pt-note">Качество детали решает сборка: база — до ★4 (рабочие, эпоха, мастерство), идеальная ★5 — только при точной сборке.</p>` +
+        `<p class="pt-note">Деталь собирают руками: у каждой свой техпроцесс с приборами. База — до ★4 (рабочие, эпоха, мастерство), дальше точность добавляет звезду, а каждая ошибка оставляет дефект и снижает ★.</p>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="-1" ${w <= 0 ? 'disabled' : ''}>−</button>` +
         `<button type="button" class="hero-b main" data-w="1" ${w >= 3 || free <= 0 ? 'disabled' : ''}>+</button></div>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b" data-w="0">Готово</button></div></div>`);
@@ -1010,7 +1036,7 @@
           : '<span class="pt-empty">пока нет</span>'}</div>`;
       }).join('');
       const o = H().overlay(`<div class="city-sheet"><h3>Склад деталей</h3>` +
-        `<p>Детали делают рабочие в мастерских. База качества — до ★4, итоговое ★ решает сборка.</p>` +
+        `<p>Детали делают рабочие в мастерских. База качества — до ★4, дальше ★ решает сборка: точность добавляет звезду, ошибки оставляют дефекты.</p>` +
         `<div class="pt-list">${rows}</div>` +
         (parts.length ? '' : `<p class="pt-note">Пока пусто: построй мастерскую и найми жителей — кнопка «👷» в панели здания. Колёса делает мастерская колесника, ось — кузница, двигатель — автозавод, кузов — лесопилка.</p>`) +
         `<p class="pt-note">Цвет: серая — обычная, зелёная — хорошая, синяя — редкая, фиолетовая — отличная, золотая — лучшая.</p>` +
