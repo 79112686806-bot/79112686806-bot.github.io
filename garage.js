@@ -48,6 +48,7 @@
     wedge: ['M24 78V50l40-8 112 26v10z', 'M30 51l34-6 100 23', 'M72 46l34 8-34 4z'],
     drop: ['M24 78q-2-38 52-42 70-4 102 34v8z', 'M32 64q4-24 44-26 50-2 84 24', 'M70 44q30-4 52 6l-6 10H72z'],
     racer: ['M14 80v-8l40-6 26-12h34l10 10 62 8v8z', 'M20 73l34-5 26-11h32', 'M86 56h22l6 9H82z'],
+    stream: ['M10 80l58-22 48-16 48 4 30 20v14z', 'M18 76l58-20 46-14 44 4', 'M104 48h28l18 16h-54z'],
   };
   const spokes = (x, y, r, n, w = 1.6, col = '#5b6168') => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return `<path d="M${x} ${y}l${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; }).join('');
   const WHEEL = {
@@ -57,7 +58,13 @@
     wide: (x, r, u) => { const y = 96 - r; return `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gT${u})" ${st}/>${Array.from({ length: 14 }, (_, i) => { const a = (i * Math.PI) / 7; return `<path d="M${(x + (r - 0.8) * Math.cos(a)).toFixed(1)} ${(y + (r - 0.8) * Math.sin(a)).toFixed(1)}l${(-3.2 * Math.cos(a)).toFixed(1)} ${(-3.2 * Math.sin(a)).toFixed(1)}" stroke="#55555c" stroke-width="2.2"/>`; }).join('')}<circle cx="${x}" cy="${y}" r="${r - 7}" fill="url(#gGold${u})" stroke="#6b5212" stroke-width="1"/>${spokes(x, y, r - 8, 6, 1.8, '#8a6d1f')}`; },
     slick: (x, r, u) => { const y = 96 - r; return `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gT${u})" ${st}/><circle cx="${x}" cy="${y}" r="${r - 4.5}" fill="none" stroke="#e23b2b" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${r - 6.5}" fill="url(#gRim${u})" stroke="#3a3f45" stroke-width="1"/>${spokes(x, y, r - 7.5, 10, 1.3, '#59606a')}`; },
   };
-  const HUB = { axle: (x, r) => `<circle cx="${x}" cy="${96 - r}" r="3.4" fill="#8a5a2b" ${st}/>`, bearing: (x, r) => `<circle cx="${x}" cy="${96 - r}" r="4.6" fill="#e4e8ec" ${st}/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + 2.7 * Math.cos((a * Math.PI) / 180)).toFixed(1)}" cy="${(96 - r + 2.7 * Math.sin((a * Math.PI) / 180)).toFixed(1)}" r=".9" fill="${INK}"/>`).join('')}` };
+  const HUB = {
+    axle: (x, r) => `<circle cx="${x}" cy="${96 - r}" r="3.4" fill="#8a5a2b" ${st}/>`,
+    axle2: (x, r) => `<circle cx="${x}" cy="${96 - r}" r="4" fill="#b07a3c" ${st}/><circle cx="${x}" cy="${96 - r}" r="1.6" fill="#6b3f1c"/>`,
+    axle3: (x, r) => `<circle cx="${x}" cy="${96 - r}" r="4.4" fill="#b9c2c8" ${st}/><circle cx="${x}" cy="${96 - r}" r="1.8" fill="#66727a"/>`,
+    axle4: (x, r) => `<circle cx="${x}" cy="${96 - r}" r="4.8" fill="#e3b341" stroke="#6b5212" stroke-width="1"/><circle cx="${x}" cy="${96 - r}" r="1.8" fill="#6b5212"/>`,
+    bearing: (x, r) => `<circle cx="${x}" cy="${96 - r}" r="4.6" fill="#e4e8ec" ${st}/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + 2.7 * Math.cos((a * Math.PI) / 180)).toFixed(1)}" cy="${(96 - r + 2.7 * Math.sin((a * Math.PI) / 180)).toFixed(1)}" r=".9" fill="${INK}"/>`).join('')}`
+  };
   const ENGINE = {
     slope: () => '',
     rubber_m: () => `<path d="M30 62C60 54 140 54 170 62" fill="none" stroke="#a0522d" stroke-width="3" stroke-dasharray="7 3"/><circle cx="30" cy="62" r="3" fill="${INK}"/><circle cx="170" cy="62" r="3" fill="${INK}"/>`,

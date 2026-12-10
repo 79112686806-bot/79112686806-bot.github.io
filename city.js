@@ -364,9 +364,13 @@
 .cp-brow{display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-radius:6px;background:rgba(255,252,242,.65);font-size:13px;color:#4a2c14}
 .cp-brow b{color:#2f5f2a}
 .cp-brow.total{border-top:1.5px dashed rgba(74,44,20,.3);border-radius:0;background:none;font-weight:700}
+.cp-brow .bl{display:inline-flex;align-items:center;gap:6px}
+.cp-brow .bl i{display:inline-block;width:18px;text-align:center;font-style:normal}
 .cp-needs{margin-top:10px;padding-top:8px;border-top:1.5px dashed rgba(74,44,20,.25)}
 .cp-needs h4{margin:0 0 6px;font:700 17px "Cormorant Garamond",Georgia,serif;color:#3a2313}
-.cp-need{display:grid;grid-template-columns:76px 1fr 30px;align-items:center;gap:8px;font-size:12.5px;color:#4a2c14;margin:4px 0}
+.cp-need{display:grid;grid-template-columns:22px 66px 1fr 30px;align-items:center;gap:6px;font-size:12.5px;color:#4a2c14;margin:4px 0}
+.cp-need .ni{text-align:center}
+.cp-need .nl{white-space:nowrap}
 .cp-need i{display:block;height:9px;border-radius:6px;background:rgba(74,44,20,.12);overflow:hidden}
 .cp-need i b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8fae6b,#3f6a32)}
 .cp-need em{font-style:normal;text-align:right;color:#6e4b2c;font-size:11px}
@@ -1163,7 +1167,7 @@
     function needsHtml() {
       const n = needsData();
       return `<div class="cp-needs"><h4>Что нужно городу</h4>` +
-        n.items.map((q) => `<div class="cp-need"><span>${q.icon} ${q.label}</span><i><b style="width:${q.v}%"></b></i><em>${q.v}</em></div>`).join('') +
+        n.items.map((q) => `<div class="cp-need"><span class="ni">${q.icon}</span><span class="nl">${q.label}</span><i><b style="width:${q.v}%"></b></i><em>${q.v}</em></div>`).join('') +
         (n.balanced
           ? '<p class="pt-note">Город сбалансирован — можно строить для красоты и новых идей.</p>'
           : `<p class="pt-note">${n.top.adv} <button type="button" class="cp-link" data-cat="${n.top.cat}">${n.top.btn} →</button></p>`) +
@@ -1176,9 +1180,9 @@
         return `<p class="pt-note">Бюджет появится после миграции 86. Пока можно смотреть доход над постройками.</p>` + needsHtml();
       }
       const rows = [
-        ['buildings', '🏘 Постройки'], ['groups', '🧩 Группы клеток'],
-        ['jobs', '👷 Работа жителей'], ['industry', '🏭 Промзона']
-      ].map(([k, label]) => `<div class="cp-brow"><span>${label}</span><b>+${b[k] || 0} ⚙</b></div>`).join('');
+        ['buildings', '🏘', 'Постройки'], ['groups', '🧩', 'Группы клеток'],
+        ['jobs', '👷', 'Работа жителей'], ['industry', '🏭', 'Промзона']
+      ].map(([k, icon, label]) => `<div class="cp-brow"><span class="bl"><i>${icon}</i>${label}</span><b>+${b[k] || 0} ⚙</b></div>`).join('');
       const ready = b.collected ? 0 : (b.ready || 0);
       return `<div class="cp-sum"><b>${b.total || 0} ⚙</b><span>в день · предел ${b.cap || 60}</span></div>` +
         `<div class="cp-brows">${rows}<div class="cp-brow total"><span>Итого</span><b>${b.total || 0} ⚙</b></div></div>` +
