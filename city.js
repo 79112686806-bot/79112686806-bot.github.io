@@ -339,7 +339,7 @@
 .cw-side button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(74,44,20,.25)}
 .cw-land{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #5d8a48;background:#eef6e6;color:#2f5f2a;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(47,95,42,.25)}
 .cw-part{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #8a6d1f;background:#fff3cf;color:#6b4a17;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(138,109,31,.22)}
-.cw-job{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #3f6d8a;background:#eaf2f8;color:#2f4f66;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(47,79,102,.22)}
+.cw-job{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid #3f6d8a;background:#eaf2f8;color:#2f4f66;font:700 13px "PT Serif",Georgia,serif;cursor:pointer;box-shadow:0 3px 0 rgba(47,79,102,.22);white-space:nowrap}
 .cw-job[hidden]{display:none}
 .cw-job b{font:700 16px/1 "Cormorant Garamond",Georgia,serif}
 .cj-list{display:grid;gap:8px;max-height:58vh;overflow:auto;margin:8px 0}
@@ -353,6 +353,36 @@
 .cj-ctl b{min-width:34px;text-align:center;font:700 15px "PT Serif",Georgia,serif}
 .cj-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;font-size:13px;color:#6e4b2c;margin:0 0 4px}
 .cj-head b{font:700 22px "Cormorant Garamond",Georgia,serif;color:#3a2313}
+.city-panel{max-width:560px;width:100%}
+.cp-tabs{display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap}
+.cp-tabs button{padding:6px 10px;border:1.5px solid rgba(74,44,20,.25);border-radius:9px;background:rgba(255,252,242,.9);color:#5a3a20;font:700 12.5px "PT Serif",Georgia,serif;cursor:pointer}
+.cp-tabs button.on{background:#3a2313;border-color:#3a2313;color:#fff8ea}
+.cp-sum{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
+.cp-sum b{font:700 34px/1 "Cormorant Garamond",Georgia,serif;color:#3a2313}
+.cp-sum span{font-size:12.5px;color:#6e4b2c}
+.cp-brows{display:grid;gap:3px;margin:0 0 6px}
+.cp-brow{display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-radius:6px;background:rgba(255,252,242,.65);font-size:13px;color:#4a2c14}
+.cp-brow b{color:#2f5f2a}
+.cp-brow.total{border-top:1.5px dashed rgba(74,44,20,.3);border-radius:0;background:none;font-weight:700}
+.cp-needs{margin-top:10px;padding-top:8px;border-top:1.5px dashed rgba(74,44,20,.25)}
+.cp-needs h4{margin:0 0 6px;font:700 17px "Cormorant Garamond",Georgia,serif;color:#3a2313}
+.cp-need{display:grid;grid-template-columns:76px 1fr 30px;align-items:center;gap:8px;font-size:12.5px;color:#4a2c14;margin:4px 0}
+.cp-need i{display:block;height:9px;border-radius:6px;background:rgba(74,44,20,.12);overflow:hidden}
+.cp-need i b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8fae6b,#3f6a32)}
+.cp-need em{font-style:normal;text-align:right;color:#6e4b2c;font-size:11px}
+.cp-link{border:0;background:none;padding:0;color:#9a3a1b;font:700 12.5px "PT Serif",Georgia,serif;cursor:pointer;text-decoration:underline}
+.cp-contracts{display:grid;gap:7px;margin:6px 0}
+.cp-contract{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:9px;padding:8px 10px;border:1.5px solid rgba(74,44,20,.22);border-radius:10px;background:rgba(255,252,242,.95)}
+.cp-contract.done{opacity:.55}
+.cp-contract .ci{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#fff3cf;border:1.5px solid rgba(138,109,31,.45)}
+.cp-contract .cn b{display:block;font:700 15px/1.15 "Cormorant Garamond",Georgia,serif;color:#3a2313}
+.cp-contract .cn small{display:block;font-size:11.5px;color:#6e4b2c;line-height:1.3}
+.cp-contract .cr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cp-contract .cr b{font:700 16px "Cormorant Garamond",Georgia,serif;color:#8a6d1f}
+.cp-contract .cr em{font-style:normal;font-size:11px;color:#6e4b2c}
+.cp-contract .cr button{padding:5px 10px;border-radius:8px;border:1.5px solid #3f6a32;background:#eef6e6;color:#2f5f2a;font:700 12px "PT Serif",Georgia,serif;cursor:pointer}
+.cp-contract .cr button:disabled{opacity:.4;cursor:default}
+.pt-sell{width:22px;height:22px;border-radius:50%;border:1.5px solid #8a6d1f;background:#fff3cf;color:#6b4a17;font:700 11px/1 "PT Serif",Georgia,serif;cursor:pointer;margin-left:4px}
 .cw-zone{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:rgba(63,109,138,.14);border:1px solid rgba(63,109,138,.45);color:#2f4f66;font:700 10.5px "PT Serif",Georgia,serif;vertical-align:1px}
 .cw-zone.home{background:rgba(63,106,50,.12);border-color:rgba(63,106,50,.4);color:#2f5f2a}
 .city-card .zn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:8px;background:rgba(63,109,138,.9);color:#fff;font:700 10px "PT Serif",Georgia,serif}
@@ -461,6 +491,7 @@
   async function open(el, { sb, onChange, onEarn, guest, onGarage }) {
     style();
     let S = null, mode = null, cat = 'home', fresh = null, cam = null, busy = false, touched = false, racing = false;
+    let ecoProbe = null;   // есть ли миграция 86: бюджет и заказы
     const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message || 'Ошибка'); return data; };
     const load = async () => {
       S = await rpc('city_state');
@@ -469,6 +500,19 @@
       S.plot_options = Array.isArray(S.plot_options) ? S.plot_options : [];
       S.jobs = Array.isArray(S.jobs) ? S.jobs : [];
       S.parts = Array.isArray(S.parts) ? S.parts : [];
+      // бюджет и заказы — отдельными запросами: до миграции 86 их просто нет, город работает как раньше
+      if (ecoProbe !== false) {
+        const [b, c] = await Promise.all([
+          rpc('city_budget_state').catch(() => null),
+          rpc('city_contracts_state').catch(() => null)
+        ]);
+        S.budget = b && typeof b === 'object' ? b : undefined;
+        S.contracts = Array.isArray(c) ? c : undefined;
+        ecoProbe = !!(S.budget || S.contracts);
+      } else {
+        S.budget = undefined;
+        S.contracts = undefined;
+      }
     };
     el.innerHTML = '<p class="note" style="text-align:center;padding:40px 0">Строим город…</p>';
     try { await load(); } catch (e) { el.innerHTML = `<p class="note">Город пока не открылся: ${esc(e.message)}</p>`; return; }
@@ -586,7 +630,7 @@
 
     // ---------- разметка: шапка, поле, панель построек ----------
     el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
-      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-job" id="cwJobs" hidden>👷 Работа</button><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
+      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-job" id="cwJobs" hidden>👷 Работа</button><button type="button" class="cw-job cw-contract" id="cwContracts" hidden>📜 Заказы</button><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
       + `<div class="cw-side"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button><button type="button" data-z="0" aria-label="Показать весь город" style="font-size:17px">⌂</button></div><div id="cwAct"></div><div class="cw-tip" id="cwTip" hidden></div></div>`
       + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div></div>`;
     const $ = (id) => el.querySelector('#' + id);
@@ -818,6 +862,15 @@
       }
       const rb = $('cwRace');
       if (rb) rb.title = S.prize_left === undefined ? 'Гонка по дорогам города: 6 / 3 / 1 ⚙ за место' : S.prize_left ? `Гонка: сегодня ещё ${S.prize_left} с наградой` : 'Гонка: награды на сегодня закончились — тренировка';
+      const readyContracts = (S.contracts || []).filter((c) => c.ready && !c.claimed).length;
+      const cb = $('cwContracts');
+      if (cb) {
+        cb.hidden = !Array.isArray(S.contracts);
+        cb.innerHTML = `📜 Заказы${readyContracts ? ` · <b>${readyContracts}</b>` : ''}`;
+        cb.title = readyContracts ? `Готовы к сдаче: ${readyContracts}` : 'Заказы города на детали';
+      }
+      const gb = $('cwGearsBox');
+      if (gb) { gb.style.cursor = S.budget ? 'pointer' : 'default'; gb.title = S.budget ? 'Бюджет города' : 'Шестерёнки'; }
       $('cwGears').textContent = S.gears;
       const partTotal = (S.parts || []).reduce((a, p) => a + (p.qty || 0), 0);
       const pb = $('cwParts');
@@ -1088,8 +1141,66 @@
       });
     }
     const JOB_ICON = { field: '🌾', stall: '🏪', garden: '🌿', ferris: '🎡', watermill: '💧', windmill: '🌬', solar: '☀️', lab: '🔭', leonardo: '🛠' };
-    // все рабочие места города: распределить жителей и увидеть доход
-    function openJobs() {
+
+    // что нужно городу: жильё, работа, промзона — мягкие подсказки, без штрафов
+    function needsData() {
+      const pop = S.pop_total || 0, free = S.pop_free || 0, jobs = S.jobs_total || 0, used = S.jobs_used || 0;
+      const workshops = (S.tiles || []).filter((t) => WORKSHOP.has(t.c)).length;
+      const parts = (S.parts || []).reduce((a, p) => a + (p.qty || 0), 0);
+      const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
+      const home = clamp((jobs - pop) * 18 + (pop < 8 ? 30 : 0) + (free === 0 && jobs > 0 ? 15 : 0));
+      const work = clamp((free - Math.max(0, jobs - used)) * 16 + (free > 2 ? 25 : 0) + (jobs === 0 ? 20 : 0));
+      const industry = clamp((workshops === 0 ? 85 : workshops === 1 ? 60 : workshops < 3 ? 35 : 15) + (parts < 2 ? 10 : 0));
+      const items = [
+        { k: 'home', icon: '🏠', label: 'Жильё', v: home, cat: 'home', btn: 'К домам', adv: 'В городе есть работа, но не хватает жителей — построй дом.' },
+        { k: 'work', icon: '👷', label: 'Работа', v: work, cat: 'work', btn: 'К работе', adv: 'Жителям не хватает работы — построй поле, рынок или мастерскую.' },
+        { k: 'industry', icon: '🏭', label: 'Промзона', v: industry, cat: 'work', btn: 'К мастерским', adv: 'Деталей мало — построй мастерскую подальше от домов.' }
+      ];
+      const top = items.slice().sort((a, b) => b.v - a.v)[0];
+      return { items, top, balanced: top.v < 30 };
+    }
+
+    function needsHtml() {
+      const n = needsData();
+      return `<div class="cp-needs"><h4>Что нужно городу</h4>` +
+        n.items.map((q) => `<div class="cp-need"><span>${q.icon} ${q.label}</span><i><b style="width:${q.v}%"></b></i><em>${q.v}</em></div>`).join('') +
+        (n.balanced
+          ? '<p class="pt-note">Город сбалансирован — можно строить для красоты и новых идей.</p>'
+          : `<p class="pt-note">${n.top.adv} <button type="button" class="cp-link" data-cat="${n.top.cat}">${n.top.btn} →</button></p>`) +
+        `</div>`;
+    }
+
+    function budgetHtml() {
+      const b = S.budget;
+      if (!b) {
+        return `<p class="pt-note">Бюджет появится после миграции 86. Пока можно смотреть доход над постройками.</p>` + needsHtml();
+      }
+      const rows = [
+        ['buildings', '🏘 Постройки'], ['groups', '🧩 Группы клеток'],
+        ['jobs', '👷 Работа жителей'], ['industry', '🏭 Промзона']
+      ].map(([k, label]) => `<div class="cp-brow"><span>${label}</span><b>+${b[k] || 0} ⚙</b></div>`).join('');
+      const ready = b.collected ? 0 : (b.ready || 0);
+      return `<div class="cp-sum"><b>${b.total || 0} ⚙</b><span>в день · предел ${b.cap || 60}</span></div>` +
+        `<div class="cp-brows">${rows}<div class="cp-brow total"><span>Итого</span><b>${b.total || 0} ⚙</b></div></div>` +
+        `<p class="pt-note">${b.collected ? 'Доход за сегодня уже собран — приходи завтра.' : ready > 0 ? `Можно собрать <b>${ready} ⚙</b>.` : 'Построй что-нибудь с доходом — и бюджет начнёт расти.'}</p>` +
+        (b.collected ? '' : `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main" data-collect="1" ${ready <= 0 ? 'disabled' : ''}>Собрать ${ready} ⚙</button></div>`) +
+        needsHtml();
+    }
+
+    function contractsHtml() {
+      const list = S.contracts;
+      if (!Array.isArray(list)) return `<p class="pt-note">Заказы появятся после миграции 86.</p>`;
+      if (!list.length) return `<p class="pt-note">Сегодня заказов нет — загляни завтра.</p>`;
+      return `<p class="pt-note">Город просит детали: сдай нужное количество — получишь шестерёнки. Заказы обновляются каждый день.</p>` +
+        `<div class="cp-contracts">${list.map((c) => `<div class="cp-contract${c.claimed ? ' done' : ''}">` +
+          `<span class="ci">${partIcon(c.kind, c.quality, 34)}</span>` +
+          `<span class="cn"><b>${esc(c.title)}</b><small>Нужно ${c.qty} шт · ★${c.quality}+ · на складе ${c.have}</small></span>` +
+          `<span class="cr"><b>+${c.reward} ⚙</b>${c.claimed ? '<em>сдано</em>' : `<button type="button" data-claim="${c.id}" ${c.ready ? '' : 'disabled'}>Сдать</button>`}</span>` +
+          `</div>`).join('')}</div>` +
+        `<p class="pt-note">Подойдут детали этого вида с ★ не ниже указанной. Сдаются самые дешёвые из подходящих.</p>`;
+    }
+
+    function workHtml() {
       const cells = (S.tiles || []).filter((t) => (item(t.c).jobs ?? (WORKSHOP.has(t.c) ? 3 : 0)) > 0);
       const busy = S.jobs_used ?? (S.jobs || []).reduce((a, q) => a + (q.workers || 0), 0);
       const free = S.pop_free ?? Math.max(0, (S.pop_total ?? busy) - busy);
@@ -1104,27 +1215,75 @@
           `<span class="cj-nm"><b>${esc(it.title)}</b><small>${sub}</small></span>` +
           `<span class="cj-ctl"><button type="button" data-j="${t.x}:${t.y}:-1" ${w <= 0 ? 'disabled' : ''}>−</button><b>${w}/${slots}</b><button type="button" data-j="${t.x}:${t.y}:1" ${w >= slots || free <= 0 ? 'disabled' : ''}>+</button></span></div>`;
       }).join('');
-      const o = H().overlay(`<div class="city-sheet" style="text-align:left"><h3>Работа в городе</h3>` +
-        `<div class="cj-head"><span>Жителей: <b>${S.pop_total ?? 0}</b> · свободны: <b>${free}</b> · заняты: <b>${busy}</b></span></div>` +
+      return `<div class="cj-head"><span>Жителей: <b>${S.pop_total ?? 0}</b> · свободны: <b>${free}</b> · заняты: <b>${busy}</b></span></div>` +
         (cells.length ? `<div class="cj-list">${rows}</div>` : '<p class="pt-note">Пока негде работать. Построй <b>поле</b> или <b>рынок</b> (обычная работа) или мастерскую (детали) — жители придут сами.</p>') +
-        `<p class="pt-note">Обычная работа приносит <b>+1 ⚙ в день</b> за жителя и складывается в доход города. В мастерских жители делают детали для машины.</p>` +
+        `<p class="pt-note">Обычная работа приносит <b>+1 ⚙ в день</b> за жителя. В мастерских жители делают детали для машины.</p>`;
+    }
+
+    // один общий экран города: работа, бюджет, заказы
+    function openCity(tab = 'work') {
+      if (tab === 'budget' && !S.budget) tab = 'work';
+      if (tab === 'contracts' && !S.contracts) tab = 'work';
+      let cur = tab;
+      const readyC = (S.contracts || []).filter((c) => c.ready && !c.claimed).length;
+      const o = H().overlay(`<div class="city-sheet city-panel" style="text-align:left"><h3>Город</h3>` +
+        `<div class="cp-tabs">` +
+        `<button type="button" data-cp="work"${cur === 'work' ? ' class="on"' : ''}>👷 Работа</button>` +
+        (S.budget ? `<button type="button" data-cp="budget"${cur === 'budget' ? ' class="on"' : ''}>💰 Бюджет</button>` : '') +
+        (S.contracts ? `<button type="button" data-cp="contracts"${cur === 'contracts' ? ' class="on"' : ''}>📜 Заказы${readyC ? ` · ${readyC}` : ''}</button>` : '') +
+        `</div><div id="cpBody"></div>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Готово</button></div></div>`);
+      const body = o.box.querySelector('#cpBody');
+      const tabs = [...o.box.querySelectorAll('[data-cp]')];
+      const render = () => { body.innerHTML = cur === 'work' ? workHtml() : cur === 'budget' ? budgetHtml() : contractsHtml(); tabs.forEach((b) => b.classList.toggle('on', b.dataset.cp === cur)); };
+      tabs.forEach((b) => { b.onclick = () => { cur = b.dataset.cp; render(); }; });
       o.box.querySelector('.hero-b.main').onclick = o.close;
+      render();
       o.box.addEventListener('click', async (e) => {
-        const b = e.target.closest('[data-j]'); if (!b) return;
-        const [x, y, d] = b.dataset.j.split(':').map(Number);
-        const t = occ[key(x, y)]; if (!t) return;
-        const slots = item(t.c).jobs || 0, w = (jobAt(x, y) || {}).workers || 0;
-        o.close();
-        if (await act('city_assign', { p_x: x, p_y: y, p_workers: Math.max(0, Math.min(slots, w + d)) })) openJobs();
+        const j = e.target.closest('[data-j]');
+        if (j) {
+          const [x, y, d] = j.dataset.j.split(':').map(Number);
+          const t = occ[key(x, y)]; if (!t) return;
+          const slots = item(t.c).jobs ?? (WORKSHOP.has(t.c) ? 3 : 0), w = (jobAt(x, y) || {}).workers || 0;
+          o.close();
+          if (await act('city_assign', { p_x: x, p_y: y, p_workers: Math.max(0, Math.min(slots, w + d)) })) openCity('work');
+          return;
+        }
+        const cl = e.target.closest('[data-claim]');
+        if (cl) {
+          o.close();
+          try {
+            const r = await rpc('city_contract_claim', { p_id: +cl.dataset.claim });
+            H().ding(true); await load(); redraw(); drawCards(); drawHud();
+            tip(`+${r.reward} ⚙ — заказ сдан!`); setTimeout(() => tip(''), 3200);
+            openCity('contracts');
+          } catch (err) { tip(err.message); }
+          return;
+        }
+        const co = e.target.closest('[data-collect]');
+        if (co) {
+          o.close();
+          try {
+            const g = await rpc('city_collect'); H().ding(true);
+            await load(); redraw(); drawCards(); drawHud(); onChange && onChange();
+            tip(`+${g.gears} ⚙ — доход собран.`); setTimeout(() => tip(''), 3200);
+            openCity('budget');
+          } catch (err) { tip(err.message); }
+          return;
+        }
+        const ca = e.target.closest('[data-cat]');
+        if (ca) { o.close(); cat = ca.dataset.cat; drawCards(); }
       });
     }
+    const openJobs = () => openCity('work');
     function openParts() {
       const parts = S.parts || [];
+      const eco = !!S.budget;
       const rows = ['wheels', 'axle', 'engine', 'body'].map((k) => {
-        const list = parts.filter((p) => p.kind === k).sort((a, b) => b.quality - a.quality);
+        const list = parts.filter((p) => p.kind === k && p.qty > 0).sort((a, b) => b.quality - a.quality);
         return `<div class="pt-row"><b>${PART_NAME[k]}</b>${list.length
           ? list.map((p) => `<span class="pt-item"><span class="pt-q" style="--q:${PART_QUAL[p.quality].c}">${partIcon(p.kind, p.quality, 22)}${partStars(p.quality)} ${PART_QUAL[p.quality].n} · ${p.qty} шт</span>`
+            + (eco ? `<button type="button" class="pt-sell" data-sell="${p.kind}:${p.quality}" title="Продать за ${(2 + 3 * p.quality)} ⚙" aria-label="Продать">⚙</button>` : '')
             + (S.admin ? `<button type="button" class="pt-del" data-del="${k}:${p.quality}" title="Удалить деталь" aria-label="Удалить">✕</button>` : '')
             + '</span>').join('')
           : '<span class="pt-empty">пока нет</span>'}</div>`;
@@ -1134,13 +1293,38 @@
         `<div class="pt-list">${rows}</div>` +
         (parts.length ? '' : `<p class="pt-note">Пока пусто: построй мастерскую и найми жителей — кнопка «👷» в панели здания. Колёса делает мастерская колесника, ось — кузница, двигатель — автозавод, кузов — лесопилка.</p>`) +
         `<p class="pt-note">Цвет: серая — обычная, зелёная — хорошая, синяя — редкая, фиолетовая — отличная, золотая — лучшая.</p>` +
-        `<p class="pt-note">Детали копятся в мастерских: забери их с постройки (значок с иконкой), потом ставь на машину в гараже. Склад заполнен — удали лишние кнопкой ✕.</p>` +
+        `<p class="pt-note">Детали копятся в мастерских: забери их с постройки (значок с иконкой), потом ставь на машину в гараже. ${eco ? 'Лишние можно продать: ⚙ — по 2 + 3·★ за штуку.' : 'Склад заполнен — удали лишние кнопкой ✕.'}</p>` +
         `<div class="hero-btns" style="justify-content:center"><button type="button" class="hero-b main">Хорошо</button></div></div>`);
       o.box.querySelector('.hero-b').onclick = o.close;
       o.box.addEventListener('click', (e) => {
-        const d = e.target.closest('[data-del]'); if (!d) return;
-        const [k, q] = d.dataset.del.split(':');
-        dropPart(k, +q, o.close);
+        const d = e.target.closest('[data-del]'); if (d) { const [k, q] = d.dataset.del.split(':'); dropPart(k, +q, o.close); return; }
+        const s = e.target.closest('[data-sell]'); if (s) { const [k, q] = s.dataset.sell.split(':'); o.close(); sellPart(k, +q); }
+      });
+    }
+    // продать лишние детали со склада: 2 + 3·★ за штуку
+    function sellPart(kind, quality) {
+      const max = (S.parts || []).filter((p) => p.kind === kind && p.quality === quality).reduce((a, p) => a + p.qty, 0);
+      if (!max) return;
+      const price = 2 + 3 * quality;
+      const o = H().overlay(`<div class="city-sheet"><h3>Продать деталь?</h3>` +
+        `<p>${partIcon(kind, quality, 30)} ${PART_NAME[kind]} ${partStars(quality)} · на складе ${max} шт.</p>` +
+        `<p>Цена: <b>${price} ⚙</b> за штуку. Всего за всё: <b>${price * max} ⚙</b>.</p>` +
+        `<p class="pt-note">Детали нужны для машины и заказов города — продавай только лишние.</p>` +
+        `<div class="hero-btns" style="justify-content:center">` +
+        `<button type="button" class="hero-b" data-s="1">Продать 1</button>` +
+        `<button type="button" class="hero-b main" data-s="all">Продать все (${max})</button>` +
+        `<button type="button" class="hero-b" data-s="">Отмена</button></div></div>`);
+      o.box.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-s]'); if (!b) return; o.close();
+        if (!b.dataset.s) return;
+        const n = b.dataset.s === 'all' ? max : 1;
+        try {
+          const r = await rpc('city_part_sell', { p_kind: kind, p_quality: quality, p_qty: n });
+          await load(); redraw(); drawCards(); drawHud();
+          tip(`+${r.price} ⚙ — продал ${n} ${plural(n, 'деталь', 'детали', 'деталей')}`);
+          setTimeout(() => tip(''), 2800);
+          openParts();
+        } catch (err) { tip(err.message); }
       });
     }
     // удалить детали со склада: по одной или все (склад не бесконечный)
@@ -1323,7 +1507,9 @@
       const z = e.target.closest('[data-z]');
       if (z) { if (z.dataset.z === '0') fit(), applyCam(); else zoomAt(z.dataset.z === '1' ? 1.3 : 1 / 1.3); return; }
       if (e.target.closest('#cwLand')) return startPlot();
-      if (e.target.closest('#cwJobs')) return openJobs();
+      if (e.target.closest('#cwJobs')) return openCity('work');
+      if (e.target.closest('#cwContracts')) return openCity('contracts');
+      if (e.target.closest('#cwGearsBox') && S.budget) return openCity('budget');
       if (e.target.closest('#cwParts')) return openParts();
       if (e.target.closest('#cwReset')) return resetCity();
       if (e.target.closest('#cwRace')) return raceMenu();
