@@ -181,7 +181,13 @@
 .gr-sp{position:absolute;left:50%;top:55%;width:7px;height:7px;border-radius:50%;background:#ffd36b;box-shadow:0 0 6px #ffd36b;animation:grSp .9s ease-out both;pointer-events:none}
 @keyframes grSp{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 .gr-tip{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center;margin:0 0 12px;padding:12px 16px;border:1.5px solid #c9a227;border-radius:10px;background:#fff3cf}
-.gr-tip ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.45}.gr-tip b.h{font-size:26px}
+.gr-tip ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.45}.gr-tip b.h{font-size:26px;align-self:center}
+.gr-tip details{min-width:0}
+.gr-tip summary{list-style:none;cursor:pointer;font:700 13px "PT Serif",Georgia,serif;color:#9a3a1b;padding:2px 0}
+.gr-tip summary::-webkit-details-marker{display:none}
+.gr-tip summary:before{content:'▸ ';display:inline-block;width:12px}
+.gr-tip details[open] summary:before{content:'▾ '}
+.gr-tip details ol{margin-top:4px}
 .gr-tip button{padding:7px 16px;border-radius:16px;border:1.5px solid var(--sanguine,#9a3a1b);background:var(--sanguine,#9a3a1b);color:#fff6e6;font:700 14px "PT Serif",Georgia,serif;cursor:pointer}
 .gr-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 4px;padding-bottom:4px;scrollbar-width:thin}
 .gr-tabs button{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;border:1.5px solid var(--line,rgba(74,44,20,.3));background:#fffaf0;font:700 14px "PT Serif",Georgia,serif;color:var(--ink-soft,#6e4b2c);cursor:pointer}
@@ -293,7 +299,33 @@
 .p3d-defects{margin:4px 0;padding-left:18px;font-size:12.5px;color:#8a3a1b;line-height:1.4}
 .gr-card .gr-car *,.gr-refl *{animation:none!important}
 .city-sheet{text-align:center}.city-sheet h3{margin:4px 0;font:700 26px/1.1 "Cormorant Garamond",Georgia,serif}.city-sheet .gr-car{width:min(240px,100%);height:auto}
-@media(max-width:640px){.gr-show{grid-template-columns:1fr;padding:12px}.gr-stage .gr-car{max-width:340px;margin:0 auto}.gr-stat{grid-template-columns:92px 1fr 30px}.gr-cards{grid-template-columns:1fr 1fr;gap:8px}.gr-card b{font-size:15.5px}.gr-card small{font-size:12px}.gr-tip{grid-template-columns:1fr}.gr-tip b.h{display:none}.gr-race{margin-left:0;flex:1}}
+@media(max-width:640px){
+  .gr-show{grid-template-columns:1fr;gap:6px;padding:8px 10px 10px;border-radius:12px}
+  .gr-stage{max-height:190px;overflow:hidden}
+  .gr-stage .gr-car{width:auto;max-width:280px;max-height:180px;margin:0 auto}
+  .gr-panel{padding:4px 2px 0}
+  .gr-name b{font-size:26px}
+  .gr-name small{font-size:12px}
+  .gr-stats{gap:3px}
+  .gr-stat{grid-template-columns:82px 1fr 28px;gap:6px;font-size:12px}
+  .gr-pt{margin:6px 0}
+  .gr-tune-chips{margin:5px 0}
+  .gr-row{margin-top:6px;gap:6px}
+  .gr-race{flex:1;min-height:40px;margin-left:0}
+  .gr-tip{grid-template-columns:1fr;gap:6px;padding:8px 10px;margin:0 0 8px;max-height:none;overflow:visible}
+  .gr-tip b.h{display:none}
+  .gr-tip ol{font-size:11.5px;line-height:1.3;padding-left:16px}
+  .gr-tip button{padding:5px 10px;font-size:12px;justify-self:start}
+  .gr-tabs{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,#f4e8cf 70%,rgba(244,232,207,.92));margin:8px 0 2px;padding:6px 0;scrollbar-width:none}
+  .gr-tabs::-webkit-scrollbar{display:none}
+  .gr-tabs button{padding:7px 11px;font-size:13px}
+  .gr-hint{display:none}
+  .gr-cards{grid-template-columns:1fr 1fr;gap:8px}
+  .gr-card b{font-size:15.5px}
+  .gr-card small{font-size:12px}
+  .gr-slot{padding:9px 10px;gap:6px}
+  .gr-slot-t b{font-size:18px}
+}
 @media(prefers-reduced-motion:reduce){.gr-w,.gr-wob,.gr-smoke circle,.gr-flag,.gr-blink,.gr-seg i,.gr-banner,.gr-stage.upg .gr-car,.gr-cls.pop{animation:none!important}}
 `;
   function style() { if (H()) H().style(); if (document.getElementById('garage-css')) return; const s = document.createElement('style'); s.id = 'garage-css'; s.textContent = CSS; document.head.append(s); }
@@ -358,7 +390,8 @@
 
     function draw(up) {
       const p = S.car.parts, s = calc(p, S.tuning), s0 = up ? up.s0 : s, pt = power(s), K = klass(pt), nx = nextK(pt), K0 = up ? klass(power(s0)) : K;
-      const tip = seen('grTip') ? '' : `<div class="gr-tip"><b class="h">🏎️</b><ol><li>Собери деталь в мастерской города: <b>колёса, ось, двигатель или кузов</b>. Чем выше ★, тем лучшая это деталь: ★1 горка → ★5 электромотор.</li><li>Здесь нажми <b>«Поставить деталь»</b> — приборы проверят зазор, момент и биение. Ошибка оставит дефект.</li><li>Жми <b>«🏁 На гонку»</b> — машина поедет по дорогам твоего города.</li></ol><button type="button" data-a="tip">Понятно</button></div>`;
+      const isNarrow = typeof matchMedia === 'function' && matchMedia('(max-width:640px)').matches;
+      const tip = seen('grTip') ? '' : `<div class="gr-tip"><b class="h">🏎️</b><details${isNarrow ? '' : ' open'}><summary>Как играть в гараж</summary><ol><li>Собери деталь в мастерской города: <b>колёса, ось, двигатель или кузов</b>. Чем выше ★, тем лучшая это деталь: ★1 горка → ★5 электромотор.</li><li>Здесь нажми <b>«Поставить деталь»</b> — приборы проверят зазор, момент и биение. Ошибка оставит дефект.</li><li>Жми <b>«🏁 На гонку»</b> — машина поедет по дорогам твоего города.</li></ol></details><button type="button" data-a="tip">Понятно</button></div>`;
       el.innerHTML = `<div class="gr">${tip}<div class="gr-show"><div class="gr-stage${up ? ' upg' : ''}"><div class="gr-spot"></div>${side(p, '', true)}${up ? '<div class="gr-flash"></div>' + Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return `<span class="gr-sp" style="--x:${Math.round(Math.cos(a) * 110)}px;--y:${Math.round(Math.sin(a) * 70)}px;animation-delay:${0.1 + (i % 3) * 0.06}s"></span>`; }).join('') : ''}</div>
         ${up ? `<div class="gr-banner${up.worse ? ' worse' : ''}"><b>${up.worse ? '⚠ СТАЛО ХУЖЕ' : '⚡ УЛУЧШЕНО!'}</b><span>${esc(up.title)}</span>${up.d ? `<small>${up.d.replace(/<[^>]+>/g, '')}</small>` : ''}${K0[1] !== K[1] ? `<small>Класс ${K0[1]} → ${K[1]}</small>` : ''}</div>` : ''}
         <div class="gr-panel"><div class="gr-name"><span class="gr-cls${up && K0[1] !== K[1] ? ' pop' : ''}" style="--k:${K[2]}" title="Класс машины">${K[1]}</span><span class="gr-nm"><b>«${esc(S.car.name)}»</b><small>Сила ${pt} из 100${nx ? ` · до класса ${nx[1]} — ${nx[0] - pt}` : ' · высший класс!'}<button type="button" data-a="name">✎ имя</button></small></span></div>

@@ -332,7 +332,9 @@
 .cw-chip b{font:700 20px/1 "Cormorant Garamond",Georgia,serif}
 .cw-chip .i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff3cf;border:1.5px solid #c9a227;font-size:15px;color:#8a6d1f}
 .cw-era small{display:block;color:var(--ink-soft,#6e4b2c);font-size:11.5px;line-height:1.1}.cw-era b{font-size:17px}
-.cw-left{display:grid;gap:6px;justify-items:start}
+.cw-left{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.cw-top{display:flex;gap:6px;align-items:stretch}
+.cw-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .cw-gears.bump{animation:cwBump .45s}@keyframes cwBump{40%{transform:scale(1.18)}}
 .cw-side{position:absolute;right:10px;bottom:12px;display:grid;gap:8px;z-index:3}
 .cw-side button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(74,44,20,.35);background:#fffaf0;font:700 22px/1 Georgia,serif;color:var(--ink,#3a2313);cursor:pointer;box-shadow:0 3px 0 rgba(74,44,20,.25)}
@@ -483,7 +485,70 @@
 .city-sheet p{margin:0 0 12px;color:var(--ink-soft,#6e4b2c)}
 .city-era{text-align:center}.city-era h3{font:700 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:6px 0}
 .city-era .pair{display:flex;justify-content:center;align-items:center;gap:8px}.city-era .pair .ct-th{width:130px;height:120px}
-@media(max-width:600px){.cw-board{left:auto;right:10px;top:58px;bottom:auto;min-width:0;font-size:11.5px;padding:6px 8px}.city-wrap{height:60vh;min-height:330px}.city-next{flex-wrap:wrap}.city-next .bar{flex-basis:100%}.city-card{flex-basis:112px}.city-card .ct-th{width:84px;height:70px}.cw-era{display:none}}
+@media(max-width:600px){
+  .city{height:100svh;min-height:560px;display:flex;flex-direction:column}
+  .cw-start{flex:none;margin:0 0 6px;padding:6px 9px;border-radius:8px}
+  .cw-start-h{font-size:12.5px;gap:6px;margin:0}
+  .cw-start-h b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+  .cw-step{display:none}
+  .cw-step.current{display:flex;margin-top:4px;padding:2px 0;font-size:12px}
+  .cw-step.current i{width:18px;height:18px;font-size:10px}
+  .cw-step.current button{padding:3px 8px;font-size:11px}
+  .city-next{display:none}
+  .city-wrap{height:auto;flex:1 1 auto;min-height:0;border-radius:10px}
+  .cw-hud{display:block;top:6px;left:6px;right:6px}
+  .cw-left{width:100%}
+  .cw-top{padding-right:92px}
+  .cw-actions{flex-direction:row;flex-wrap:wrap;width:100%;gap:6px;padding:2px 0 4px;pointer-events:auto}
+  .cw-actions::-webkit-scrollbar{display:none}
+  .cw-actions>*{flex:none}
+  .cw-actions #cwJobs{order:1}
+  .cw-actions #cwContracts{order:2}
+  .cw-actions #cwGarage{order:3}
+  .cw-actions #cwRace{order:4}
+  .cw-actions #cwLand{order:5}
+  .cw-actions #cwParts{order:6}
+  .cw-actions #cwReset{order:7}
+  .cw-gears{position:absolute;right:0;top:0;padding:5px 9px 5px 7px}
+  .cw-gears b{font-size:18px}
+  .cw-gears .i{width:24px;height:24px}
+  .cw-chip{padding:5px 9px;border-radius:18px;font-size:12px;gap:5px}
+  .cw-chip b{font-size:17px}
+  .cw-chip .i{width:24px;height:24px;font-size:13px}
+  .cw-era{display:none}
+  .cw-actions .cw-job,.cw-actions .cw-land,.cw-actions .cw-part,.cw-actions .cw-race,.cw-actions .cw-reset{padding:6px 10px;font-size:12px;border-radius:16px;box-shadow:0 2px 0 rgba(74,44,20,.18);white-space:nowrap}
+  .cw-board{left:auto;right:6px;top:196px;bottom:auto;min-width:0;font-size:11px;padding:6px 8px;max-width:160px}
+  .cw-side{right:6px;top:46%;gap:6px}
+  .cw-side button{width:34px;height:34px;font-size:19px}
+  .city-tools{margin-top:6px;padding-top:4px}
+  .city-tabs{gap:5px;padding-bottom:2px;scrollbar-width:none}
+  .city-tabs::-webkit-scrollbar{display:none}
+  .city-tabs button{padding:6px 11px;font-size:13px}
+  .city-cards{gap:8px;padding:6px 2px calc(8px + env(safe-area-inset-bottom))}
+  .city-card{flex-basis:104px;padding:6px 6px 8px;gap:2px}
+  .city-card .ct-th{width:78px;height:64px}
+  .city-card b{font-size:15px}
+  .city-card small,.city-card .d{font-size:10.5px}
+}
+@media(max-width:600px){
+  .hero-ov{padding:8px}
+  .hero-box{padding:16px 12px;max-height:calc(100dvh - 16px)}
+  .city-sheet h3{font-size:24px}
+  .city-panel{max-width:100%}
+  .cp-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .cp-tabs::-webkit-scrollbar{display:none}
+  .cp-tabs button{flex:none}
+  .city-sheet .hero-btns button{padding:9px 12px}
+  .cj-list{max-height:none;overflow:visible}
+  .city-sheet .hero-btns{position:sticky;bottom:-8px;z-index:2;padding:8px 0 4px;background:linear-gradient(180deg,rgba(242,228,196,0),var(--parchment,#f2e4c4) 35%)}
+}
+@media(max-width:600px) and (max-height:700px){
+  .city-card{flex-basis:96px;padding:4px 6px 6px}
+  .city-card .ct-th{width:66px;height:54px}
+  .city-card b{font-size:14px}
+  .city-card small,.city-card .d{font-size:10px}
+  .city-tabs button{padding:5px 10px;font-size:12.5px}
+}
 @media(prefers-reduced-motion:reduce){.ct-way,.ct-pass,.ct-flap,.ct-nod,.ct-jump,.ct-bounce,.ct-glow,.ct-spin,.ct-smoke circle,.ct-flame,.ct-float,.ct-blink,.ct-jet,.ct-water,.ct-ripple,.ct-walk,.ct-bub>g,.ct-ghost .ct-art,.ct-b.sel .ct-in{animation:none}}
 `;
   function style() { if (window.Path) Path.style(); else if (H()) H().style(); if (document.getElementById('city-css')) return; const s = document.createElement('style'); s.id = 'city-css'; s.textContent = CSS; document.head.append(s); }
@@ -634,7 +699,7 @@
 
     // ---------- разметка: шапка, поле, панель построек ----------
     el.innerHTML = `<div class="city"><div class="cw-start" id="cwStart" hidden></div><div class="city-next" id="cwNext"></div><div class="city-wrap" id="cwWrap"><svg id="cwSvg" xmlns="http://www.w3.org/2000/svg"><g id="cwWorld"></g><g id="cwGhost"></g><g id="cwCars"></g></svg>`
-      + `<div class="cw-hud"><div class="cw-left"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div><button type="button" class="cw-job" id="cwJobs" hidden>👷 Работа</button><button type="button" class="cw-job cw-contract" id="cwContracts" hidden>📜 Заказы</button><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
+      + `<div class="cw-hud"><div class="cw-left"><div class="cw-top"><div class="cw-chip cw-era"><span class="i">🏛</span><span><small>Эпоха</small><b id="cwEra"></b></span></div><div class="cw-chip"><span class="i">👥</span><b id="cwPop"></b></div></div><div class="cw-actions"><button type="button" class="cw-job" id="cwJobs" hidden>👷 Работа</button><button type="button" class="cw-job cw-contract" id="cwContracts" hidden>📜 Заказы</button><button type="button" class="cw-land" id="cwLand" hidden></button><button type="button" class="cw-part" id="cwParts" hidden></button>${onGarage ? '<button type="button" class="cw-race cw-gar" id="cwGarage">🔧 Гараж</button><button type="button" class="cw-race" id="cwRace">🏁 Гонка</button>' : ''}<button type="button" class="cw-reset" id="cwReset" hidden>↺ Город заново</button></div></div><div class="cw-chip cw-gears" id="cwGearsBox"><span class="i">${gear(17)}</span><b id="cwGears"></b></div></div>`
       + `<div class="cw-side"><button type="button" data-z="1" aria-label="Приблизить">+</button><button type="button" data-z="-1" aria-label="Отдалить">−</button><button type="button" data-z="0" aria-label="Показать весь город" style="font-size:17px">⌂</button></div><div id="cwAct"></div><div class="cw-tip" id="cwTip" hidden></div></div>`
       + `<div class="city-tools"><div class="city-tabs" id="cwTabs">${CATS.map(([k, t]) => `<button type="button" data-cat="${k}">${t}</button>`).join('')}</div><div class="city-cards" id="cwCards"></div></div></div>`;
     const $ = (id) => el.querySelector('#' + id);
@@ -828,7 +893,7 @@
           `<b>${open[0].ok() ? 'забери награду!' : 'дальше: ' + open[0].t.toLowerCase()}</b></div>` +
           START_STEPS.map((s) => {
             const d = done.has(s.n), ok = s.ok();
-            return `<div class="cw-step${d ? ' done' : ''}${ok && !d ? ' ok' : ''}"><i>${d ? '✓' : s.n}</i><span>${s.t}</span>` +
+            return `<div class="cw-step${d ? ' done' : ''}${ok && !d ? ' ok' : ''}${s.n === open[0].n ? ' current' : ''}"><i>${d ? '✓' : s.n}</i><span>${s.t}</span>` +
               `<button type="button" data-step="${s.n}" ${d || !ok ? 'disabled' : ''}>+${s.r} ⚙</button></div>`;
           }).join('');
         box.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => claimStep(+b.dataset.step); });
@@ -841,7 +906,7 @@
       box.hidden = false;
       box.innerHTML = `<div class="cw-start-h">Город растёт · ${goals.length - openGoals.length}/${goals.length}` +
         `<b>${next.done ? 'забери награду!' : 'дальше: ' + esc(next.title.toLowerCase())}</b></div>` +
-        goals.map((g) => `<div class="cw-step${g.claimed ? ' done' : ''}${g.done && !g.claimed ? ' ok' : ''}"><i>${g.claimed ? '✓' : g.n}</i><span>${esc(g.title)}</span>` +
+        goals.map((g) => `<div class="cw-step${g.claimed ? ' done' : ''}${g.done && !g.claimed ? ' ok' : ''}${g.n === next.n ? ' current' : ''}"><i>${g.claimed ? '✓' : g.n}</i><span>${esc(g.title)}</span>` +
           `<button type="button" data-goal="${g.n}" ${g.claimed || !g.done ? 'disabled' : ''}>+${g.reward} ⚙</button></div>`).join('');
       box.querySelectorAll('[data-goal]').forEach((b) => { b.onclick = () => claimGoal(+b.dataset.goal); });
     }
