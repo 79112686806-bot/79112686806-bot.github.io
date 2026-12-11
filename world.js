@@ -60,6 +60,11 @@
     turbine: (x, y) => ({ s: G(x, y, 1, `<path d="M-2 0l1-52h2l1 52z" fill="#eef3f4" ${st}/>`),
       a: [{ x, y: y - 52, z: 60, k: 'spin', svg: [0, 120, 240].map((a) => `<path transform="rotate(${a})" d="M0 0c-2-8-1-20 0-26 1 6 2 18 0 26z" fill="#fff" ${st}/>`).join('') + `<circle r="2.6" fill="${INK}"/>` }] }),
     flag: (x, y) => ({ s: G(x, y, 1, `<path d="M0 0v-46" ${sw(2)}/><circle cy="-47" r="2" fill="#c9a227"/>`), a: [{ x: x + 11, y: y - 39, z: 26, k: 'wave', svg: `<path d="M-11-7h22l-5 7 5 7h-22z" fill="${RED}" ${st}/>` }] }),
+    glider: (x, y) => ({ a: [{ x, y: y - 46, z: 64, k: 'float', svg: `<path d="M0 0L-36-7 0-15 36-7z" fill="#fff8ea" ${st}/><path d="M0-15v18l8 10" fill="none" ${sw(1.6)}/><path d="M-36-7h72" stroke="${INK2}" stroke-width=".8"/>` }] }),
+    balloon: (x, y) => ({ s: G(x, y, 1, `<path d="M0-52c-13 0-20 9-20 19 0 11 10 17 15 24h10c5-7 15-13 15-24 0-10-7-19-20-19z" fill="${RED}" ${st}/><path d="M0-52c-4 4-6 11-4 19 1 7 3 13 3 19M0-52c4 4 6 11 4 19-1 7-3 13-3 19" fill="none" stroke="#f6d4c4" stroke-width=".8"/><path d="M-5-9v7M5-9v7" ${st}/><path d="M-8-2h16v7H-8z" fill="#b47a43" ${st}/>`) }),
+    hangar: (x, y) => ({ s: G(x, y, 1, `<path d="M-42 0v-24c0-19 16-28 42-28s42 9 42 28V0z" fill="#d9c9ad" ${st}/><path d="M-32 0v-22c0-13 13-19 32-19s32 6 32 19V0z" fill="#f2e4c4" ${st}/><path d="M-9 0v-27h18V0" fill="#6e4b2c" ${st}/><path d="M0-46v-16" ${sw(2)}/><circle cy="-64" r="2" fill="#c9a227"/>`) }),
+    airship: (x, y) => ({ s: G(x, y, 1, `<ellipse cx="0" cy="-42" rx="46" ry="18" fill="#e8d4aa" ${st}/><path d="M-30-42h44M-34-34c8 5 9 11 4 17M-20-34c5 5 6 11 2 17M-6-34c4 5 4 11 1 17M8-34c4 5 4 11 1 17M22-34c5 5 6 11 2 17" stroke="${INK2}" stroke-width="1" fill="none"/><path d="M-8-24v7h16v-7" fill="#b47a43" ${st}/><path d="M12-24l10-7M12-24l10 7" ${sw(1.8)}/>`) }),
+    rocket: (x, y) => ({ s: G(x, y, 1, `<path d="M-9 0v-40h18V0z" fill="#f2e4c4" ${st}/><path d="M-9-40c0-8 4-14 9-18 5 4 9 10 9 18z" fill="${RED}" ${st}/><path d="M-9-8l-9 12h9M9-8l9 12H9M-6-2h12v8H-6z" fill="#b47a43" ${st}/><circle cy="-31" r="3" fill="#8fb2c4" ${st}/>`), a: [{ x, y: y - 2, z: 20, k: 'flame', svg: `<path d="M0 8c-5-3-4-9 0-13 4 4 5 10 0 13z" fill="#e0661b"/><path d="M0 8c-2-2-2-5 0-7 2 2 2 5 0 7z" fill="#ffd36b"/>` }] }),
     sign: (x, y) => ({ s: G(x, y, 1, `<path d="M0 0v-34" ${sw(2.4)}/><path d="M-26-36h40l8 7-8 7h-40z" fill="#e8d2a6" ${st}/><text x="-6" y="-25" font-family="Georgia,serif" font-weight="700" font-size="12" fill="${INK}" text-anchor="middle">СТАРТ</text>`) }),
     hut: (x, y) => ({ s: D.hut(x, y, 1.5) }), palm: (x, y) => ({ s: D.palm(x, y, 1.4) }), tower: (x, y) => ({ s: D.tower(x, y, 1.2) }),
   };
@@ -72,6 +77,16 @@
     { name: 'Город первых автомобилей', wash: '#c9b29a', marks: ['factory', 'tower'], decor: ['house', 'house', 'lamp', 'tree', 'bush', 'grass', 'house'] },
     { name: 'Город будущего', wash: '#a9c4cf', marks: ['city', 'turbine', 'turbine'], decor: ['block', 'block', 'panel', 'tree', 'bush', 'grass'] },
   ];
+
+  // Земли курса «Летательные аппараты»: свой маршрут от первого планера до неба будущего.
+  const AIR_BIOMES = [
+    { name: 'Деревня воздушных шаров', wash: '#e6c97a', marks: ['balloon', 'hut', 'flag'], decor: ['hut', 'field', 'tree', 'grass', 'flowers'] },
+    { name: 'Долина крыла', wash: '#b7c98a', marks: ['windmill', 'wings', 'glider'], decor: ['tree', 'field', 'grass', 'bush', 'flowers', 'hill'], river: true },
+    { name: 'Испытательный полигон', wash: '#c9b58c', marks: ['hangar', 'windmill', 'flag'], decor: ['field', 'grass', 'tree', 'bush', 'hill'] },
+    { name: 'Космодром и мастерская метлы', wash: '#b8c4d0', marks: ['rocket', 'workshop', 'airship'], decor: ['block', 'panel', 'grass', 'tree', 'lamp', 'tower'] },
+    { name: 'Небо будущего', wash: '#b9d0d6', marks: ['city', 'turbine', 'glider'], decor: ['block', 'panel', 'tree', 'grass', 'lamp'] },
+  ];
+
 
   // ---------- Транспорт: подробные рисунки (низ колёс — y = 0, ширина ~120) ----------
   const RDEF = `<defs>
@@ -118,6 +133,16 @@
   const BALLOON = { name: 'Воздушный шар', fact: 'Воздушный шар путешественника — летит туда, где ты сейчас учишься.',
     svg: `${shadow(20)}<g transform="translate(0 -14)"><path d="M0-84c-22 0-34 14-34 32 0 18 18 28 26 40h16c8-12 26-22 26-40 0-18-12-32-34-32z" fill="url(#rRed)" ${sw(1.6)}/><path d="M0-84c-9 6-12 20-9 34 2 14 5 26 5 38M0-84c9 6 12 20 9 34-2 14-5 26-5 38" fill="none" stroke="#f6d4c4" stroke-width="1.2"/><path d="M-6-12l-3 10M6-12l3 10" ${st}/><path d="M-10-2h20v10h-20z" fill="url(#rWood)" ${st}/></g>` };
 
+  // Транспорт курса «Летательные аппараты»: от бумажного планера до аппарата будущего.
+  const AIR_RIDES = [
+    { name: 'Бумажный планер', fact: 'Первый аппарат — бумажный планер. Он летит, пока есть скорость и правильно найдён центр тяжести.', svg: `${shadow(42)}<path d="M-46-36L34-58 12-31 2-34-10-18z" fill="#fff8ea" ${sw(1.8)}/><path d="M34-58L2-34M2-34l-6 22" fill="none" ${sw(1.4)}/><path d="M-30-40c25-8 45-8 66-4" stroke="${RED}" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>` },
+    { name: 'Планер с крылом', fact: 'Настоящий планер держится на восходящих потоках. Чем больше размах, тем легче ловить воздух.', svg: `${shadow(54)}<path d="M-58-34h116l-18-8H-40z" fill="#e8d4aa" ${sw(1.7)}/><path d="M-8-34v-18h20v18" fill="#c9a25a" ${st}/><path d="M36-34l18-16" ${sw(2)}/><circle cx="0" cy="-26" r="5" fill="#8fb2c4" ${st}/>` },
+    { name: 'Винтовой самолёт', fact: 'Винт отбрасывает воздух назад — по третьему закону Ньютона самолёт получает тягу вперёд.', svg: `${shadow(58)}<path d="M-60-34c0-9 7-13 18-13h60l20 9-20 9h-60c-11 0-18-4-18-5z" fill="#c9b48a" ${sw(1.7)}/><path d="M-10-47h20v13h-20z" fill="#8fb2c4" ${st}/><path d="M50-34c12 0 18 4 22 9" ${sw(2)}/><g transform="translate(38 -25)"><g class="wm-wh"><path d="M0-20v40M-20 0h40" stroke="${INK}" stroke-width="2.4"/></g></g>` },
+    { name: 'Реактивный аппарат', fact: 'Реактивная тяга не требует винта: струя газа вылетает назад, аппарат — вперёд.', svg: `${shadow(62)}<path d="M-64-34l28-12h54l28 12-28 12h-54z" fill="#c7d3d6" ${sw(1.7)}/><path d="M-20-46h28l12 12H-32z" fill="#8fb2c4" ${st}/><path d="M-64-34h-18M-64-28h-12" stroke="#e0661b" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="-34" r="4" fill="${INK}"/>` },
+    { name: 'Аппарат будущего', fact: 'Твой аппарат: придумай форму, крыло и двигатель — и проверь, что он действительно летит.', svg: `${shadow(62)}<path d="M-58-30c8-20 30-26 58-26s50 6 58 26l-14 10H-44z" fill="#e8d4aa" ${sw(1.7)}/><path d="M-16-54h32l12 22H-28z" fill="#8fb2c4" ${st}/><circle cx="-22" cy="-14" r="9" fill="#c9a227" ${st}/><circle cx="22" cy="-14" r="9" fill="#c9a227" ${st}/><path d="M-46-20c30-8 62-8 92 0" stroke="${RED}" stroke-width="1.6" fill="none" stroke-dasharray="5 4"/>` },
+  ];
+
+
   // ---------- Миниатюры тем (медальоны, 100×100, вписаны в круг) ----------
   const M = (body) => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
   const skyG = (a, b) => `<rect width="100" height="100" fill="${a}"/><rect y="62" width="100" height="38" fill="${b}"/>`;
@@ -133,7 +158,20 @@
     [/проект|разработ|собствен/i, M(`<rect width="100" height="100" fill="#2f5f86"/><g stroke="#5f8fb3" stroke-width=".7">${Array.from({ length: 10 }, (_, i) => `<path d="M${i * 10} 0v100M0 ${i * 10}h100"/>`).join('')}</g><g transform="translate(46 66) scale(.62)" fill="none" stroke="#eaf3f8" stroke-width="2.2"><path d="M-58-16c0-12 6-18 18-20l18-14h34l20 14c12 1 22 6 24 20l-2 6h-112z"/><circle cx="-32" cy="-11" r="12"/><circle cx="32" cy="-11" r="12"/><path d="M-18-48h14v12h-28zM2-48h10l14 12H2z"/></g><path d="M18 22h30M18 28h18" stroke="#eaf3f8" stroke-width="1.6"/><path d="M70 92l22-22 5 5-22 22-7 2z" fill="#e9b949" ${st}/><path d="M80 14l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z" fill="#ffe7a3"/>`)],
   ];
   const DEF_T = M(`<rect width="100" height="100" fill="#f3e6c6"/><g transform="translate(50 50)">${gearSvg(26, 14, '#e9b949')}</g>`);
-  const topicIcon = (title) => (TOPIC.find(([re]) => re.test(title)) || [0, DEF_T])[1];
+  // Иконки станций курса «Летательные аппараты» — по смыслу модуля.
+  const AIR_TOPIC = [
+    [/птиц|дневник/i, M(`${skyG('#f6ecd2','#e4cf9f')}<path d="M50 38L14 46l28 7 8 24 8-24 28-7z" fill="#fff8ea" ${sw(1.8)}/><path d="M50 38v31M14 46l36 15 36-15" fill="none" stroke="${INK2}" stroke-width="1"/><path d="M46 76c-10 8-18 8-26 2" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="4 3"/>`)],
+    [/легче|архимед|шар|дирижаб/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M50 22c-15 0-24 11-24 23 0 13 12 20 18 29h12c6-9 18-16 18-29 0-12-9-23-24-23z" fill="#e8d4aa" ${st}/><path d="M26 45c0-12 9-23 24-23" fill="none" stroke="${RED}" stroke-width="3"/><path d="M44 74h12l-3 9h-6z" fill="#b47a43" ${st}/>`)],
+    [/четыре|крыл/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M50 36L8 52l42 10 42-10z" fill="#fff8ea" ${st}/><path d="M8 52l42 24 42-24" fill="none" ${sw(1.8)}/><path d="M18 30l10-8M82 30l-10-8M50 26v-12" stroke="${RED}" stroke-width="2.4" stroke-linecap="round"/><path d="M50 66v18" stroke="#3f6a32" stroke-width="2.4" stroke-dasharray="4 3"/>`)],
+    [/профил/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M10 62c22-30 60-30 80-8-20-8-52-8-80 8z" fill="#fff8ea" ${st}/><path d="M8 74h84" stroke="${INK2}" stroke-width="1"/><g stroke="${RED}" stroke-width="2" fill="none"><path d="M18 30h34M18 38h26"/><path d="M46 30l-5-4M46 30l-5 4"/></g>`)],
+    [/центр|управлен/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M50 16v58" stroke="${INK}" stroke-width="2.6"/><path d="M14 40h72" stroke="${INK}" stroke-width="2.6"/><path d="M14 40l18-14M86 40L68 26" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="50" cy="62" r="6" fill="${RED}"/><path d="M50 68v12" stroke="${RED}" stroke-width="2"/>`)],
+    [/материал|прочност/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M12 70h76M22 70V28M78 70V28" stroke="${INK}" stroke-width="3"/><path d="M22 46h56" stroke="#b47a43" stroke-width="8"/><path d="M50 46v28" stroke="${RED}" stroke-width="3"/><path d="M42 74h16" stroke="${RED}" stroke-width="4"/>`)],
+    [/тяга|ветер|зме/i, M(`${skyG('#eef3f6','#dcc89a')}<circle cx="38" cy="50" r="22" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M38 50l16-16M38 50l-16-16M38 50v24" stroke="${INK}" stroke-width="3"/><circle cx="38" cy="50" r="4" fill="${RED}"/><g stroke="#3f6a32" stroke-width="2" fill="none"><path d="M68 34h24M68 48h24M68 62h24"/><path d="M88 34l4 0M88 48l4 0M88 62l4 0"/></g>`)],
+    [/ракет|орбит|космос/i, M(`<rect width="100" height="100" fill="#2f4f6a"/><g stroke="#8fb2c4" stroke-width=".7">${Array.from({length:10},(_,i)=>`<path d="M${i*10} 0v100M0 ${i*10}h100"/>`).join('')}</g><path d="M42 78l8-46 8 46z" fill="#fff8ea" ${st}/><path d="M50 32c4 6 6 13 6 20H44c0-7 2-14 6-20z" fill="#e8d4aa" ${st}/><path d="M42 78l-8 10h32l-8-10" fill="#c9a227" ${st}/><circle cx="50" cy="50" r="3" fill="${RED}"/><ellipse cx="50" cy="84" rx="30" ry="8" fill="none" stroke="#ffe7a3" stroke-width="1.4" stroke-dasharray="3 3"/>`)],
+    [/метл/i, M(`${skyG('#f6ecd2','#dcc89a')}<path d="M22 82l44-44" stroke="${INK}" stroke-width="5"/><path d="M58 30l6-6M64 24l6-6" stroke="${INK}" stroke-width="2"/><path d="M18 78l-8 8M26 74l-8 8M34 70l-8 8M42 66l-8 8M50 62l-8 8" stroke="#b47a43" stroke-width="3" stroke-linecap="round"/><path d="M70 20c10 6 14 16 10 24" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="4 3"/>`)],
+    [/проект|аппарат/i, M(`<rect width="100" height="100" fill="#2f5f86"/><g stroke="#5f8fb3" stroke-width=".7">${Array.from({length:10},(_,i)=>`<path d="M${i*10} 0v100M0 ${i*10}h100"/>`).join('')}</g><path d="M50 24L14 40l36 12 36-12z" fill="#fff8ea" ${st}/><path d="M50 52v25l10 12" fill="none" stroke="#eaf3f8" stroke-width="2"/><path d="M74 78l10-10 4 4-10 10-6 2z" fill="#e9b949" ${st}/><path d="M20 24l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z" fill="#ffe7a3"/>`)],
+  ];
+  const topicIcon = (title, slug = '') => ((slug === 'airplane' ? AIR_TOPIC : TOPIC).find(([re]) => re.test(title)) || [0, DEF_T])[1];
   const BADGE = { done: '<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="3.2"/>', review: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>', locked: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>', buy: '<path d="M3 4h2.5l2.2 10.5h10l2-7.5H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>' };
   const badge = (k) => BADGE[k] ? `<i class="wm-badge b-${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${BADGE[k]}</svg></i>` : '';
 
@@ -165,11 +203,11 @@
   // ---------- Раскладка и украшения ----------
   const STEP = 165, TAIL = 160, PAD = 90; let HEAD = 180;
   const XS = [150, 330, 350, 190, 120, 300, 360, 200, 130, 280];
-  function layout(modules, biomeShift = 0) {
+  function layout(modules, biomeShift = 0, biomes = BIOMES) {
     let y = 64, k = 0; const regions = [], pts = [{ x: W / 2, y: 40, kind: 'start' }];
     modules.forEach((m, bi) => {
-      const lb = (bi + biomeShift) % BIOMES.length;
-      const y0 = y, r = { m, bi, lb, y0, stations: [], biome: BIOMES[lb] };
+      const lb = (bi + biomeShift) % biomes.length;
+      const y0 = y, r = { m, bi, lb, y0, stations: [], biome: biomes[lb] };
       y += HEAD;
       m.lessons.forEach((l) => { const p = { x: Math.round((XS[k++ % XS.length] * W) / 480), y, kind: 'st', l, bi }; r.stations.push(p); pts.push(p); y += STEP; });
       y += TAIL - STEP + 30;
@@ -282,9 +320,9 @@
 @keyframes wmSpark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(-90px,var(--y)) scale(.3)}}
 @keyframes wmBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 /* заголовок земли */
-.wm-land{position:absolute;left:50%;transform:translate(-50%,0);width:calc(var(--u)*290);text-align:center;padding:calc(var(--u)*8) calc(var(--u)*14);background:#f6ead0;border:1.5px solid ${INK};box-shadow:0 0 0 3px #f6ead0,0 0 0 4px rgba(74,44,20,.5),0 6px 14px rgba(60,30,10,.2);border-radius:3px;z-index:2}
+.wm-land{position:absolute;left:50%;transform:translate(-50%,0);width:min(calc(var(--u)*290),calc(100% - 24px));text-align:center;padding:calc(var(--u)*8) calc(var(--u)*14);background:#f6ead0;border:1.5px solid ${INK};box-shadow:0 0 0 3px #f6ead0,0 0 0 4px rgba(74,44,20,.5),0 6px 14px rgba(60,30,10,.2);border-radius:3px;z-index:2;overflow-wrap:anywhere}
 .wm-land small{display:block;font-size:clamp(9.5px,calc(var(--u)*11),13px);letter-spacing:.12em;text-transform:uppercase;color:var(--sanguine,#9a3a1b)}
-.wm-land b{display:block;font:700 clamp(15px,calc(var(--u)*20),24px)/1.1 "Cormorant Garamond",Georgia,serif}
+.wm-land b{display:block;font:700 clamp(14px,calc(var(--u)*18),20px)/1.1 "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere}
 .wm-land span{display:block;font-size:clamp(10.5px,calc(var(--u)*12),14px);color:var(--ink-soft,#6e4b2c);font-style:italic}
 .wm-land.fog{opacity:.75}
 /* станции */
@@ -303,7 +341,7 @@
 .wm-ring{position:absolute;inset:calc(var(--u)*-12);width:calc(100% + var(--u)*24);height:calc(100% + var(--u)*24);transform:rotate(-90deg);pointer-events:none}
 .wm .wm-badge{position:absolute;right:-6%;bottom:-6%;width:calc(var(--u)*28);height:calc(var(--u)*28);border-radius:50%;display:grid;place-items:center;color:#fff;background:#c9a227;border:2px solid #fff6e6;z-index:1}
 .wm .wm-badge svg{width:62%;height:62%;display:block}.wm .wm-badge.b-review{background:#d48a2c}.wm .wm-badge.b-locked,.wm .wm-badge.b-buy{background:#8a7c66}
-.wm-lbl{margin-top:calc(var(--u)*12);max-width:calc(var(--u)*170);padding:3px 9px;border-radius:3px;background:rgba(246,234,208,.94);border:1px solid rgba(74,44,20,.35);font-size:clamp(11px,calc(var(--u)*13),15px);line-height:1.25;text-align:center}
+.wm-lbl{margin-top:calc(var(--u)*12);max-width:min(calc(var(--u)*170),42vw);padding:3px 9px;border-radius:3px;background:rgba(246,234,208,.94);border:1px solid rgba(74,44,20,.35);font-size:clamp(11px,calc(var(--u)*13),15px);line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .wm-lbl small{display:block;font-size:clamp(10.5px,calc(var(--u)*11),13px);color:var(--ink-soft,#6e4b2c)}
 .wm-st.s-locked .wm-lbl,.wm-st.s-buy .wm-lbl{color:var(--ink-soft,#6e4b2c)}
 .wm-tag{position:absolute;bottom:calc(100% + var(--u)*14);left:50%;transform:translateX(-50%);padding:6px 14px;border:2px solid var(--sanguine,#9a3a1b);border-radius:5px;background:#fff8e8;color:var(--sanguine,#9a3a1b);font-weight:700;font-size:clamp(13px,calc(var(--u)*15),17px);white-space:nowrap;animation:pmBob 1.6s ease-in-out infinite;pointer-events:none;z-index:3}
@@ -330,7 +368,7 @@
   function build(modules, slug, fogFrom, doneKey, doneLenOf) {
     const key = [slug, W, fogFrom, doneKey, modules.map((m) => m.id + ':' + m.lessons.map((l) => l.id).join('.')).join('|')].join('/');
     if (cache.has(key)) return cache.get(key);
-    const lay = layout(modules, slug === 'wheel' ? 1 : 0), road = spline(lay.pts.map((p) => ({ x: p.x, y: p.y })));
+    const lay = layout(modules, slug === 'wheel' ? 1 : 0, slug === 'airplane' ? AIR_BIOMES : BIOMES), road = spline(lay.pts.map((p) => ({ x: p.x, y: p.y })));
     if (lay.regions.length) lay.regions[lay.regions.length - 1].last = true;
     const seed = [...String(slug || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
     const rivers = decorate(lay, road, seed), doneLen = doneLenOf(lay, road);
@@ -367,7 +405,9 @@
     const H = lay.H, stations = lay.pts.filter((p) => p.kind === 'st'), target = ti >= 0 ? stations[ti] : null;
     const knotOf = (p) => road.knots[lay.pts.indexOf(p)];
     const targetLen = target ? Math.max(0, knotOf(target) - 80) : road.len;
-    const themed = slug === 'wheel', ride = themed ? RIDES[Math.min(curBlock, RIDES.length - 1)] : BALLOON;
+    const themed = slug === 'wheel' || slug === 'airplane';
+    const ride = slug === 'wheel' ? RIDES[Math.min(curBlock, RIDES.length - 1)]
+      : slug === 'airplane' ? AIR_RIDES[Math.min(curBlock, AIR_RIDES.length - 1)] : BALLOON;
 
     let html = '';
     lay.regions.forEach((r, i) => {
@@ -389,7 +429,7 @@
         const pct = l.steps ? Math.round((l.done * 100) / l.steps) : 0;
         const ring = l.state === 'current' ? `<span class="wm-pulse"></span><svg class="wm-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(74,44,20,.18)" stroke-width="6"/><circle cx="50" cy="50" r="46" fill="none" stroke="#c9a227" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(289 * pct) / 100} 290"/></svg>` : '';
         html += `<button type="button" class="wm-st s-${l.state}" data-id="${l.id}" style="left:${f1((p.x / W) * 1000) / 10}%;top:${f1((p.y / H) * 1000) / 10}%" aria-label="${esc(l.title)}${sub ? ' — ' + esc(sub) : ''}">`
-          + `${l.state === 'current' ? `<span class="wm-tag">${l.done ? 'Продолжить' : 'Начать'}</span>` : ''}<span class="wm-med">${topicIcon(l.title)}${ring}${badge(l.state)}</span>`
+          + `${l.state === 'current' ? `<span class="wm-tag">${l.done ? 'Продолжить' : 'Начать'}</span>` : ''}<span class="wm-med">${topicIcon(l.title, slug)}${ring}${badge(l.state)}</span>`
           + `<span class="wm-lbl">${esc(l.title)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
       });
       const kind = r.last && courseId ? 'course' : 'block', ref = kind === 'course' ? courseId : r.m.id;

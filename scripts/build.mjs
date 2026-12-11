@@ -393,7 +393,7 @@ async function main() {
   for (const p of PROGRAMS) {
     const path = programPath(p);
     const soon = p.status === 'soon';
-    // «Летательные аппараты. Полёты на метле…» → в заголовке выдачи оставляем первую часть названия
+    // длинное название в заголовке выдачи сокращаем до первой части
     const short = p.title.split(/\.\s/)[0];
     const title = fitTitle(
       `${p.title} — программа для детей 9–14 лет`,
