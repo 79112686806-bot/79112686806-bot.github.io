@@ -3263,7 +3263,7 @@ async function openCourseDashboard(i){const session=await requireLogin();if(!ses
   const cabJs=need(...CAB_JS).catch(e=>console.warn(e.message));
   await ensureCourses();selectedCourse=i;const slug=courseSlug[i];const uid=session.user.id;
   dash={modules:[],lessons:[],progress:{},materials:[],calls:{},unread:{},scope:'full',access:new Set(),userId:uid,slug,current:null,eps:new Set(),watched:new Set(),researched:new Set(),status:null,resOk:new Set()};
-  dashBar.innerHTML='';railLab.hidden=slug!=='wheel';
+  dashBar.innerHTML='';railLab.hidden=!['wheel','airplane'].includes(slug);
   dashCourse.textContent=courses[i][1];dashH.textContent='Курс «'+courses[i][1]+'»';dashIntro.textContent='';dashCheer.innerHTML='';toggleProgram(false);
   sideAccordion.innerHTML='<p class="note">Загружаем программу…</p>';lessonArea.innerHTML='';showPage('dashboard');
   const courseQ=f=>sb.from('courses').select(`id,price,modules(id,sort,title,lessons(id,sort,title,research_task${f}))`).eq('slug',slug).single();
@@ -3327,13 +3327,14 @@ function todayHtml(){const st=dash.status||{};if(!window.Hero)return '';
     +`</div></div>`}
 // бейджи на кнопках курса: новая лаборатория, доход города
 function railBadges(){const st=dash.status||{},ready=st.city_ready||0;
-  rbLab.textContent=dash.slug==='wheel'&&labNew()?'новое':'';rbCity.textContent=ready?'+'+ready+' ⚙':''}
+  rbLab.textContent=(dash.slug==='wheel'||dash.slug==='airplane')&&labNew()?'новое':'';rbCity.textContent=ready?'+'+ready+' ⚙':''}
 function railMark(id,title){document.querySelectorAll('.side-item,.side-pin,.rail-btn').forEach(x=>x.classList.toggle('active',x.dataset.id===id));sideNow.textContent=title}
 async function barRefresh(){const st=await Path.bar(dashBar,{sb,userId:dash.userId,onGears:()=>openShop()}).catch(()=>null);if(st)dash.status=st;railBadges()}
 // Мой город (city.js): строится за шестерёнки, растёт с каждым пройденным блоком
 // Мастерская: лаборатория, город и лавка в одном месте
 function railWorkshop(){
-  const lab=(document.getElementById('railLab')&&!document.getElementById('railLab').hidden)?'<button type="button" class="ws-item" onclick="closeModal();openLab()"><span class="ws-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></span><b>Лаборатория</b><small>Опыты с машинкой и настоящим автомобилем</small></button>':'';
+  const labSub=dash.slug==='airplane'?'Опыты с шаром, крылом, ракетой и метлой':'Опыты с машинкой и настоящим автомобилем';
+  const lab=(document.getElementById('railLab')&&!document.getElementById('railLab').hidden)?'<button type="button" class="ws-item" onclick="closeModal();openLab()"><span class="ws-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></span><b>Лаборатория</b><small>'+labSub+'</small></button>':'';
   show('<div class="eyebrow">Мастерская</div><h2>Что будем делать?</h2><p>Игры и опыты клуба — в одном месте.</p><div class="ws-grid">'+lab+'<button type="button" class="ws-item" onclick="closeModal();openCity()"><span class="ws-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21v-8l4-3 4 3v8"/><path d="M13 21V9l4-3 4 3v12"/><path d="M8 21v-3h2v3"/></svg></span><b>Мой город</b><small>Стройте и расширяйте город изобретателя</small></button><button type="button" class="ws-item" onclick="closeModal();openShop()"><span class="ws-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M2.5 9h19v4h-19z"/><path d="M12 9v11"/><path d="M12 9c-3 0-4.5-1-4.5-3a2 2 0 0 1 4 0c.3 1.6.5 3 .5 3M12 9c3 0 4.5-1 4.5-3a2 2 0 0 0-4 0c-.3 1.6-.5 3-.5 3"/></svg></span><b>Лавка мастера</b><small>Шестерёнки, украшения и настоящие призы</small></button></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Закрыть</button></div>');
 }
 function openCity(){if(!window.City)return void need('city').then(()=>window.City&&openCity(),()=>{});flushSave();closeChat();stopEpisode();dash.current=null;++openToken;railMark('city','Мой город');
@@ -3346,7 +3347,7 @@ function openGarage(){if(!window.Garage)return void need('garage').then(()=>wind
 function labNew(){try{return !localStorage.getItem('labCoach')}catch(e){return false}}
 function openLab(){flushSave();closeChat();stopEpisode();dash.current=null;const tok=++openToken;railMark('lab','Лаборатория');setTimeout(railBadges,1500);
   lessonArea.innerHTML='<div id="labBox"><p class="note" style="text-align:center;padding:60px 0">Загружаем лабораторию…</p></div>';lessonIn();
-  import('/lab-car.js'+(JSV['lab-car']?'?v='+JSV['lab-car']:'')).then(m=>{const b=document.getElementById('labBox');if(tok===openToken&&b)m.start(b)},()=>{const b=document.getElementById('labBox');if(b)b.innerHTML='<p class="note">Лаборатория не загрузилась. Проверьте интернет и обновите страницу.</p>'})}
+  import((dash.slug==='airplane'?'/lab-air.js':'/lab-car.js')+(JSV[dash.slug==='airplane'?'lab-air':'lab-car']?'?v='+JSV[dash.slug==='airplane'?'lab-air':'lab-car']:'')).then(m=>{const b=document.getElementById('labBox');if(tok===openToken&&b)m.start(b)},()=>{const b=document.getElementById('labBox');if(b)b.innerHTML='<p class="note">Лаборатория не загрузилась. Проверьте интернет и обновите страницу.</p>'})}
 // Мемо «Инженерия» — та же игра, что на сайте (/igra/): ученик играет своим входом, шестерёнки идут в этот же город
 function openMemo(){flushSave();location.href='/igra/'}
 

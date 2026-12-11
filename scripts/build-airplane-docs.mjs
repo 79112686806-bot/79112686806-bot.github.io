@@ -3,7 +3,6 @@
 // HTML: tmp-airplane-docs/mNN.html; PDF печатается Chrome (см. команды в конце).
 import fs from 'node:fs';
 import { diagramSvg } from './airplane-diagrams.mjs';
-import { resources } from './airplane-resources.mjs';
 
 const data = JSON.parse(fs.readFileSync('content/airplane-course.json', 'utf8'));
 const chapters = JSON.parse(fs.readFileSync('content/airplane-chapters.json', 'utf8'));
@@ -114,7 +113,7 @@ function doc(m, c, i) {
   const p3 = `<h2>${target()}Как стало</h2>${c.how_became.slice(1).map((p) => `<p>${esc(p)}</p>`).join('')}<div class="info">${bulb()}<div><b>Это интересно</b><p>${esc(c.interesting || facts[i])}</p></div></div>${diagramSvg(i)}`;
   const p4 = `<h2>${target()}Почему это работает</h2>${c.why.map((p) => `<p>${esc(p)}</p>`).join('')}<div class="quote"><b>Запомни.</b> ${esc(c.remember || c.why[2])}</div><div class="calc"><b>Посчитаем</b><p>${esc(calc[i])}</p></div><div class="fig fig2"><img src="${img(imgs2[i])}" alt=""><p>${esc(caps2[i])}</p></div>${q[2] ? qbox(q[2]) : ''}`;
   const p5 = `<h2>${target()}Практическое задание</h2><div class="task"><div class="task-h"><span class="pencil">+</span><div><b>${esc(c.task.title)}</b><p>${esc(c.task.conclusion)}</p></div></div><h3>Ход работы</h3><ol>${c.task.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><table><tr>${c.task.table.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${Array.from({ length: 4 }, () => `<tr>${c.task.table.map(() => '<td></td>').join('')}</tr>`).join('')}</table><p class="small">${esc(c.task.conclusion)}</p></div><h3>Что записать в вывод</h3><ol class="prompts"><li>Какая гипотеза была до опыта?</li><li>Что показали цифры и что оказалось неожиданным?</li><li>Что ты изменишь во второй версии?</li></ol>`;
-  const p6 = `<h2>${target()}Подсказки и ресурсы</h2>${q.map((x, k) => `<div class="hint"><b>Вопрос ${x.n}. ${esc(x.q)}</b><p>${esc(c.hints[k] || '')}</p></div>`).join('')}<h3>Что дальше</h3><p>${i < mods.length - 1 ? `Следующий модуль — «${esc(chapters[i + 1].title)}».` : 'Финальный модуль — свой аппарат и защита проекта.'}</p><h3>Ресурсы, чтобы прокачаться</h3><ul class="res">${resources[i].map(([k,t,u,n])=>`<li><b>${esc(k)}</b> <a href="${u}">${esc(t)}</a> — ${esc(n)}</li>`).join('')}</ul>`;
+  const p6 = `<h2>${target()}Подсказки</h2>${q.map((x, k) => `<div class="hint"><b>Вопрос ${x.n}. ${esc(x.q)}</b><p>${esc(c.hints[k] || '')}</p></div>`).join('')}<h3>Что дальше</h3><p>${i < mods.length - 1 ? `Следующий модуль — «${esc(chapters[i + 1].title)}».` : 'Финальный модуль — свой аппарат и защита проекта.'}</p>`;
   return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>
   @font-face{font-family:'PT Serif';src:url('${font('PTSerif-400.woff2')}');font-weight:400;font-style:normal}
   @font-face{font-family:'PT Serif';src:url('${font('PTSerif-700.woff2')}');font-weight:700;font-style:normal}

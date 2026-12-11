@@ -1,7 +1,6 @@
 // Мобильные PDF для просмотрщика курса: <mNN>.m.pdf, A5, крупный текст, одна колонка.
 import fs from 'node:fs';
 import { diagramSvg } from './airplane-diagrams.mjs';
-import { resources } from './airplane-resources.mjs';
 
 const data = JSON.parse(fs.readFileSync('content/airplane-course.json', 'utf8'));
 const chapters = JSON.parse(fs.readFileSync('content/airplane-chapters.json', 'utf8'));
@@ -41,8 +40,8 @@ function page(c, m, i) {
   <h2>${target()}Как стало</h2>${c.how_became.map(x=>`<p>${esc(x)}</p>`).join('')}${diagramSvg(i)}<div class="info"><b>Это интересно</b><p>${esc(c.interesting || c.how_became[2])}</p></div>
   <h2>${target()}Почему это работает</h2>${c.why.map(x=>`<p>${esc(x)}</p>`).join('')}<div class="quote"><b>Запомни.</b> ${esc(c.remember || c.why[2])}</div><div class="calc"><b>Посчитаем</b><p>${esc(c.calc || '')}</p></div>
   <div class="fig"><img src="${img(imgs2[i])}" alt=""></div><h2>${target()}Практическое задание</h2><div class="task"><b>${esc(c.task.title)}</b><ol>${c.task.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><table><tr>${c.task.table.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${Array.from({length:4},()=>`<tr>${c.task.table.map(()=>'<td>&nbsp;</td>').join('')}</tr>`).join('')}</table><p>${esc(c.task.conclusion)}</p></div>
-  <h2>${target()}Подсказки и ресурсы</h2>${q.map((x,k)=>`<div class="hint"><b>Вопрос ${x.n}. ${esc(x.q)}</b><p>${esc(c.hints[k]||'')}</p></div>`).join('')}
-  <h2>Ресурсы, чтобы прокачаться</h2><ul class="res">${resources[i].map(([k,t,u,n])=>`<li><b>${esc(k)}</b> <a href="${u}">${esc(t)}</a> — ${esc(n)}</li>`).join('')}</ul><div class="foot">Инженерный клуб · ${esc(c.title)}</div></body></html>`;
+  <h2>${target()}Подсказки</h2>${q.map((x,k)=>`<div class="hint"><b>Вопрос ${x.n}. ${esc(x.q)}</b><p>${esc(c.hints[k]||'')}</p></div>`).join('')}
+  <div class="foot">Инженерный клуб · ${esc(c.title)}</div></body></html>`;
 }
 
 fs.mkdirSync('tmp-airplane-docs',{recursive:true});
