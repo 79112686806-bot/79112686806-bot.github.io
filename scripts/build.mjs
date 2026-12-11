@@ -260,7 +260,6 @@ async function main() {
     writeFileSync(`${OUT}/episode.js`, readFileSync(`${OUT}/episode.js`, 'utf8').replace('{/*EPV*/}', JSON.stringify(epv)));
   }
   if (existsSync('assets')) cpSync('assets', `${OUT}/assets`, { recursive: true });
-  if (existsSync('materials')) cpSync('materials', `${OUT}/materials`, { recursive: true });
   cpSync('vendor', `${OUT}/vendor`, { recursive: true });   // supabase-js со своего сайта, без внешнего CDN
   writeFileSync(`${OUT}/config.js`, `window.APP_CONFIG=${JSON.stringify({ supabaseUrl: url, supabaseKey: key, siteEmail: INFO.email || '', ymapsKey: process.env.YANDEX_MAPS_KEY || INFO.ymapsKey || '' })};\n`);
 
