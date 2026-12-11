@@ -1,4 +1,4 @@
-// Лаборатория «Летательные аппараты» — 3D-опыты по 8 исследованиям курса.
+﻿// Лаборатория «Летательные аппараты» — 3D-опыты по 8 исследованиям курса.
 // three.js из /vendor/ через import map. start(root) рисует сцену; при уходе со страницы цикл останавливается.
 import * as THREE from 'three';
 import { OrbitControls } from '/vendor/OrbitControls.js';
@@ -50,7 +50,7 @@ function makeAirfoil(chord = 3, thick = .38, camber = .11) {
   return solid(geo, MAT.paper);
 }
 
-export function start(root) {
+export function start(root, opts = {}) {
   if (!root) return;
   root.innerHTML = `<div class="la">
     <div class="la-top"><div><div class="la-kicker">3D-лаборатория · Летательные аппараты</div><h2>Опыты и исследования</h2><p>Вращай сцену мышью или пальцем. Выбери опыт и нажми «Запустить».</p></div><div class="la-hint">3D · можно вращать</div></div>
