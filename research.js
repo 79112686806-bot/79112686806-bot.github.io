@@ -87,9 +87,10 @@
     lab: '/research-lab.html',
     shapes: '/research-shapes.html',
     measure: '/research-measure.html',
+    air: '/research-air.html',
   };
   // высота под содержимое каждой сцены — чтобы отступ до нижнего текста был одинаковый
-  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455, lab: 400, shapes: 455, measure: 455 };
+  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455, lab: 400, shapes: 455, measure: 455, air: 360 };
   // сцена сообщает свою высоту — подгоняем iframe, чтобы отступ до текста был одинаковым
   if (typeof window !== 'undefined' && !window.__sceneHeightBound) {
     window.__sceneHeightBound = true;
@@ -103,7 +104,7 @@
   }
   const stageBlock = (plan) => {
     if (plan && plan.scene && SCENES[plan.scene]) {
-      const src = SCENES[plan.scene] + (plan.scene === 'lab' ? `?mode=${encodeURIComponent(plan.scene_mode || 'shapes')}&embed=1&v=20261210` : '?embed=1&v=20261210');
+      const src = SCENES[plan.scene] + `?embed=1&v=20261210${plan.scene === 'air' ? '&chapter=' + encodeURIComponent(plan.scene_mode || '0') : plan.scene === 'lab' ? '&mode=' + encodeURIComponent(plan.scene_mode || 'shapes') : ''}`;
       return `<div class="r-scene" style="margin:0 0 10px;border:0;border-radius:14px;overflow:hidden;background:transparent">` +
         `<iframe src="${src}" title="3D-опыт" loading="lazy" allow="fullscreen" scrolling="no" style="width:100%;height:${SCENE_H[plan.scene] || 400}px;border:0;display:block;background:transparent;overflow:hidden"></iframe></div>` +
         (plan.caption ? `<p class="st-cap" style="margin:4px 0 10px;font-size:14px;line-height:1.45;color:#3a2313">${esc(plan.caption)}</p>` : '');

@@ -3621,7 +3621,7 @@ async function openLesson(id){flushSave();closeChat();stopEpisode();const l=dash
   if(task){const a=answer||{};const f=(name,label)=>`<label>${label}<textarea rows="2" data-f="${name}">${escapeHtml(a[name]||'')}</textarea></label>`;
     if(String(a.conclusion||'').trim())dash.resOk.add(l.id);
     // с шаблоном — гипотеза, таблицы замеров и вывод; без шаблона — четыре текстовых поля, как раньше
-    research=`<div class="research-card">${air3d}`+(plan
+    research=`<div class="research-card">`+(plan
       ?`<div class="research-fields one">${f('hypothesis','Гипотеза')}</div><div class="research-tables">${Research.editHtml(plan,a.data)}</div><div class="research-fields one">${f('conclusion','Вывод')}</div>`
       :`<div class="research-fields">${f('hypothesis','Гипотеза')}${f('method','Как измеряем')}${f('result','Результат')}${f('conclusion','Вывод')}</div>`)+
       `<p class="note" id="researchSaved" style="margin-top:10px"></p><p class="note">Шаг засчитается, когда заполнишь вывод.</p></div>`}
