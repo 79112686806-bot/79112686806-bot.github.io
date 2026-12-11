@@ -319,6 +319,40 @@
   }
 
   // дым — три отдельных клуба: каждый движется целиком (это делает видеокарта, без перерисовки картинки)
+  // ---------- Одна непрерывная небесная карта: без швов между этапами ----------
+  function skyFullSvg(lay, road, doneLen, fogFrom) {
+    const H = lay.H, W2 = W / 2;
+    let g = `<defs><linearGradient id="skyAll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2dfb6"/><stop offset=".10" stop-color="#e6e3c8"/><stop offset=".28" stop-color="#c4dce0"/><stop offset=".52" stop-color="#9fc4d6"/><stop offset=".72" stop-color="#6f9bbb"/><stop offset=".90" stop-color="#385774"/><stop offset="1" stop-color="#15263d"/></linearGradient></defs>`;
+    g += `<rect width="${W}" height="${H}" fill="url(#skyAll)"/>`;
+    g += `<path d="M0 110 C${W * .25} 90 ${W * .6} 130 ${W} 106V0H0z" fill="#dcc59a"/>`;
+    g += `<path d="M0 116 C${W * .25} 96 ${W * .6} 136 ${W} 112" fill="none" stroke="rgba(74,44,20,.35)" stroke-width="1.4"/>`;
+    g += `<g transform="translate(${W2} 116)"><path d="M-150 0h300" stroke="rgba(74,44,20,.6)" stroke-width="15"/><path d="M-150 0h300" stroke="#f2e2c0" stroke-width="11"/><path d="M-128 0h256" stroke="#9a3a1b" stroke-width="1.3" stroke-dasharray="12 10"/><path d="M-150-34h24v34h-24z" fill="#d9c196" ${st}/><path d="M-156-35l30-16 30 16z" fill="#b45f3d" ${st}/><path d="M-126-34v34" stroke="${INK2}" stroke-width="1"/></g>`;
+    g += `<circle cx="${W - 58}" cy="92" r="30" fill="#f3d27a" opacity=".55"/><circle cx="${W - 58}" cy="92" r="18" fill="#f7e3a2" opacity=".7"/>`;
+    for (let i = 0; i < 18; i++) {
+      const cx = 25 + ((i * 173 + 31) % (W - 50)), cy = 130 + ((i * 211 + 61) % (H * .58)), s = .4 + ((i * 13) % 27) / 45;
+      g += `<g transform="translate(${f1(cx)} ${f1(cy)}) scale(${f1(s)})" opacity="${i % 3 ? '.55' : '.32'}"><path d="M-34-2c0-11 12-15 19-8 4-10 22-9 24 2 9-2 14 8 6 12H-30c-7 0-7-5-4-6z" fill="#fffaf0" stroke="rgba(110,75,44,.18)" stroke-width="1.1"/></g>`;
+    }
+    for (let i = 0; i < 42; i++) {
+      const x = (i * 97 + 17) % W, y = H * .55 + ((i * 137) % Math.max(80, H * .4));
+      g += `<circle cx="${x}" cy="${f1(y)}" r="${i % 5 === 0 ? 1.5 : .9}" fill="#fff6dc" opacity="${i % 4 ? '.75' : '.4'}"/>`;
+    }
+    g += `<path d="${road.d}" fill="none" stroke="#fff8e8" stroke-opacity=".72" stroke-width="18" stroke-linecap="round"/><path d="${road.d}" fill="none" stroke="#9a3a1b" stroke-width="2.3" stroke-dasharray="7 9" stroke-linecap="round"/>`;
+    if (doneLen > 0) g += `<path d="${road.d}" fill="none" stroke="#c9a227" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${f1(doneLen)} ${Math.ceil(road.len) + 10}"/>`;
+    const at = (r) => r.y0 + (r.y1 - r.y0) * .55;
+    const r1 = lay.regions[1], r2 = lay.regions[2], r3 = lay.regions[3], r4 = lay.regions[4];
+    if (r1) { const y = at(r1); g += `<g transform="translate(${W * .28} ${y - 20})"><path d="M0-60c-22 0-34 14-34 32 0 17 15 26 24 39h20c9-13 24-22 24-39 0-18-12-32-34-32z" fill="#d7b78c" ${st}/><path d="M-8-9v7M8-9v7M-12 0h24v9h-24z" fill="#b47a43" ${st}/></g>`; }
+    if (r2) { const y = at(r2); g += `<g transform="translate(${W2} ${y})"><path d="M-105 0c0-52 27-78 105-78s105 26 105 78" fill="none" stroke="rgba(74,44,20,.45)" stroke-width="2.6"/><path d="M-82 0c0-40 22-60 82-60s82 20 82 60" fill="none" stroke="rgba(74,44,20,.22)" stroke-width="1.1" stroke-dasharray="5 7"/><path d="M-74 0h148" stroke="${INK2}" stroke-width="1.8"/></g>`; }
+    if (r3) { const y = at(r3); g += `<g transform="translate(${W2} ${y})"><path d="M-70 0h140" stroke="${INK2}" stroke-width="1.8"/><path d="M-20 0v-42h40V0z" fill="#e8d4aa" ${st}/><path d="M-20-42c0-16 8-27 20-36 12 9 20 20 20 36z" fill="#c9a25a" ${st}/><path d="M-7-7h14v12H-7z" fill="#b47a43" ${st}/><path d="M46 0v-86M38-86h16" stroke="${INK}" stroke-width="2.2"/><circle cy="-35" r="4.5" fill="#8fb2c4" ${st}/></g>`; }
+    if (r4) { const y = at(r4); g += `<g transform="translate(${W2} ${y})"><ellipse rx="88" ry="24" fill="none" stroke="#ffe7a3" stroke-width="1.4" stroke-dasharray="5 6"/><circle r="30" fill="#d9e5e8" ${st}/><circle r="9" fill="#8fb2c4" ${st}/><path d="M-30 0h-100M30 0h100" stroke="#ffe7a3" stroke-width="1.2" stroke-dasharray="2 6"/></g>`; }
+    g += L.sign(W2 - 44, 42).s;
+    g += `<g transform="translate(${W - 48} 52)" opacity=".8"><circle r="24" fill="rgba(255,250,238,.65)" ${st}/><path d="M0-27l4 23-4 3-4-3zM0 27l4-23-4-3-4 3z" fill="${INK}"/><path d="M-27 0l23 4 3-4-3-4zM27 0l-23 4-3-4 3-4z" fill="#b47a43" ${st}/></g>`;
+    if (fogFrom < lay.regions.length) {
+      const y = lay.regions[fogFrom].y0;
+      g += `<rect x="0" y="${y - 60}" width="${W}" height="${H - y + 60}" fill="#0d2032" opacity=".16"/>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2}" height="${H * 2}">${g}</svg>`;
+  }
+
   const piece = (a, H) => a.k === 'smoke' ? [[0, 10, 5], [3, 0, 6], [1, -12, 7]].map(([dx, dy, r], i) => piece({ x: a.x + dx, y: a.y + dy, z: r * 2 + 2, k: 'smoke p' + (i + 1), svg: `<circle r="${r}" fill="${a.fill}"/>` }, H)).join('')
     : `<div class="wm-a ${a.k}" style="left:${f1(((a.x - a.z / 2) / W) * 100)}%;top:${f1(((a.y - a.z / 2) / H) * 1000) / 10}%;width:${f1((a.z / W) * 100)}%"><svg viewBox="${-a.z / 2} ${-a.z / 2} ${a.z} ${a.z}">${a.svg}</svg></div>`;
   const CLOUD = `<path d="M-40 10c-3-12 12-18 20-10 5-12 26-10 28 3 10-3 16 8 8 13h-52c-8 0-8-6-4-6z" fill="#fffaf0" stroke="rgba(110,75,44,.4)" stroke-width="1.2"/>`;
@@ -363,6 +397,7 @@
 @keyframes wmBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 /* заголовок земли */
 .wm-land{position:absolute;left:50%;transform:translate(-50%,0);width:min(calc(var(--u)*290),calc(100% - 24px));text-align:center;padding:calc(var(--u)*8) calc(var(--u)*14);background:#f6ead0;border:1.5px solid ${INK};box-shadow:0 0 0 3px #f6ead0,0 0 0 4px rgba(74,44,20,.5),0 6px 14px rgba(60,30,10,.2);border-radius:3px;z-index:2;overflow-wrap:anywhere}
+.wm-alt{position:absolute;left:7px;z-index:3;padding:2px 5px;border-left:2px solid rgba(154,58,27,.7);background:rgba(255,248,232,.62);color:#5a3414;font:700 7.5px/1.2 "PT Serif",Georgia,serif;letter-spacing:.02em;white-space:nowrap}
 .wm-land small{display:block;font-size:clamp(9.5px,calc(var(--u)*11),13px);letter-spacing:.12em;text-transform:uppercase;color:var(--sanguine,#9a3a1b)}
 .wm-land b{display:block;font:700 clamp(13px,calc(var(--u)*16),17px)/1.12 "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere;white-space:normal}
 .wm-land span{display:block;font-size:clamp(10.5px,calc(var(--u)*12),14px);color:var(--ink-soft,#6e4b2c);font-style:italic}
@@ -414,16 +449,16 @@
     if (lay.regions.length) lay.regions[lay.regions.length - 1].last = true;
     const seed = [...String(slug || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
     const doneLen = doneLenOf(lay, road);
-    let imgs;
+    let imgs = [], bg = null;
     if (slug === 'airplane') {
       lay.regions.forEach((r) => { r.decor = []; r.marks = []; });
-      imgs = lay.regions.map((r, i) => URL.createObjectURL(new Blob([skyRegionSvg(lay, road, r, doneLen, r.bi >= fogFrom, i === 0, i)], { type: 'image/svg+xml' })));
+      bg = URL.createObjectURL(new Blob([skyFullSvg(lay, road, doneLen, fogFrom)], { type: 'image/svg+xml' }));
     } else {
       const rivers = decorate(lay, road, seed);
       imgs = lay.regions.map((r, i) => URL.createObjectURL(new Blob([regionSvg(lay, road, rivers, r, doneLen, r.bi >= fogFrom, i === 0)], { type: 'image/svg+xml' })));
     }
-    const out = { lay, road, imgs };
-    if (cache.size > 6) { const [k, v] = cache.entries().next().value; v.imgs.forEach((u) => URL.revokeObjectURL(u)); cache.delete(k); }
+    const out = { lay, road, imgs, bg };
+    if (cache.size > 6) { const [k, v] = cache.entries().next().value; v.imgs.forEach((u) => URL.revokeObjectURL(u)); if (v.bg) URL.revokeObjectURL(v.bg); cache.delete(k); }
     cache.set(key, out);
     return out;
   }
@@ -448,7 +483,7 @@
     const all = modules.flatMap((m) => m.lessons), ti = all.findIndex((l) => l.state !== 'done');
     const curBlock = ti >= 0 ? modules.findIndex((m) => m.lessons.includes(all[ti])) : modules.length - 1, fogFrom = curBlock + 1;
     const n0 = /вводн/i.test((modules[0] && modules[0].title) || '') ? 0 : 1;   // вводный блок — земля 0, дальше 1, 2, 3…
-    const { lay, road, imgs } = build(modules, slug, fogFrom, ti, (lay_, road_) => {
+    const { lay, road, imgs, bg } = build(modules, slug, fogFrom, ti, (lay_, road_) => {
       const st_ = lay_.pts.filter((p) => p.kind === 'st'); return ti >= 0 ? road_.knots[lay_.pts.indexOf(st_[ti])] : road_.len;
     });
     const H = lay.H, stations = lay.pts.filter((p) => p.kind === 'st'), target = ti >= 0 ? stations[ti] : null;
@@ -458,10 +493,10 @@
     const ride = slug === 'wheel' ? RIDES[Math.min(curBlock, RIDES.length - 1)]
       : slug === 'airplane' ? AIR_RIDES[Math.min(curBlock, AIR_RIDES.length - 1)] : BALLOON;
 
-    let html = '';
+    let html = bg ? `<img class="wm-img" src="${bg}" alt="" style="top:0;height:100%" decoding="async" draggable="false">` : '';
     lay.regions.forEach((r, i) => {
       const top = ((r.y0 - PAD) / H) * 100, hh = ((r.y1 - r.y0 + PAD * 2) / H) * 100;
-      html += `<img class="wm-img" src="${imgs[i]}" alt="" style="top:${f1(top * 10) / 10}%;height:${f1(hh * 10) / 10}%" ${i > 1 ? 'loading="lazy"' : ''} decoding="async" draggable="false">`;
+      if (!bg) html += `<img class="wm-img" src="${imgs[i]}" alt="" style="top:${f1(top * 10) / 10}%;height:${f1(hh * 10) / 10}%" ${i > 1 ? 'loading="lazy"' : ''} decoding="async" draggable="false">`;
       // движущиеся детали земли — свой слой, который засыпает вне экрана
       const parts = r.bi >= fogFrom ? [] : r.marks.flatMap((m) => L[m.k](m.x, m.y).a || []);
       if (r.last && r.bi < fogFrom) parts.push(...L.flag(r.chest.x + 58, r.chest.y + 26).a);
@@ -470,9 +505,10 @@
       if (r.bi % 2 === 0) parts.push({ x: 0, y: cy + 140, z: 44, k: 'birds', svg: BIRDS });
       html += `<div class="wm-r" data-r="${i}" style="top:0;height:100%">${parts.map((a) => piece(a, H)).join('')}</div>`;
     });
-    lay.regions.forEach((r) => {
+    lay.regions.forEach((r, li) => {
       const ls = r.m.lessons, done = ls.filter((l) => l.state === 'done').length;
-      html += `<div class="wm-land${r.bi >= fogFrom ? ' fog' : ''}" style="top:${f1(((r.y0 + 22) / H) * 1000) / 10}%"><small>${slug === 'airplane' ? 'Высота' : 'Земля'} ${r.bi + n0} · ${done} из ${ls.length}${done === ls.length && ls.length ? ' ✓' : ''}</small><b>${esc(r.m.title)}</b><span>${esc(r.biome.name)}</span></div>`;
+      if (bg) html += `<div class="wm-alt" style="top:${f1(((r.y0 + 30) / H) * 1000) / 10}%">${['Аэродром · 0 м','Нижнее небо · 2 км','Высоты · 10 км','Околоземное · 50 км','Орбита'][li] || ''}</div>`;
+      else html += `<div class="wm-land${r.bi >= fogFrom ? ' fog' : ''}" style="top:${f1(((r.y0 + 22) / H) * 1000) / 10}%"><small>${slug === 'airplane' ? 'Высота' : 'Земля'} ${r.bi + n0} · ${done} из ${ls.length}${done === ls.length && ls.length ? ' ✓' : ''}</small><b>${esc(r.m.title)}</b><span>${esc(r.biome.name)}</span></div>`;
       r.stations.forEach((p) => {
         const l = p.l, sub = l.state === 'current' ? (l.steps ? `шаги: ${l.done} из ${l.steps}` : '') : { done: 'пройдена', review: 'на проверке', open: 'открыта', locked: 'закрыта', buy: 'не оплачена' }[l.state];
         const pct = l.steps ? Math.round((l.done * 100) / l.steps) : 0;
