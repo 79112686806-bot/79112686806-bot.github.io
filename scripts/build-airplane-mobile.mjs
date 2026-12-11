@@ -1,6 +1,7 @@
 // Мобильные PDF для просмотрщика курса: <mNN>.m.pdf, A5, крупный текст, одна колонка.
 import fs from 'node:fs';
-import { diagramHtml } from './airplane-diagrams.mjs';
+import { diagramSvg } from './airplane-diagrams.mjs';
+import { resources } from './airplane-resources.mjs';
 
 const data = JSON.parse(fs.readFileSync('content/airplane-course.json', 'utf8'));
 const chapters = JSON.parse(fs.readFileSync('content/airplane-chapters.json', 'utf8'));
@@ -31,16 +32,17 @@ function page(c, m, i) {
 .dg{break-inside:avoid;page-break-inside:avoid;margin:3mm 0;padding:3mm;background:#fbf1dc;border:1px solid #d8bf96;border-radius:4px}.dg-t{font:700 12pt/1.2 'Cormorant Garamond',serif;color:#8c2f1b;margin:0 0 2mm}.dg-art{height:40mm;display:flex;justify-content:center;margin:0 0 2mm}.dg-art svg{height:100%;width:auto;max-width:100%}.dg-row{display:grid;grid-template-columns:1fr 1fr;gap:2mm}.dg-c{background:#fffdf7;border:1px solid #d8bf96;border-radius:3px;padding:2.2mm;font-size:10pt;line-height:1.35}.dg-c b{display:block;font:700 11pt 'PT Serif';color:#9a3a1b}.dg-c strong{display:block;font:700 9.5pt 'PT Serif'}.dg-c span{display:block;color:#5b3d24;font-size:9pt}
   table{width:100%;border-collapse:collapse;font-size:8pt;margin:2mm 0}th,td{border:1px solid #b99d72;padding:1.4mm;text-align:left}th{background:#f2e4c4}
   .task{background:#edf2e2;border:1px solid #9db58b;padding:3mm;margin:3mm 0}.task b{color:#3f6a32}
+.res{list-style:none;padding:0;margin:2mm 0;display:grid;gap:2mm}.res li{font-size:10pt;line-height:1.4}.res b{display:block;color:#6d4a2c;font-size:8pt;letter-spacing:.04em}.res a{color:#8c2f1b;font-weight:700;text-decoration:none}
   .foot{margin-top:4mm;border-top:1px dashed #b99d72;padding-top:1.5mm;font:italic 7pt 'PT Serif';color:#7a5a3a}
   </style></head><body>
   <div class="cover"><div class="head"><span class="mark">+</span><span>ИНЖЕНЕРНЫЙ КЛУБ · КУРС «ЛЕТАТЕЛЬНЫЕ АППАРАТЫ»</span></div><p class="kicker">Занятие ${[1,1,2,2,2,3,3,4,4,5][i]} · Модуль ${i+1}</p><h1>${esc(c.title)}</h1><p class="lead">${esc(m.summary)}</p><div class="learn"><b>В этом модуле ты узнаешь</b><ul>${c.learn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
   <h2>${target()}Почему это важно</h2>${c.how_was.slice(0,2).map(x=>`<p>${esc(x)}</p>`).join('')}
   <h2>${target()}Как это было</h2><div class="fig"><img src="${img(imgs[i])}" alt=""><p>${esc(caps[i])}</p></div><p>${esc(c.how_was[2])}</p><div class="tl">${c.timeline.map(([y,t])=>`<div><b>${esc(y)}</b><span>${esc(t)}</span></div>`).join('')}</div>
-  <h2>${target()}Как стало</h2>${c.how_became.map(x=>`<p>${esc(x)}</p>`).join('')}${diagramHtml(i)}<div class="info"><b>Это интересно</b><p>${esc(c.interesting || c.how_became[2])}</p></div>
+  <h2>${target()}Как стало</h2>${c.how_became.map(x=>`<p>${esc(x)}</p>`).join('')}${diagramSvg(i)}<div class="info"><b>Это интересно</b><p>${esc(c.interesting || c.how_became[2])}</p></div>
   <h2>${target()}Почему это работает</h2>${c.why.map(x=>`<p>${esc(x)}</p>`).join('')}<div class="quote"><b>Запомни.</b> ${esc(c.remember || c.why[2])}</div><div class="calc"><b>Посчитаем</b><p>${esc(c.calc || '')}</p></div>
   <div class="fig"><img src="${img(imgs2[i])}" alt=""></div><h2>${target()}Практическое задание</h2><div class="task"><b>${esc(c.task.title)}</b><ol>${c.task.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><table><tr>${c.task.table.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${Array.from({length:4},()=>`<tr>${c.task.table.map(()=>'<td>&nbsp;</td>').join('')}</tr>`).join('')}</table><p>${esc(c.task.conclusion)}</p></div>
-  <h2>${target()}Подсказки</h2>${q.map((x,k)=>`<div class="hint"><b>Вопрос ${x.n}. ${esc(x.q)}</b><p>${esc(c.hints[k]||'')}</p></div>`).join('')}
-  <div class="foot">Инженерный клуб · ${esc(c.title)}</div></body></html>`;
+  <h2>${target()}Подсказки и ресурсы</h2>${q.map((x,k)=>`<div class="hint"><b>Вопрос ${x.n}. ${esc(x.q)}</b><p>${esc(c.hints[k]||'')}</p></div>`).join('')}
+  <h2>Ресурсы, чтобы прокачаться</h2><ul class="res">${resources[i].map(([k,t,u,n])=>`<li><b>${esc(k)}</b> <a href="${u}">${esc(t)}</a> — ${esc(n)}</li>`).join('')}</ul><div class="foot">Инженерный клуб · ${esc(c.title)}</div></body></html>`;
 }
 
 fs.mkdirSync('tmp-airplane-docs',{recursive:true});
