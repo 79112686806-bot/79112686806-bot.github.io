@@ -276,7 +276,48 @@
     if (fog) g += `<rect x="0" y="${r.y0 - 40}" width="${W}" height="${r.y1 - r.y0 + 40}" fill="url(#fog)"/><rect x="0" y="${r.y0}" width="${W}" height="${r.y1 - r.y0}" fill="url(#h)" opacity=".8"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${y0} ${W} ${h}" width="${W * 2}" height="${h * 2}">${g}</svg>`;
   }
-  // движущиеся детали земли — маленькие отдельные элементы
+  // ---------- Небо «Летательных аппаратов»: не земля, а высотные слои ----------
+  function skyRegionSvg(lay, road, r, doneLen, fog, first, idx) {
+    const y0 = r.y0 - PAD, h = r.y1 - r.y0 + PAD * 2;
+    const skies = [['#f7e8c9', '#cfe2e0'], ['#f4e5c6', '#bcd8df'], ['#efe0c2', '#aacbdc'], ['#ead8b8', '#9dbfd8'], ['#e6d5b8', '#8fb4ce']];
+    const [top, bot] = skies[idx % skies.length];
+    const gid = `sky${idx}`;
+    let g = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".55" stop-color="${bot}" stop-opacity=".82"/><stop offset="1" stop-color="#f2e4c4"/></linearGradient></defs>`;
+    g += `<rect x="0" y="${y0}" width="${W}" height="${h}" fill="url(#${gid})"/>`;
+    // тонкие высотные линии, как на лётной карте
+    for (let y = r.y0 + 45; y < r.y1; y += 54) g += `<path d="M0 ${y}h${W}" stroke="rgba(74,44,20,.12)" stroke-width="1" stroke-dasharray="3 9"/>`;
+    // облака
+    for (let i = 0; i < 8; i++) {
+      const cx = 30 + ((i * 137 + idx * 53) % (W - 60)), cy = r.y0 + 36 + ((i * 71 + idx * 37) % Math.max(60, r.y1 - r.y0 - 100)), s = 0.45 + ((i * 17) % 30) / 55;
+      g += `<g transform="translate(${f1(cx)} ${f1(cy)}) scale(${f1(s)})" opacity="${i % 3 ? '.7' : '.45'}"><path d="M-34-2c0-11 12-15 19-8 4-10 22-9 24 2 9-2 14 8 6 12H-30c-7 0-7-5-4-6z" fill="#fffaf0" stroke="rgba(110,75,44,.24)" stroke-width="1.2"/></g>`;
+    }
+    // сцена земли/высоты
+    const by = r.y1 - 26;
+    if (idx === 0) {
+      g += `<g transform="translate(${W / 2} ${by})"><path d="M-150 0h300" stroke="rgba(74,44,20,.5)" stroke-width="16"/><path d="M-150 0h300" stroke="#f4ead2" stroke-width="12"/><path d="M-130 0h260" stroke="#9a3a1b" stroke-width="1.4" stroke-dasharray="12 10"/><path d="M-150-36h22v36h-22z" fill="#d9c196" ${st}/><path d="M-155-37l27-15 27 15z" fill="#b45f3d" ${st}/><path d="M-120-36v36" stroke="${INK2}" stroke-width="1"/></g>`;
+      g += `<g transform="translate(${W - 46} ${r.y0 + 62})"><path d="M0 0v-34" ${sw(2)}/><path d="M0-34l26 7-26 7z" fill="${RED}" ${st}/></g>`;
+    } else if (idx === 1) {
+      g += `<g transform="translate(${W * .32} ${by - 80})"><path d="M0-62c-22 0-34 14-34 32 0 17 15 26 24 39h20c9-13 24-22 24-39 0-18-12-32-34-32z" fill="#d7b78c" ${st}/><path d="M0-62c-8 6-11 19-8 32 2 13 5 25 5 38M0-62c8 6 11 19 8 32-2 13-5 25-5 38" fill="none" stroke="#7a4a24" stroke-width="1"/><path d="M-8-9v7M8-9v7M-12 0h24v9h-24z" fill="#b47a43" ${st}/></g>`;
+      g += `<g transform="translate(${W * .72} ${by - 108})"><ellipse cx="0" cy="-18" rx="46" ry="15" fill="#e8d4aa" ${st}/><path d="M-34-18h60M-42-12c6 4 8 9 4 14M-28-13c6 4 7 9 3 14M-12-13c5 4 5 9 2 14M4-13c5 4 6 9 2 14M20-13c5 4 6 9 2 14" stroke="${INK2}" stroke-width=".9" fill="none"/><path d="M-4-4v8h10v-8" fill="#b47a43" ${st}/></g>`;
+    } else if (idx === 2) {
+      g += `<g transform="translate(${W / 2} ${by - 20})"><path d="M-100 0c0-52 26-78 100-78s100 26 100 78" fill="none" stroke="rgba(74,44,20,.55)" stroke-width="3"/><path d="M-80 0c0-42 21-62 80-62s80 20 80 62" fill="none" stroke="rgba(74,44,20,.3)" stroke-width="1.2" stroke-dasharray="5 6"/><path d="M-70 0h140" stroke="${INK2}" stroke-width="2"/><path d="M-52-10h104" stroke="${RED}" stroke-width="1.4" stroke-dasharray="4 4"/></g>`;
+      g += `<g transform="translate(${W * .2} ${by - 4})"><path d="M0 0v-44" ${sw(2)}/><path d="M0-44l20 6-20 7z" fill="${RED}" ${st}/><path d="M0 0h16" ${sw(2)}/></g>`;
+    } else if (idx === 3) {
+      g += `<g transform="translate(${W * .5} ${by - 12})"><path d="M-70 0h140" stroke="${INK2}" stroke-width="2"/><path d="M-22 0v-44h44V0z" fill="#e8d4aa" ${st}/><path d="M-22-44c0-17 8-28 22-38 14 10 22 21 22 38z" fill="#c9a25a" ${st}/><path d="M-22-16l-16 16h16M22-16l16 16H22M-8-8h16v14H-8z" fill="#b47a43" ${st}/><path d="M44 0V-90M36-90h16" ${sw(2.4)}/><circle cy="-37" r="5" fill="#8fb2c4" ${st}/></g>`;
+      g += `<path d="M${W * .72} ${by - 180}a70 70 0 0 1 60 0" fill="none" stroke="#9a3a1b" stroke-width="1.6" stroke-dasharray="5 6"/>`;
+    } else {
+      g += `<g transform="translate(${W / 2} ${by - 40})"><path d="M-110 0h220" stroke="rgba(74,44,20,.35)" stroke-width="1.4" stroke-dasharray="6 8"/><path d="M-70 0v-50h28V0zM-20 0v-78h30V0zM38 0v-42h24V0z" fill="#e8d4aa" ${st}/><path d="M-58-50v-14M-6-78v-16M50-42v-12" ${sw(1.6)}/><circle cx="0" cy="-102" r="20" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="4 5"/></g>`;
+    }
+    // дорога-траектория: светлый след, красный пунктир, пройденный — золото
+    g += `<path d="${road.d}" fill="none" stroke="#fff8e8" stroke-opacity=".8" stroke-width="18" stroke-linecap="round"/>`
+      + `<path d="${road.d}" fill="none" stroke="#9a3a1b" stroke-width="2.4" stroke-dasharray="7 9" stroke-linecap="round"/>`
+      + (doneLen > 0 ? `<path d="${road.d}" fill="none" stroke="#c9a227" stroke-width="4" stroke-linecap="round" stroke-dasharray="${f1(doneLen)} ${Math.ceil(road.len) + 10}"/>` : '');
+    if (first) g += L.sign(W / 2 - 42, r.y0 + 18).s + `<g transform="translate(${W - 44} ${r.y0 + 40})" opacity=".75"><circle r="23" fill="rgba(255,250,238,.75)" ${st}/><path d="M0-26l4 22-4 3-4-3zM0 26l4-22-4-3-4 3z" fill="${INK}"/><path d="M-26 0l22 4 3-4-3-4zM26 0l-22 4-3-4 3-4z" fill="#b47a43" ${st}/><text y="-29" text-anchor="middle" font-size="9" font-family="Georgia,serif" font-weight="700" fill="${INK}">С</text></g>`;
+    if (r.last) g += `<g transform="translate(${r.chest.x + 62} ${r.chest.y + 20})"><path d="M0 0v-38" ${sw(2)}/><path d="M0-38l22 6-22 7z" fill="${RED}" ${st}/></g>`;
+    if (fog) g += `<rect x="0" y="${r.y0 - 40}" width="${W}" height="${r.y1 - r.y0 + 40}" fill="#f7eed9" opacity=".55"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${y0} ${W} ${h}" width="${W * 2}" height="${h * 2}">${g}</svg>`;
+  }
+
   // дым — три отдельных клуба: каждый движется целиком (это делает видеокарта, без перерисовки картинки)
   const piece = (a, H) => a.k === 'smoke' ? [[0, 10, 5], [3, 0, 6], [1, -12, 7]].map(([dx, dy, r], i) => piece({ x: a.x + dx, y: a.y + dy, z: r * 2 + 2, k: 'smoke p' + (i + 1), svg: `<circle r="${r}" fill="${a.fill}"/>` }, H)).join('')
     : `<div class="wm-a ${a.k}" style="left:${f1(((a.x - a.z / 2) / W) * 100)}%;top:${f1(((a.y - a.z / 2) / H) * 1000) / 10}%;width:${f1((a.z / W) * 100)}%"><svg viewBox="${-a.z / 2} ${-a.z / 2} ${a.z} ${a.z}">${a.svg}</svg></div>`;
@@ -286,6 +327,7 @@
   // ---------- Стили ----------
   const CSS = `
 .wm{position:relative;margin:0 auto;max-width:640px;font-family:"PT Serif",Georgia,serif;color:var(--ink,#3a2313);--u:1px;user-select:none;-webkit-tap-highlight-color:transparent;background:#f1e2c0;border-radius:6px;box-shadow:0 10px 26px rgba(60,30,10,.18);overflow:hidden;contain:layout paint}
+.wm.wm-sky{background:#dfeef1}
 .wm::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(74,44,20,.5),inset 0 0 0 7px rgba(242,228,196,.6),inset 0 0 0 8px rgba(74,44,20,.35);z-index:4}
 .wm-img{position:absolute;left:0;width:100%;display:block;pointer-events:none}
 .wm-r{position:absolute;left:0;width:100%;pointer-events:none}
@@ -371,8 +413,15 @@
     const lay = layout(modules, slug === 'wheel' ? 1 : 0, slug === 'airplane' ? AIR_BIOMES : BIOMES), road = spline(lay.pts.map((p) => ({ x: p.x, y: p.y })));
     if (lay.regions.length) lay.regions[lay.regions.length - 1].last = true;
     const seed = [...String(slug || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
-    const rivers = decorate(lay, road, seed), doneLen = doneLenOf(lay, road);
-    const imgs = lay.regions.map((r, i) => URL.createObjectURL(new Blob([regionSvg(lay, road, rivers, r, doneLen, r.bi >= fogFrom, i === 0)], { type: 'image/svg+xml' })));
+    const doneLen = doneLenOf(lay, road);
+    let imgs;
+    if (slug === 'airplane') {
+      lay.regions.forEach((r) => { r.decor = []; r.marks = []; });
+      imgs = lay.regions.map((r, i) => URL.createObjectURL(new Blob([skyRegionSvg(lay, road, r, doneLen, r.bi >= fogFrom, i === 0, i)], { type: 'image/svg+xml' })));
+    } else {
+      const rivers = decorate(lay, road, seed);
+      imgs = lay.regions.map((r, i) => URL.createObjectURL(new Blob([regionSvg(lay, road, rivers, r, doneLen, r.bi >= fogFrom, i === 0)], { type: 'image/svg+xml' })));
+    }
     const out = { lay, road, imgs };
     if (cache.size > 6) { const [k, v] = cache.entries().next().value; v.imgs.forEach((u) => URL.revokeObjectURL(u)); cache.delete(k); }
     cache.set(key, out);
@@ -423,7 +472,7 @@
     });
     lay.regions.forEach((r) => {
       const ls = r.m.lessons, done = ls.filter((l) => l.state === 'done').length;
-      html += `<div class="wm-land${r.bi >= fogFrom ? ' fog' : ''}" style="top:${f1(((r.y0 + 22) / H) * 1000) / 10}%"><small>Земля ${r.bi + n0} · ${done} из ${ls.length}${done === ls.length && ls.length ? ' ✓' : ''}</small><b>${esc(r.m.title)}</b><span>${esc(r.biome.name)}</span></div>`;
+      html += `<div class="wm-land${r.bi >= fogFrom ? ' fog' : ''}" style="top:${f1(((r.y0 + 22) / H) * 1000) / 10}%"><small>${slug === 'airplane' ? 'Высота' : 'Земля'} ${r.bi + n0} · ${done} из ${ls.length}${done === ls.length && ls.length ? ' ✓' : ''}</small><b>${esc(r.m.title)}</b><span>${esc(r.biome.name)}</span></div>`;
       r.stations.forEach((p) => {
         const l = p.l, sub = l.state === 'current' ? (l.steps ? `шаги: ${l.done} из ${l.steps}` : '') : { done: 'пройдена', review: 'на проверке', open: 'открыта', locked: 'закрыта', buy: 'не оплачена' }[l.state];
         const pct = l.steps ? Math.round((l.done * 100) / l.steps) : 0;
@@ -441,7 +490,7 @@
     const pen = owned.has('pennant') ? `<path d="M-38-28V-84" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><circle cx="-38" cy="-85" r="2.4" fill="#c9a227" ${st}/><path d="M-37-83c8 2 16 0 26 4-9 3-17 3-26 8z" fill="${RED}" ${st}/>` : '';
     const trail = owned.has('trail') ? `<span class="wm-trail">${Array.from({ length: 6 }, (_, i) => `<i style="--d:${(i * 0.15).toFixed(2)}s;--y:${Math.round((i % 3 - 1) * 14)}px"></i>`).join('')}</span>` : '';
     html += `<div class="wm-ride" role="button" tabindex="0" aria-label="Мой транспорт: ${esc(ride.name)}"><div class="bob"><svg viewBox="-75 -92 150 100">${RDEF}${pen}${ride.svg}</svg></div>${trail}</div>`;
-    el.innerHTML = `<div class="wm" style="aspect-ratio:${W}/${H}">${html}</div>`;
+    el.innerHTML = `<div class="wm${slug === 'airplane' ? ' wm-sky' : ''}" style="aspect-ratio:${W}/${H}">${html}</div>`;
     const wm = el.firstChild, rideEl = wm.querySelector('.wm-ride');
     let u = 1; const fit = () => { u = wm.clientWidth / W; wm.style.setProperty('--u', u + 'px'); place(cur); };
 

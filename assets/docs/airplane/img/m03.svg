@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 640">
+  
+  <rect width="1024" height="640" fill="#f5e5c4"/>
+  <rect x="24" y="24" width="976" height="592" fill="none" stroke="#8d6a45" stroke-width="1.4" opacity=".55"/>
+  <g fill="none" stroke="#6d4a2c" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(512 330)">
+      <path d="M-210 45C-120-18-20-42 90-32c46 4 92 18 132 42-70 12-130 8-190 2-46-4-88-6-132 8z" fill="#e6cda2" stroke-width="3"/>
+      <path d="M-40 0h90l26 22h-44L-40 0z" fill="#d8b887" stroke-width="2"/>
+      <path d="M-210 45l-55 35 60-8M-210 45l-58-35 60 8M90-32l40-22M90-32l42 22" stroke-width="2"/>
+      <circle cx="-10" cy="8" r="7" fill="#9a3a1b" stroke="#5e3b22" stroke-width="2"/>
+      <path d="M-160 6C-120-8-70-14-20-12" stroke="#b58a5a" stroke-width="1" stroke-dasharray="5 6"/>
+      <path d="M-300 150c18-14 34-12 50 0M-280 178c14-10 26-8 38 0" stroke="#8d6a45" stroke-width="1" opacity=".5"/>
+    </g>
+    <g stroke="#9a3a1b" stroke-width="8" fill="none">
+      <path d="M512 118v82M512 118l-15 20M512 118l15 20"/>
+      <path d="M512 520v-70M512 520l-15-20M512 520l15-20"/>
+      <path d="M250 320h-92M250 320l-20-15M250 320l-20 15"/>
+      <path d="M774 320h92M774 320l20-15M774 320l20 15"/>
+    </g>
+    
+    <path d="M190 390c95 45 205 64 322 54 92-8 170-28 238-56" stroke="#9a3a1b" stroke-width="1.6" stroke-dasharray="7 9" opacity=".55"/>
+  </g>
+</svg>
