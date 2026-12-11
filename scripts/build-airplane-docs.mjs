@@ -19,6 +19,7 @@ const imgs = ['m01.jpg','m02.jpg','m03.png','m04.jpg','m05.jpg','m06.jpg','m07.j
 const captions = ['Птица, лист и бумажный планер — разные формы, разные траектории','Воздушные шары и дирижабль: полёт легче воздуха','Четыре силы, которые действуют на аппарат в полёте','Крылья и профиль: форма, которая держит поток','Планер на пальцах: так ищут центр тяжести','Испытание на изгиб: где материал работает сильнее','Винт, резина и ветер — три источника тяги','Ракета и орбита: путь от земли к небу','Метла как инженерная задача: тяга, крыло, руль','Свой аппарат: от чертежа к настоящему полёту'];
 const blocks = [1,1,2,2,2,3,3,4,4,5];
 
+const calc=["Если площадь крыла увеличить в 2 раза, при той же скорости подъёмная сила тоже вырастет примерно в 2 раза.","Кубометр воздуха весит около 1,2 кг. Горячий воздух легче, поэтому шар с горячим воздухом поднимается.","При увеличении скорости в 2 раза подъёмная сила растёт примерно в 4 раза — поэтому скорость так важна.","Угол атаки увеличивает подъёмную силу, но только до срыва потока. После срыва крыло резко теряет силу.","Груз 10 г, закреплённый впереди, смещает центр тяжести — и планер начинает опускать нос.","Труба диаметром 10 мм при той же массе жёстче сплошного прутка: материал работает по краям сечения.","При удвоении оборотов тяга винта растёт, но не бесконечно: резина теряет энергию, а винт — эффективность.","7,9 км/с — это около 28 400 км/ч. На такой скорости аппарат успевает «падать мимо» Земли.","Метла массой 2 кг требует подъёмной силы не меньше 20 Н — и это без веса двигателя и пилота.","Чтобы сравнить три версии честно, нужно минимум по три запуска каждой: всего девять, а не один."];
 const compare=[[["Крыло","плоское или изогнутое «на глаз»","профиль с закрылками и механизацией"],["Управление","переносом веса тела","рулями и автоматикой"],["Скорость","десятки км/ч у планера","сотни км/ч у лайнера"]],[["Подъёмная сила","дым и горячий воздух без расчёта","горячий воздух или гелий с расчётом"],["Управление","по ветру","балласт, клапан, рули"],["Безопасность","пожары и катастрофы","инертные газы и контроль"]],[["Крыло","плоская пластина","профиль и механизация"],["Тяга","мышцы, ветер","двигатель и винт"],["Управление","телом","рулями и автоматикой"]],[["Профиль","плоская или слегка изогнутая поверхность","рассчитанный профиль"],["Угол атаки","подбирали на глаз","датчики и ограничения"],["Испытания","единичные полёты","труба и компьютер"]],[["Центровка","балансировка телом","расчёт перед вылетом"],["Устойчивость","зависила от удачи","стабилизатор и автоматика"],["Управление","перекос крыла","рули и элероны"]],[["Материал","дерево, ткань, проволока","алюминий и композиты"],["Крыло","гибкое, с нервюрами","полая ферма с обшивкой"],["Прочность","проверяли в полёте","испытания и расчёт"]],[["Тяга","мышцы и ветер","двигатель, винт, реакция"],["Винт","редкая модель","турбовинтовой и вентилятор"],["Энергия","резина и пар","топливо и электричество"]],[["Ракета","идея и порох","жидкостные и твёрдотопливные"],["Орбита","теория","спутники и станции"],["Скорость","не достигалась","7,9 км/с и больше"]],[["Полёт","волшебство","тяга, крыло, управление"],["Аппарат","метла","дрон или автожир"],["Управление","заклинание","контроллер и рули"]],[["Процесс","одна попытка","цикл испытаний"],["Документы","рисунки","чертежи и отчёт"],["Результат","случайный успех","проверенное решение"]]];
 
 function page(inner, num) {
@@ -29,16 +30,85 @@ function timelineHtml(c) {
   return `<div class="timeline">${c.timeline.map(([y, t], k) => `<div class="tl"><span class="tl-dot">${k + 1}</span><b>${esc(y)}</b><p>${esc(t)}</p></div>`).join('')}</div>`;
 }
 
+function emblem() {
+  return `<svg viewBox="0 0 80 80" fill="none" stroke="#9a3a1b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="40" r="31" opacity=".45"/><path d="M18 44L61 24 48 54 37 45z"/><path d="M61 24L37 45M37 45l-6 16 10-8"/><path d="M12 62c12 5 30 4 46-6" stroke-dasharray="3 5" opacity=".65"/></svg>`;
+}
+
+function diagram(i) {
+  const wrap = (body) => `<div class="dgm">${body}<p>${['Наблюдение → гипотеза → опыт → вывод','Архимед: вес вытесненного воздуха','Четыре силы в полёте','Профили крыла в потоке','Центр тяжести и равновесие','Изгиб: стержень и труба','Винт, резина и тяга','Ступени и орбита','Метла: тяга, крыло, руль','Цикл инженерного проекта'][i]}</p></div>`;
+  const S = `<svg viewBox="0 0 600 190" fill="none" stroke="#6d4a2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`;
+  const T = (x, y, t, a = 'middle', s = 12) => `<text x="${x}" y="${y}" text-anchor="${a}" font-family="PT Serif,Georgia,serif" font-size="${s}" fill="#5b3d24" stroke="none">${t}</text>`;
+  const A = (x1, y1, x2, y2, c = '#9a3a1b') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="3"/><path d="M${x2} ${y2}l-10-5M${x2} ${y2}l10-5" stroke="${c}" stroke-width="2.5"/>`;
+  let b = '';
+  if (i === 0) {
+    b = `<path d="M40 145h520" stroke="#b99d72" stroke-width="1" stroke-dasharray="5 6"/>${A(80, 145, 80, 45)}${A(210, 145, 210, 65)}${A(340, 145, 340, 35)}${A(470, 145, 470, 75)}`;
+    b += `<circle cx="80" cy="45" r="18" fill="#f6e8ca" stroke="#9a3a1b"/><path d="M80 35v20M70 45h20" stroke="#9a3a1b"/>`;
+    b += `<path d="M170 95c30-30 60-30 90 0-30-12-60-12-90 0z" fill="#e6cda2" stroke="#6d4a2c"/>`;
+    b += `<path d="M300 48l70 24-70 24-14-24z" fill="#f6e8ca" stroke="#9a3a1b"/><path d="M300 48v48" stroke="#9a3a1b" stroke-width="1"/>`;
+    b += `<circle cx="470" cy="75" r="25" fill="#f6e8ca" stroke="#9a3a1b"/><path d="M470 58v17l13 8" stroke="#9a3a1b"/>`;
+    b += T(80, 180, 'наблюдаю') + T(210, 180, 'гипотеза') + T(340, 180, 'опыт') + T(470, 180, 'вывод');
+  } else if (i === 1) {
+    b = `<path d="M210 45c-40 0-62 26-62 56 0 28 26 42 40 62h44c14-20 40-34 40-62 0-30-22-56-62-56z" fill="#e6cda2" stroke="#6d4a2c" stroke-width="3"/>`;
+    b += `<path d="M210 45c-12 12-16 32-12 52 4 18 8 34 8 52M210 45c12 12 16 32 12 52-4 18-8 34-8 52" stroke="#b99d72" stroke-width="1"/>`;
+    b += `<path d="M190 165h40v22h-40z" fill="#d8b887" stroke="#6d4a2c"/>${A(210, 120, 210, 55, '#3f6a32')}${A(210, 125, 210, 180, '#9a3a1b')}`;
+    b += T(350, 80, 'подъёмная сила') + T(350, 100, '= вес вытесненного воздуха') + T(350, 130, 'горячий воздух или гелий') + T(350, 150, 'легче холодного');
+    b += `<path d="M330 175c40 0 70-8 90-24" stroke="#3f6a32" stroke-width="2" stroke-dasharray="5 5"/>`;
+  } else if (i === 2) {
+    b = `<path d="M170 105c80-46 170-46 250 0-80 24-170 24-250 0z" fill="#e6cda2" stroke="#6d4a2c" stroke-width="3"/><path d="M295 105l40 18 22-18" stroke="#6d4a2c"/>`;
+    b += A(300, 105, 300, 22, '#3f6a32') + A(300, 105, 300, 185, '#9a3a1b') + A(300, 105, 105, 105, '#9a3a1b') + A(300, 105, 500, 105, '#3f6a32');
+    b += T(300, 12, 'подъёмная сила') + T(300, 179, 'гравитация') + T(80, 95, 'сопротивление') + T(520, 95, 'тяга');
+  } else if (i === 3) {
+    b = `<path d="M35 145C90 55 170 55 225 145" fill="none" stroke="#6d4a2c" stroke-width="2.5"/><path d="M35 145h190" stroke="#9a3a1b" stroke-width="2"/>`;
+    b += `<path d="M245 145c55-55 115-55 170 0" fill="none" stroke="#6d4a2c" stroke-width="2.5"/><path d="M245 145h170" stroke="#9a3a1b" stroke-width="2"/>`;
+    b += `<path d="M455 145c55-35 115-35 110 0" fill="none" stroke="#6d4a2c" stroke-width="2.5"/><path d="M455 145h110" stroke="#9a3a1b" stroke-width="2"/>`;
+    b += `<g stroke="#3f6a32" stroke-width="1.4" stroke-dasharray="4 5"><path d="M20 30h560M20 50h560M20 70h560"/></g>`;
+    b += T(130, 175, 'плоская') + T(330, 175, 'дуга') + T(510, 175, 'профиль');
+  } else if (i === 4) {
+    b = `<path d="M150 84h300l-50 42H200z" fill="#e6cda2" stroke="#6d4a2c" stroke-width="3"/><path d="M300 126v38" stroke="#6d4a2c" stroke-width="3"/>`;
+    b += `<circle cx="300" cy="126" r="12" fill="#9a3a1b"/><path d="M300 126V82" stroke="#3f6a32" stroke-width="2" stroke-dasharray="4 4"/>`;
+    b += `<path d="M120 170h360" stroke="#b99d72" stroke-width="1" stroke-dasharray="5 6"/><path d="M180 170l-12 12M420 170l12 12" stroke="#6d4a2c"/>`;
+    b += T(300, 58, 'центр тяжести') + T(300, 190, 'точка равновесия');
+  } else if (i === 5) {
+    b = `<path d="M40 80h520M90 80v70M510 80v70" stroke="#6d4a2c" stroke-width="4"/><path d="M90 80c90 35 330 35 420 0" stroke="#9a3a1b" stroke-width="3" stroke-dasharray="5 5"/>`;
+    b += `<path d="M280 80v-30h40v30" fill="#e6cda2" stroke="#6d4a2c" stroke-width="2.5"/><path d="M300 50v-26" stroke="#6d4a2c"/><circle cx="300" cy="18" r="8" fill="#9a3a1b"/>`;
+    b += `<path d="M150 165h90v24h-90z" fill="#f6e8ca" stroke="#6d4a2c"/><path d="M160 165v24M240 165v24" stroke="#b99d72"/><circle cx="195" cy="177" r="9" fill="#e6cda2" stroke="#6d4a2c"/>`;
+    b += T(300, 185, 'нагрузка → прогиб') + T(450, 177, 'труба жёстче');
+  } else if (i === 6) {
+    b = `<circle cx="160" cy="95" r="58" fill="none" stroke="#6d4a2c" stroke-width="3"/><path d="M160 95l52-30M160 95l-52-30M160 95v68M160 95l62 42" stroke="#9a3a1b" stroke-width="4"/><circle cx="160" cy="95" r="10" fill="#9a3a1b"/>`;
+    b += `<path d="M270 100h110" stroke="#6d4a2c" stroke-width="8"/><path d="M380 100c50 0 80-20 80-20" stroke="#9a3a1b" stroke-width="2" stroke-dasharray="4 4"/>`;
+    b += `<path d="M460 140c40 0 70-18 90-40" stroke="#3f6a32" stroke-width="3"/><path d="M530 78l18 22-24 6" stroke="#3f6a32" stroke-width="2"/>`;
+    b += T(160, 180, 'винт') + T(350, 78, 'резина') + T(520, 152, 'тяга');
+  } else if (i === 7) {
+    b = `<path d="M270 40l18 110h-36z" fill="#e6cda2" stroke="#6d4a2c" stroke-width="3"/><path d="M260 65h20M255 92h30M250 120h40" stroke="#9a3a1b" stroke-width="2"/>`;
+    b += `<path d="M270 40V18M270 18l-10 12M270 18l10 12" stroke="#6d4a2c" stroke-width="2"/>`;
+    b += `<path d="M350 130c80-65 170-65 220 0" fill="none" stroke="#6d4a2c" stroke-width="2" stroke-dasharray="6 5"/><circle cx="470" cy="78" r="18" fill="#f6e8ca" stroke="#6d4a2c"/>`;
+    b += T(270, 180, 'ступени') + T(470, 115, 'орбита') + T(270, 160, 'сопло');
+  } else if (i === 8) {
+    b = `<path d="M110 155L440 60" stroke="#6d4a2c" stroke-width="8"/><path d="M430 55l22-6-10 20" stroke="#6d4a2c" stroke-width="3"/>`;
+    b += `<g stroke="#9a3a1b" stroke-width="3"><path d="M90 165l-30 18M105 160l-30 18M120 155l-30 18M135 150l-30 18"/></g>`;
+    b += `<circle cx="260" cy="90" r="34" fill="none" stroke="#3f6a32" stroke-width="3"/><path d="M260 90l24-20M260 90l-24-20M260 90v28" stroke="#3f6a32" stroke-width="2"/>`;
+    b += `<path d="M340 145c30 10 50 10 70-2" stroke="#3f6a32" stroke-width="2" stroke-dasharray="4 4"/>`;
+    b += T(240, 180, 'двигатель') + T(430, 160, 'хвост-руль') + T(330, 45, 'крыло');
+  } else {
+    const pts = [[110, 95], [240, 45], [370, 95], [500, 55], [500, 150], [240, 150]];
+    const labels = ['задача', 'идея', 'модель', 'испытание', 'вывод', 'доработка'];
+    b = `<path d="M110 95L240 45 370 95 500 55 500 150 240 150z" fill="none" stroke="#9a3a1b" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+    pts.forEach(([x, y], k) => { b += `<circle cx="${x}" cy="${y}" r="24" fill="#f6e8ca" stroke="#9a3a1b" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-family="PT Serif" font-size="11" fill="#5b3d24" stroke="none">${k + 1}</text>`; });
+    labels.forEach((t, k) => { b += `<text x="${pts[k][0]}" y="${pts[k][1] + 40}" text-anchor="middle" font-family="PT Serif" font-size="11" fill="#6d4a2c" stroke="none">${t}</text>`; });
+  }
+  return wrap(S + b + '</svg>');
+}
+
 function doc(m, c, i) {
   const q = qs(m), n = i + 1;
   const cover = `<div class="head"><span class="mark">+</span><span>ИНЖЕНЕРНЫЙ КЛУБ</span><span class="dot">·</span><span>КУРС «ЛЕТАТЕЛЬНЫЕ АППАРАТЫ»</span></div>
-  <div class="hero"><p class="kicker">Занятие ${blocks[i]} · Модуль ${n}</p><h1>${esc(c.title)}</h1><p class="lead">${esc(m.summary)}</p><div class="learn"><b>В этом модуле ты узнаешь</b><ul>${(c.learn || m.doc.questions).slice(0,4).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
-  <p>${esc(c.how_was[0])}</p><p>${esc(c.how_was[1])}</p><div class="vd"><div><b>В видео</b><p>${esc(c.video)}</p></div><div><b>В документе</b><p>${esc(c.document)}</p></div></div>`;
+  <div class="hero"><span class="emblem">${emblem()}</span><p class="kicker">Занятие ${blocks[i]} · Модуль ${n}</p><h1>${esc(c.title)}</h1><p class="lead">${esc(m.summary)}</p><div class="learn"><b>В этом модуле ты узнаешь</b><ul>${(c.learn || m.doc.questions).slice(0,4).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+  <p>${esc(c.how_was[0])}</p><p>${esc(c.how_was[1])}</p><p>${esc(c.how_became[0])}</p>`;
   const p2 = `<h2><span>1</span>Как это было</h2><div class="fig"><img src="${img(imgs[i])}" alt=""><p>${esc(c.caption || captions[i])}</p></div><p>${esc(c.how_was[2])}</p>${timelineHtml(c)}${q[0] ? qbox(q[0]) : ''}${q[1] ? qbox(q[1]) : ''}`;
-  const p3 = `<h2><span>2</span>Как стало</h2>${c.how_became.map((p) => `<p>${esc(p)}</p>`).join('')}<div class="info"><span class="ib">i</span><div><b>Это интересно</b><p>${esc(c.interesting || c.how_became[2])}</p></div></div><h3>Было и стало</h3><table class="compare"><tr><th></th><th>Как было</th><th>Как стало</th></tr>${compare[i].map(([w,a,b])=>`<tr><th>${esc(w)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`;
-  const p4 = `<h2><span>3</span>Почему это работает</h2>${c.why.map((p) => `<p>${esc(p)}</p>`).join('')}<div class="quote"><b>Запомни.</b> ${esc(c.remember || c.why[2])}</div>${q[2] ? qbox(q[2]) : ''}`;
+  const p3 = `<h2><span>2</span>Как стало</h2>${c.how_became.slice(1).map((p) => `<p>${esc(p)}</p>`).join('')}<div class="info"><span class="ib">i</span><div><b>Это интересно</b><p>${esc(c.interesting || c.how_became[2])}</p></div></div>${diagram(i)}<h3>Было и стало</h3><table class="compare"><tr><th></th><th>Как было</th><th>Как стало</th></tr>${compare[i].map(([w,a,b])=>`<tr><th>${esc(w)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`;
+  const p4 = `<h2><span>3</span>Почему это работает</h2>${c.why.map((p) => `<p>${esc(p)}</p>`).join('')}<div class="quote"><b>Запомни.</b> ${esc(c.remember || c.why[2])}</div><div class="calc"><b>Посчитаем</b><p>${esc(calc[i])}</p></div>${q[2] ? qbox(q[2]) : ''}`;
   const p5 = `<h2><span>4</span>Практическое задание</h2><div class="task"><div class="task-h"><span class="pencil">+</span><div><b>${esc(c.task.title)}</b><p>${esc(c.task.conclusion)}</p></div></div><h3>Ход работы</h3><ol>${c.task.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><table><tr>${c.task.table.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${Array.from({ length: 4 }, () => `<tr>${c.task.table.map(() => '<td></td>').join('')}</tr>`).join('')}</table><p class="small">${esc(c.task.conclusion)}</p></div><h3>Что записать в вывод</h3><ol class="prompts"><li>Какая гипотеза была до опыта?</li><li>Что показали цифры и что оказалось неожиданным?</li><li>Что ты изменишь во второй версии?</li></ol>`;
-  const p6 = `<h2><span>5</span>Подсказки и источники</h2>${q.map((x, k) => `<div class="hint"><b>Вопрос ${x.n}. ${esc(x.q)}</b><p>${esc(c.hints[k] || '')}</p></div>`).join('')}<h3>Что дальше</h3><p>${i < mods.length - 1 ? `Следующий модуль — «${esc(chapters[i + 1].title)}».` : 'Финальный модуль — свой аппарат и защита проекта.'}</p><div class="src"><b>Источники</b>${c.sources.map((s) => `<span>${esc(s)}</span>`).join('')}</div>`;
+  const p6 = `<h2><span>5</span>Подсказки и источники</h2>${q.map((x, k) => `<div class="hint"><b>Вопрос ${x.n}. ${esc(x.q)}</b><p>${esc(c.hints[k] || '')}</p></div>`).join('')}<h3>Что дальше</h3><p>${i < mods.length - 1 ? `Следующий модуль — «${esc(chapters[i + 1].title)}».` : 'Финальный модуль — свой аппарат и защита проекта.'}</p>`;
   return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>
   @font-face{font-family:'PT Serif';src:url('${font('PTSerif-400.woff2')}');font-weight:400;font-style:normal}
   @font-face{font-family:'PT Serif';src:url('${font('PTSerif-700.woff2')}');font-weight:700;font-style:normal}
@@ -48,13 +118,14 @@ function doc(m, c, i) {
   @font-face{font-family:'Marck Script';src:url('${font('MarckScript-400.woff2')}');font-weight:400}
   @page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}
   body{font:400 12.2pt/1.7 'PT Serif',Georgia,serif;color:#3a2313;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .page{width:210mm;height:297mm;padding:15mm 17mm 13mm;position:relative;overflow:hidden;page-break-after:always;background:#fbf5e6}.page:last-child{page-break-after:auto}
+  .page{width:210mm;height:297mm;padding:15mm 17mm 13mm;position:relative;overflow:hidden;page-break-after:always;background:#fff}.page:last-child{page-break-after:auto}
   .head{display:flex;align-items:center;gap:3mm;border-top:2.5pt solid #9a3a1b;border-bottom:1pt solid rgba(74,44,20,.3);padding:2mm 0;font:700 7pt/1.2 'PT Serif',serif;letter-spacing:.1em;color:#5a3414}.mark{display:grid;place-items:center;width:7mm;height:7mm;border:1.5pt solid #9a3a1b;border-radius:50%;color:#9a3a1b;font-size:14pt}.dot{color:#9a3a1b}
-  .hero{margin-top:6mm;padding:7mm 9mm 6mm;background:linear-gradient(135deg,#f7e7c2,#ecd3a5);border:1px solid rgba(74,44,20,.24)}.kicker{font:400 15pt 'Marck Script',cursive;color:#9a3a1b;margin:0 0 2mm}h1{font:700 25pt/1.04 'Cormorant Garamond',Georgia,serif;margin:0 0 4mm;letter-spacing:-.01em}.lead{font-style:italic;color:#5b3d24;font-size:10.5pt;margin:0 0 5mm;line-height:1.5}
+  .hero{position:relative;margin-top:6mm;padding:7mm 26mm 6mm 9mm;background:linear-gradient(135deg,#f7e7c2,#ecd3a5);border:1px solid rgba(74,44,20,.24);border-radius:5px;box-shadow:0 3mm 8mm rgba(70,35,10,.1)}.emblem{position:absolute;right:6mm;top:5mm;width:19mm;height:19mm;opacity:.8}.kicker{font:400 15pt 'Marck Script',cursive;color:#9a3a1b;margin:0 0 2mm}h1{font:700 25pt/1.04 'Cormorant Garamond',Georgia,serif;margin:0 0 4mm;letter-spacing:-.01em}.lead{font-style:italic;color:#5b3d24;font-size:10.5pt;margin:0 0 5mm;line-height:1.5}
   .learn{border-top:1pt solid rgba(74,44,20,.25);padding-top:3mm}.learn b{display:block;font:700 8pt/1.2 'PT Serif',serif;color:#5a3414;margin-bottom:2mm}.learn ul{list-style:none;margin:0;padding:0;display:grid;gap:1.1mm}.learn li:before{content:"—";color:#9a3a1b;margin-right:2.5mm}
   h2{font:700 17pt/1.1 'Cormorant Garamond',Georgia,serif;margin:6mm 0 2.5mm;display:flex;align-items:center;gap:3mm}h2 span{display:grid;place-items:center;width:8mm;height:8mm;border:1.4pt solid #9a3a1b;border-radius:50%;font:700 10pt 'PT Serif';color:#9a3a1b;flex:none}h3{font:700 11.5pt/1.2 'Cormorant Garamond',Georgia,serif;margin:4mm 0 1.2mm;color:#9a3a1b}p{margin:0 0 2.6mm}ul,ol{margin:0 0 2.5mm;padding-left:5mm}li{margin:0 0 1mm}
   .fig{margin:2mm 0 4mm;padding:2mm;background:#f2e2c0;border:1px solid rgba(74,44,20,.25)}.fig img{display:block;width:100%;height:72mm;object-fit:contain}.fig p{font-style:italic;font-size:8.3pt;color:#6e4b2c;margin:2mm 1mm 0}
-  .vd{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:4mm 0 0;padding:3mm 0 0;border-top:1pt dashed rgba(74,44,20,.3)}.vd b{display:block;font:700 9pt 'PT Serif',serif;color:#9a3a1b;margin-bottom:1mm}.vd p{margin:0;font-size:9.2pt;color:#5b3d24}
+  .calc{border:1px solid rgba(201,162,39,.55);background:#fbf1d8;padding:3mm 4mm;margin:3mm 0}.calc b{color:#8a6d1f;font-size:10pt}.calc p{margin:1mm 0 0;font-size:10pt}
+.dgm{margin:3mm 0;padding:2mm;border:1px solid rgba(74,44,20,.25);background:#fbf1dc}.dgm svg{display:block;width:100%;height:auto}.dgm p{font-style:italic;font-size:8.3pt;color:#6e4b2c;margin:1mm 1mm 0}
   .quote{border:1.4pt solid rgba(154,58,27,.65);border-left:5pt solid #9a3a1b;background:rgba(246,232,202,.55);padding:3mm 4mm;margin:3mm 0;font-size:10.5pt}.quote b{color:#7a2c14}
   .info{display:flex;gap:3mm;background:#f3e6c8;border:1px solid rgba(74,44,20,.3);padding:3mm 4mm;margin:3mm 0}.ib{flex:none;display:grid;place-items:center;width:7mm;height:7mm;border-radius:50%;background:#c9a227;color:#3a2313;font-weight:700}.info b{color:#7a2c14}.info p{margin:1mm 0 0;font-size:9.7pt}
   .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin:3mm 0 4mm}.tl{position:relative;border-top:1.4pt solid #9a3a1b;padding-top:4mm;font-size:8.4pt;line-height:1.35}.tl-dot{position:absolute;top:-3mm;left:0;width:5mm;height:5mm;border-radius:50%;background:#9a3a1b;color:#fff5e5;display:grid;place-items:center;font:700 6.5pt 'PT Serif'}.tl b{display:block;font:700 10pt 'Cormorant Garamond';color:#9a3a1b}.tl p{margin:0;color:#5b3d24}
