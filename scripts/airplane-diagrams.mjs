@@ -37,28 +37,38 @@ function frame(inner) {
     <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a3a1b"/></marker>
     <marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3f6a32"/></marker>
     <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#c9a87a" stroke-width="1"/></pattern>
-  </defs>${inner}`;
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#e3d1ac" stroke-width=".7"/></pattern>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#5b3d24" flood-opacity=".16"/></filter>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5e4c4"/><stop offset="1" stop-color="#d7b07a"/></linearGradient>
+    <linearGradient id="balloon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfbb"/><stop offset="1" stop-color="#d2a56c"/></linearGradient>
+    <linearGradient id="rocket" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efd9b0"/><stop offset="1" stop-color="#c79a63"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6a3f"/><stop offset="1" stop-color="#4d2f1b"/></linearGradient>
+  </defs><rect x="0" y="0" width="720" height="430" fill="url(#grid)" opacity=".55"/>${inner}`;
 }
 
 function plane() {
   const p = `
-  <path d="M70 335C150 300 230 315 300 290" fill="none" stroke="#9a3a1b" stroke-width="1.5" stroke-dasharray="6 6"/>
-  <path d="M230 225L390 195 470 205 400 225 470 245 390 255Z" fill="#e5cda3" stroke="#5b3d24" stroke-width="2"/>
-  <path d="M300 225L345 152 375 150 350 225 375 300 345 298Z" fill="#efd9b0" stroke="#5b3d24" stroke-width="2"/>
-  <path d="M430 218L470 205 470 245 430 232Z" fill="#d8b887" stroke="#5b3d24" stroke-width="2"/>
-  ${dot(365, 225, 6)}<path d="M340 255H390L365 285Z" fill="#efd9b0" stroke="#5b3d24" stroke-width="2"/>
-  ${T(260, 100, 'крыло')}${L('M305 108C320 130 335 150 345 165')}
-  ${T(495, 195, 'нос')}${L('M487 200C475 204 465 207 455 209')}
-  ${T(495, 275, 'хвост')}${L('M487 270C478 262 470 255 462 248')}
-  ${T(240, 345, 'центр тяжести')}${L('M300 335C325 300 345 260 360 232')}
-  ${T(90, 70, 'траектория')}${L('M165 78C185 90 195 100 205 112')}
-  ${T(405, 315, 'точка опоры', 'start', '#3f6a32', 15)}${L('M400 308C390 300 380 292 370 284', '#3f6a32')}`;
+  <path d="M70 335C130 310 170 280 210 270" fill="none" stroke="#9a3a1b" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <path d="M140 250C180 230 300 225 500 230L560 220L570 240L500 255C350 265 220 265 140 250Z" fill="url(#wing)" stroke="#5b3d24" stroke-width="2" filter="url(#soft)"/>
+  <path d="M230 235C280 202 380 198 470 220C400 236 300 241 230 235Z" fill="url(#wing)" stroke="#5b3d24" stroke-width="2" filter="url(#soft)"/>
+  <path d="M220 235C240 218 270 218 290 235" fill="none" stroke="#5b3d24" stroke-width="2"/>
+  <path d="M520 230L560 178L582 178L570 230Z" fill="url(#wing)" stroke="#5b3d24" stroke-width="2"/>
+  <path d="M530 230L615 218L615 236L540 241Z" fill="url(#wing)" stroke="#5b3d24" stroke-width="2"/>
+  <path d="M345 270H415L380 300Z" fill="#efd9b0" stroke="#5b3d24" stroke-width="2"/>
+  ${dot(380, 246, 6)}
+  ${T(60, 210, 'нос')}${L('M105 218C125 225 140 232 155 240')}
+  ${T(235, 130, 'крыло')}${L('M285 140C305 165 320 185 330 210')}
+  ${T(625, 195, 'хвост')}${L('M615 205C600 212 585 218 572 224')}
+  ${T(610, 140, 'киль')}${L('M605 150C590 165 578 180 568 195')}
+  ${T(300, 330, 'центр тяжести')}${L('M355 322C365 300 373 275 377 255')}
+  ${T(420, 320, 'точка опоры', 'start', '#3f6a32')}${L('M415 312C405 302 395 292 385 285', '#3f6a32')}
+  `;
   return frame(p);
 }
 
 function balloon() {
   const p = `
-  <path d="M360 40C270 40 235 110 235 170C235 230 285 270 320 305H400C435 270 485 230 485 170C485 110 450 40 360 40Z" fill="#e5cda3" stroke="#5b3d24" stroke-width="2.5"/>
+  <path d="M360 40C270 40 235 110 235 170C235 230 285 270 320 305H400C435 270 485 230 485 170C485 110 450 40 360 40Z" fill="url(#balloon)" stroke="#5b3d24" stroke-width="2.5" filter="url(#soft)"/>
   <path d="M360 42C335 75 330 130 335 185C338 230 345 270 350 305M360 42C385 75 390 130 385 185C382 230 375 270 370 305" fill="none" stroke="#b99d72" stroke-width="1.2"/>
   <path d="M320 305H400V350H320Z" fill="#d8b887" stroke="#5b3d24" stroke-width="2"/>
   <path d="M330 305V282M350 305V282M370 305V282M390 305V282" stroke="#5b3d24" stroke-width="1.5"/>
@@ -77,7 +87,7 @@ function balloon() {
 
 function forces() {
   const p = `
-  <path d="M150 225C230 170 350 165 450 200C520 220 560 245 600 255C530 270 440 275 360 272C270 270 195 255 150 225Z" fill="#e5cda3" stroke="#5b3d24" stroke-width="2.5"/>
+  <path d="M150 225C230 170 350 165 450 200C520 220 560 245 600 255C530 270 440 275 360 272C270 270 195 255 150 225Z" fill="url(#wing)" stroke="#5b3d24" stroke-width="2.5" filter="url(#soft)"/>
   ${A(380, 245, 380, 65, '#3f6a32')}${T(395, 60, 'подъёмная сила', 'start', '#3f6a32')}
   ${A(380, 245, 640, 245, '#3f6a32')}${T(575, 225, 'тяга', 'start', '#3f6a32')}
   ${A(380, 245, 90, 245, '#9a3a1b')}${T(60, 225, 'сопротивление', 'start', '#9a3a1b')}
@@ -148,7 +158,7 @@ function propeller() {
   ${T(35, 190, 'поток', 'start', '#9a3a1b', 15)}
   ${T(425, 120, 'лопасть')}${L('M415 130C405 145 395 158 380 170')}
   ${T(330, 370, 'ось', 'middle')}${L('M330 355V330')}
-  <path d="M505 300C540 285 570 290 590 310C560 320 530 320 505 300Z" fill="none" stroke="#9a3a1b" stroke-width="2"/>
+  <path d="M500 315C520 285 548 285 566 310C584 335 612 335 630 310" fill="none" stroke="#9a3a1b" stroke-width="3"/>
   ${T(500, 340, 'резиномотор', 'start', '#9a3a1b', 15)}${L('M520 330C530 320 545 312 560 308')}`;
   return frame(p);
 }
@@ -173,18 +183,18 @@ function rocket() {
 
 function broom() {
   const p = `
-  <path d="M170 310L470 130" stroke="#5b3d24" stroke-width="10" stroke-linecap="round"/>
+  <path d="M170 310L470 130" stroke="url(#wood)" stroke-width="10" stroke-linecap="round"/>
   <path d="M455 140L510 110" stroke="#5b3d24" stroke-width="10" stroke-linecap="round"/>
   <g stroke="#9a3a1b" stroke-width="3"><path d="M160 315L110 350M180 305L130 340M200 295L150 330M220 285L170 320M240 275L190 310"/></g>
   <path d="M290 220L410 150" stroke="#9a3a1b" stroke-width="1.2" stroke-dasharray="4 4"/>
-  ${A(350, 230, 350, 160, '#3f6a32')}${T(365, 155, 'подъёмная сила?', 'start', '#3f6a32', 15)}
+  ${A(350, 230, 350, 160, '#3f6a32')}${T(285, 112, 'подъёмная сила?', 'start', '#3f6a32', 15)}
   ${A(300, 250, 180, 330, '#9a3a1b')}${T(145, 365, 'вес', 'start', '#9a3a1b', 15)}
-  ${A(280, 280, 400, 345, '#3f6a32')}${T(405, 360, 'тяга?', 'start', '#3f6a32', 15)}
+  ${A(280, 280, 400, 345, '#3f6a32')}${T(420, 370, 'тяга?', 'start', '#3f6a32', 15)}
   ${T(470, 200, 'руль', 'start', '#6d4a2c', 15)}${L('M465 210C450 230 430 250 415 265')}
   <circle cx="600" cy="140" r="52" fill="none" stroke="#9a3a1b" stroke-width="2"/>
   <path d="M600 140L635 110M600 140L565 110M600 140V185" stroke="#9a3a1b" stroke-width="4"/>
   ${T(555, 65, 'дрон: есть винты', 'start', '#9a3a1b', 14)}
-  ${T(245, 100, 'у метлы нет крыла —', 'start', '#9a3a1b', 16)}${T(245, 122, 'подъёмной силы нет', 'start', '#9a3a1b', 16)}`;
+  ${T(40, 70, 'у метлы нет крыла —', 'start', '#9a3a1b', 16)}${T(40, 92, 'подъёмной силы нет', 'start', '#9a3a1b', 16)}${L('M205 84C250 105 280 160 310 220')}`;
   return frame(p);
 }
 
