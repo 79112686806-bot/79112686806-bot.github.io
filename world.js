@@ -364,7 +364,7 @@
 /* заголовок земли */
 .wm-land{position:absolute;left:50%;transform:translate(-50%,0);width:min(calc(var(--u)*290),calc(100% - 24px));text-align:center;padding:calc(var(--u)*8) calc(var(--u)*14);background:#f6ead0;border:1.5px solid ${INK};box-shadow:0 0 0 3px #f6ead0,0 0 0 4px rgba(74,44,20,.5),0 6px 14px rgba(60,30,10,.2);border-radius:3px;z-index:2;overflow-wrap:anywhere}
 .wm-land small{display:block;font-size:clamp(9.5px,calc(var(--u)*11),13px);letter-spacing:.12em;text-transform:uppercase;color:var(--sanguine,#9a3a1b)}
-.wm-land b{display:block;font:700 clamp(14px,calc(var(--u)*18),20px)/1.1 "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere}
+.wm-land b{display:block;font:700 clamp(13px,calc(var(--u)*16),17px)/1.12 "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere;white-space:normal}
 .wm-land span{display:block;font-size:clamp(10.5px,calc(var(--u)*12),14px);color:var(--ink-soft,#6e4b2c);font-style:italic}
 .wm-land.fog{opacity:.75}
 /* станции */
