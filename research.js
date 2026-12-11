@@ -90,7 +90,7 @@
     air: '/research-air.html',
   };
   // высота под содержимое каждой сцены — чтобы отступ до нижнего текста был одинаковый
-  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455, lab: 400, shapes: 455, measure: 455, air: 360 };
+  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455, lab: 400, shapes: 455, measure: 455, air: 400 };
   // сцена сообщает свою высоту — подгоняем iframe, чтобы отступ до текста был одинаковым
   if (typeof window !== 'undefined' && !window.__sceneHeightBound) {
     window.__sceneHeightBound = true;
