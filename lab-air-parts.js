@@ -702,7 +702,7 @@ export function start(root) {
     return { sphere, d: sphere.radius / Math.sin(Math.min(vf, hf) / 2) * margin };
   };
   const home = () => {
-    const { sphere, d } = fitDist(new THREE.Box3().setFromObject(built.group), .82);
+    const { sphere, d } = fitDist(new THREE.Box3().setFromObject(built.group), .92);
     const dir = new THREE.Vector3(.62, .46, 1).normalize();
     const target = sphere.center.clone();
     return { pos: target.clone().add(dir.multiplyScalar(Math.min(14, Math.max(2.6, d)))), target };
