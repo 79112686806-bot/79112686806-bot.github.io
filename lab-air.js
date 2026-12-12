@@ -1162,7 +1162,22 @@ export function start(root, opts = {}) {
     .la.card .la-head,.la.card .la-chips,.la.card .la-note,.la.card .la-badge{display:none}
     .la.card .la-stage{height:330px}
     @media(max-width:800px){.la-chips{grid-template-columns:repeat(4,1fr)}.la-stage{height:300px}.la-head p{font-size:12px}}
-    @media(max-width:640px){.la-stage,.la.card .la-stage{height:240px}.la-actions{margin-left:0;width:100%}.la-btn{flex:1}.la-chip{font-size:11px}}
+    @media(max-width:640px){
+      .la-stage,.la.card .la-stage{height:260px}
+      .la-actions{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      .la-extra{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      .la-actions .la-btn{width:100%;padding:9px 8px;font-size:12.5px}
+      .la-chip{font-size:11px;padding:7px 5px}
+      .la-val{font-size:11px;padding:4px 8px;max-width:72%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .la-hint{display:none}
+      .la-note{font-size:12px;line-height:1.45}
+    }
+    @media(max-width:430px){
+      .la-chips{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+      .la-chip{justify-content:center;padding:7px 2px}
+      .la-chip span{display:none}
+      .la-stage,.la.card .la-stage{height:250px}
+    }
   </style>`;
 
   const stage = root.querySelector('.la-stage');
@@ -1255,7 +1270,10 @@ export function start(root, opts = {}) {
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     post.setSize(Math.floor(w * dpr), Math.floor(h * dpr));
     post.mat.uniforms.near.value = camera.near; post.mat.uniforms.far.value = camera.far;
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const ar = w / h;
+    // на вертикальном экране телефона расширяем угол, чтобы сцена влезала целиком
+    camera.fov = ar < 1 ? Math.min(54, 36 / Math.max(.66, ar)) : 36;
+    camera.aspect = ar; camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(fit); ro.observe(stage); fit();
   // сообщаем странице курса свою высоту: в карточке появились кнопки «Груз», iframe не должен их обрезать

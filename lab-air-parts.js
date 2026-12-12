@@ -232,7 +232,7 @@ function buildBalloon(M) {
   const flame = new THREE.Group(); flame.position.set(0, .82, 0); burner.add(flame);
   const fc = mesh(new THREE.ConeGeometry(.09, .42, 16, 1, true), M.flame, 0, .2, 0); fc.castShadow = false; flame.add(fc);
   const fcore = mesh(new THREE.ConeGeometry(.05, .26, 14, 1, true), M.flameCore, 0, .13, 0); fcore.castShadow = false; flame.add(fcore);
-  parts.push({ key: 'burner', name: 'Горелка', text: 'Горелка греет воздух внутри купола. Чем сильнее пламя, тем горячее воздух и больше подъёмная сила. Именно она заменяет мотор.', at: new THREE.Vector3(0, .78, .12), obj: burner, dir: new THREE.Vector3(0, .25, 0), view: new THREE.Vector3(.95, .1, 1), ctls: [{ key: 'flame', label: 'Пламя', min: 0, max: 100, value: 55, unit: '%' }] });
+  parts.push({ key: 'burner', name: 'Горелка', text: 'Горелка греет воздух внутри купола. Чем сильнее пламя, тем горячее воздух и больше подъёмная сила. Именно она заменяет мотор.', at: new THREE.Vector3(0, .78, .12), obj: burner, dir: new THREE.Vector3(0, .25, 0), view: new THREE.Vector3(.95, .1, 1), zoom: 1.5, ctls: [{ key: 'flame', label: 'Пламя', min: 0, max: 100, value: 55, unit: '%' }] });
 
   // стропы
   const ropes = new THREE.Group(); g.add(ropes);
@@ -518,7 +518,7 @@ function buildPlane(M) {
     gear.add(rod(new THREE.Vector3(.02, Y - .22, z * .16), new THREE.Vector3(-.05, .23, z * .62), .045, M.alu));
     gear.add(mesh(new THREE.BoxGeometry(.34, .14, .16), M.white, -.05, .32, z * .62));
   }
-  parts.push({ key: 'gear', name: 'Шасси', text: 'Колёса нужны для взлёта и посадки. Стойки пружинят: при касании земли они гасят удар, чтобы не повредить корпус и крыло.', at: new THREE.Vector3(-.05, .24, .68), obj: gear, dir: new THREE.Vector3(0, -.15, 1.1), ctls: [{ key: 'gear', label: 'Шасси', kind: 'switch', value: 0, on: 'Убрать', off: 'Выпустить' }] });
+  parts.push({ key: 'gear', name: 'Шасси', text: 'Колёса нужны для взлёта и посадки. Стойки пружинят: при касании земли они гасят удар, чтобы не повредить корпус и крыло.', at: new THREE.Vector3(-.05, .24, .68), obj: gear, dir: new THREE.Vector3(0, -.15, 1.1), zoom: 1.2, ctls: [{ key: 'gear', label: 'Шасси', kind: 'switch', value: 0, on: 'Убрать', off: 'Выпустить' }] });
 
   // ---------- подвижные поверхности и подсказки для показа ----------
   const ailR = new THREE.Group(); ailR.position.set(-.16, Y + .42, .78); wing.add(ailR);
@@ -640,6 +640,7 @@ export function start(root) {
       <div class="alp-hint" id="alpHint"><b>Тяни</b> — повернуть · колесо — ближе · <b>нажми на точку</b></div>
     </div>
     <div class="alp-parts" id="alpParts" role="tablist"></div>
+    <div class="alp-ctl" id="alpCtl" hidden></div>
     <div class="alp-deck">
       <div class="alp-card" id="alpCard"><b>Выбери деталь</b><span>Нажми на оранжевую точку на модели или на название узла — покажу, что это и зачем.</span></div>
       <div class="alp-acts">
@@ -649,7 +650,6 @@ export function start(root) {
         <button type="button" id="alpReset">↺ Сброс</button>
       </div>
     </div>
-    <div class="alp-ctl" id="alpCtl" hidden></div>
   </div>`;
 
   const stage = $('#alpStage', root), canvas = $('#alpCanvas', root), spotsEl = $('#alpSpots', root);
@@ -694,10 +694,18 @@ export function start(root) {
   const camFrom = new THREE.Vector3(), camTo = new THREE.Vector3(), tgtFrom = new THREE.Vector3(), tgtTo = new THREE.Vector3();
   let camT = 1;
 
+  // дистанция, на которой объект целиком влезает в кадр при текущем угле и пропорциях
+  const fitDist = (box, margin = 1.15) => {
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const vf = camera.fov * Math.PI / 180;
+    const hf = 2 * Math.atan(Math.tan(vf / 2) * Math.max(.35, camera.aspect));
+    return { sphere, d: sphere.radius / Math.sin(Math.min(vf, hf) / 2) * margin };
+  };
   const home = () => {
-    const c = built.cam;
+    const { sphere, d } = fitDist(new THREE.Box3().setFromObject(built.group), .82);
     const dir = new THREE.Vector3(.62, .46, 1).normalize();
-    return { pos: c.target.clone().add(dir.multiplyScalar(c.dist)), target: c.target.clone() };
+    const target = sphere.center.clone();
+    return { pos: target.clone().add(dir.multiplyScalar(Math.min(14, Math.max(2.6, d)))), target };
   };
   function setCam(pos, target, instant) {
     camFrom.copy(camera.position); camTo.copy(pos); tgtFrom.copy(controls.target); tgtTo.copy(target); camT = instant ? 1 : 0;
@@ -776,12 +784,15 @@ export function start(root) {
     renderCtl(p);
     $('#alpAgain', root).disabled = !p.ctls;
     const box = new THREE.Box3().setFromObject(p.obj);
-    const c = box.getCenter(new THREE.Vector3());
-    const r = Math.max(.6, box.getSize(new THREE.Vector3()).length() * .42);
+    const { sphere, d } = fitDist(box, 1.1 * (p.zoom || 1));
     const dir = (p.view ? p.view.clone() : new THREE.Vector3(.7, .45, 1)).normalize();
-    const cw = built.group.localToWorld(c.clone());
-    setCam(cw.clone().add(dir.multiplyScalar(Math.min(8, Math.max(3, r * 3.6)))), cw, false);
+    const cw = sphere.center.clone();
+    setCam(cw.clone().add(dir.multiplyScalar(Math.min(12, Math.max(2.4, d)))), cw, false);
     hintOff = true; $('#alpHint', root).classList.add('off');
+    // на телефоне подкручиваем страницу к регуляторам, чтобы они были на виду
+    if (matchMedia('(max-width:640px)').matches) {
+      setTimeout(() => { const c = $('#alpCtl', root); if (c && !c.hidden) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 280);
+    }
   }
   function clearPart(instant) {
     selPart = null;
@@ -798,7 +809,8 @@ export function start(root) {
 
   // смена аппарата
   MODELS.forEach((m, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${m.icon}</span>${m.label}`;
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<span>${m.icon}</span><span class="lm-l">${m.label}</span><span class="lm-s">${m.short}</span>`;
     b.onclick = () => buildModel(i);
     modesEl.append(b);
   });
@@ -830,14 +842,23 @@ export function start(root) {
   $('#alpReset', root).onclick = () => { explodeTo = 0; spinning = false; controls.autoRotate = false; syncActs(); clearPart(true); };
 
   // размеры и отрисовка
+  let wasPortrait = null;
   function fit() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const ar = w / h;
+    // на вертикальном экране телефона расширяем угол, чтобы аппарат влезал целиком
+    camera.fov = ar < 1 ? Math.min(50, 34 / Math.max(.68, ar)) : 34;
+    camera.aspect = ar; camera.updateProjectionMatrix();
+    // при смене ориентации (или первом расчёте) кадрируем модель заново
+    const portrait = ar < 1;
+    if (portrait !== wasPortrait) { wasPortrait = portrait; if (built) { const hh = home(); setCam(hh.pos, hh.target, true); } }
   }
   const ro = new ResizeObserver(fit); ro.observe(stage); fit();
+  // подсказка не должна мешать: на телефоне она тихо уходит через несколько секунд
+  setTimeout(() => { const h = $('#alpHint', root); if (h && !hintOff) h.classList.add('off'); }, 7000);
 
   const clock = new THREE.Clock();
   const v3 = new THREE.Vector3();
@@ -897,6 +918,7 @@ const CSS = `
 .alp-modes button{display:flex;align-items:center;gap:6px;font:700 12.5px "PT Serif",serif;color:var(--red);background:rgba(255,250,238,.75);border:1.5px solid rgba(122,46,30,.5);border-radius:999px;padding:7px 13px;cursor:pointer}
 .alp-modes button span{font-size:15px}
 .alp-modes button.on{background:var(--red);color:#f7ecd8;border-color:var(--red)}
+.alp-modes .lm-s{display:none}
 .alp-stage{position:relative;width:100%;height:clamp(320px,46vh,520px);border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 12%,#f7f1e2 0%,#e8dfc9 58%,#d6cbb1 100%);border:1px solid rgba(122,46,30,.18);box-shadow:inset 0 2px 18px rgba(90,60,30,.14)}
 .alp-stage canvas{display:block;width:100%;height:100%}
 .alp-spots{position:absolute;inset:0;pointer-events:none}
@@ -932,13 +954,30 @@ const CSS = `
 .alp-acts button{font:700 12.5px "PT Serif",serif;color:var(--red);background:rgba(255,250,238,.8);border:1.5px solid var(--red);border-radius:6px;padding:8px 13px;cursor:pointer;min-height:34px}
 .alp-acts button.on{background:var(--red);color:#f7ecd8}
 @media(max-width:640px){
-  .alp h2{font-size:21px}
-  .alp-stage{height:clamp(280px,42vh,420px)}
-  .alp-modes button{font-size:11.5px;padding:6px 9px}
+  .alp h2{font-size:21px;line-height:1.08}
+  .alp-title p{font-size:12px}
+  .alp-modes{width:100%}
+  .alp-modes button{flex:1 1 0;justify-content:center;font-size:11.5px;padding:8px 6px;gap:4px}
+  .alp-modes .lm-l{display:none}
+  .alp-modes .lm-s{display:inline}
+  .alp-stage{height:clamp(300px,50vh,470px);border-radius:12px}
+  .alp-spot{padding:13px;margin:-13px}
+  .alp-spot i{width:17px;height:17px}
   .alp-spot b{display:none}
-  .alp-hint{font-size:10.5px;padding:3px 8px}
-  .alp-nav button{width:29px;height:29px;font-size:13px}
-  .alp-card{font-size:12.5px}
+  .alp-nav{right:6px;gap:6px}
+  .alp-nav button{width:34px;height:34px;font-size:14px}
+  .alp-hint{left:8px;bottom:8px;font-size:10px;padding:3px 7px;max-width:66%;white-space:normal;line-height:1.3}
+  .alp-parts{gap:5px}
+  .alp-part{font-size:11.5px;padding:7px 9px}
+  .alp-card{font-size:12.5px;padding:9px 10px}
+  .alp-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:8px}
+  .alp-acts button{padding:9px 6px;font-size:12px}
+  .alp-ctl{padding:8px 10px}
+  .alp-row{gap:6px 8px}
+  .alp-lab{flex:1 1 100%;min-width:0;font-size:12px}
+  .alp-row input[type=range]{flex:1 1 auto;min-width:0;height:26px}
+  .alp-val{min-width:40px}
+  .alp-out{font-size:12px}
 }
 `;
 if (typeof document !== 'undefined' && !document.getElementById('alp-css')) {

@@ -104,7 +104,7 @@
   }
   const stageBlock = (plan) => {
     if (plan && plan.scene && SCENES[plan.scene]) {
-      const src = SCENES[plan.scene] + `?embed=1&v=20261212c${plan.scene === 'air' ? '&chapter=' + encodeURIComponent(plan.scene_mode || '0') : plan.scene === 'lab' ? '&mode=' + encodeURIComponent(plan.scene_mode || 'shapes') : ''}`;
+      const src = SCENES[plan.scene] + `?embed=1&v=20261212d${plan.scene === 'air' ? '&chapter=' + encodeURIComponent(plan.scene_mode || '0') : plan.scene === 'lab' ? '&mode=' + encodeURIComponent(plan.scene_mode || 'shapes') : ''}`;
       return `<div class="r-scene" style="margin:0 0 10px;border:0;border-radius:14px;overflow:hidden;background:transparent">` +
         `<iframe src="${src}" title="3D-опыт" loading="lazy" allow="fullscreen" scrolling="no" style="width:100%;height:${SCENE_H[plan.scene] || 400}px;border:0;display:block;background:transparent;overflow:hidden"></iframe></div>` +
         (plan.caption ? `<p class="st-cap" style="margin:4px 0 10px;font-size:14px;line-height:1.45;color:#3a2313">${esc(plan.caption)}</p>` : '');
