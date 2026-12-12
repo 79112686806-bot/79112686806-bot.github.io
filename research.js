@@ -90,7 +90,7 @@
     air: '/research-air.html',
   };
   // высота под содержимое каждой сцены — чтобы отступ до нижнего текста был одинаковый
-  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455, lab: 400, shapes: 455, measure: 455, air: 400 };
+  const SCENE_H = { frict: 360, strength: 385, motors: 395, size: 455, lab: 400, shapes: 455, measure: 455, air: 392 };
   // сцена сообщает свою высоту — подгоняем iframe, чтобы отступ до текста был одинаковым
   if (typeof window !== 'undefined' && !window.__sceneHeightBound) {
     window.__sceneHeightBound = true;
@@ -104,7 +104,7 @@
   }
   const stageBlock = (plan) => {
     if (plan && plan.scene && SCENES[plan.scene]) {
-      const src = SCENES[plan.scene] + `?embed=1&v=20261210${plan.scene === 'air' ? '&chapter=' + encodeURIComponent(plan.scene_mode || '0') : plan.scene === 'lab' ? '&mode=' + encodeURIComponent(plan.scene_mode || 'shapes') : ''}`;
+      const src = SCENES[plan.scene] + `?embed=1&v=20261212c${plan.scene === 'air' ? '&chapter=' + encodeURIComponent(plan.scene_mode || '0') : plan.scene === 'lab' ? '&mode=' + encodeURIComponent(plan.scene_mode || 'shapes') : ''}`;
       return `<div class="r-scene" style="margin:0 0 10px;border:0;border-radius:14px;overflow:hidden;background:transparent">` +
         `<iframe src="${src}" title="3D-опыт" loading="lazy" allow="fullscreen" scrolling="no" style="width:100%;height:${SCENE_H[plan.scene] || 400}px;border:0;display:block;background:transparent;overflow:hidden"></iframe></div>` +
         (plan.caption ? `<p class="st-cap" style="margin:4px 0 10px;font-size:14px;line-height:1.45;color:#3a2313">${esc(plan.caption)}</p>` : '');
@@ -198,9 +198,9 @@
     t.cols.map((c, ci) => `<td><input class="rt-cell" data-c="${ci}" value="${esc(row.cells[ci] ?? '')}" maxlength="${col(c).text ? 60 : 12}"${col(c).text ? '' : ' inputmode="decimal"'}></td>`).join('') +
     (t.avg ? `<td class="rt-avg">${esc(average(t, row.cells))}</td>` : '') + '</tr>';
 
-  function editHtml(plan, data) {
+  function editHtml(plan, data, opt) {
     if (!plan || !plan.tables) return '';
-    return stageBlock(plan) + howBlock(plan) + plan.tables.map((t, ti) => {
+    return (opt && opt.skipScene ? '' : stageBlock(plan)) + howBlock(plan) + plan.tables.map((t, ti) => {
       const d = (data && data.tables && data.tables[ti]) || {};
       return wrapTable(t, ` data-t="${ti}"`, rowsOf(t, d).map((row) => editRow(t, row)).join(''),
         t.addRows ? '<button type="button" class="rt-add">+ строка</button>' : '');
@@ -271,5 +271,5 @@
 
   const filled = (data) => !!(data && data.tables && data.tables.some((t) => (t.rows || []).some((r) => r.some(Boolean)) || (t.extra || []).length));
 
-  root.Research = { editHtml, bind, collect, viewHtml, average, filled, run };
+  root.Research = { editHtml, bind, collect, viewHtml, average, filled, run, scene: stageBlock };
 })(typeof window !== 'undefined' ? window : globalThis);
