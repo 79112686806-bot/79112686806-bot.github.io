@@ -18,7 +18,7 @@ require('../memo.js');
 require('../programs.js');
 const { coursePageHtml, coursePageStats, HomeBlocks, Memo, programsTreeHtml, programPageHtml, programPath, projectFaq } = globalThis;
 
-const FILES = ['admin.html', 'tutor.html', 'avatar3d.html', 'research-demo.html', 'research-frict.html', 'research-size.html', 'research-strength.html', 'research-motors.html', 'research-lab.html', 'research-shapes.html', 'research-measure.html', 'lab-air.js', 'lab-air-parts.js', 'research-air.html', 'lab-air-demo.html', 'sb-client.js', 'chat.js', 'support.js', 'hero.js', 'path.js', 'world.js', 'shop.js', 'garage.js', 'parts3d.js', 'paper.css', 'city.js', 'brain.js', 'sw.js', 'admin.webmanifest', 'course-page.js', 'programs.js', 'episode.js', 'home-blocks.js', 'memo.js', 'research.js', 'favicon.svg', 'lab-car.js', 'cabinet-tour.js', 'parents-letter.js'];
+const FILES = ['admin.html', 'tutor.html', 'avatar3d.html', 'research-demo.html', 'research-frict.html', 'research-size.html', 'research-strength.html', 'research-motors.html', 'research-lab.html', 'research-shapes.html', 'research-measure.html', 'lab-air.js', 'lab-air-parts.js', 'research-air.html', 'episode-air1.js', 'air1.html', 'lab-air-demo.html', 'sb-client.js', 'chat.js', 'support.js', 'hero.js', 'path.js', 'world.js', 'shop.js', 'garage.js', 'parts3d.js', 'paper.css', 'city.js', 'brain.js', 'sw.js', 'admin.webmanifest', 'course-page.js', 'programs.js', 'episode.js', 'home-blocks.js', 'memo.js', 'research.js', 'favicon.svg', 'lab-car.js', 'cabinet-tour.js', 'parents-letter.js'];
 
 // Данные продавца — индивидуального предпринимателя (site-info.json) — для документов и подвала. Пустое поле → заметная пометка.
 const INFO = JSON.parse(readFileSync('site-info.json', 'utf8'));
@@ -584,7 +584,7 @@ function stampVersions() {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(`${dir}/${d.name}`) : d.name.endsWith('.html') ? [`${dir}/${d.name}`] : []));
   let n = 0;
   // модули кабинета страница грузит сама (need в index.html) — их метки версий кладём в JSV
-  const jsv = JSON.stringify(Object.fromEntries(['hero', 'path', 'world', 'chat', 'research', 'episode', 'city', 'brain', 'shop', 'garage', 'parts3d', 'lab-car', 'lab-air', 'lab-air-parts', 'cabinet-tour', 'parents-letter'].map((m) => [m, ver(`${OUT}/${m}.js`)])));
+  const jsv = JSON.stringify(Object.fromEntries(['hero', 'path', 'world', 'chat', 'research', 'episode', 'city', 'brain', 'shop', 'garage', 'parts3d', 'lab-car', 'lab-air', 'lab-air-parts', 'episode-air1', 'cabinet-tour', 'parents-letter'].map((m) => [m, ver(`${OUT}/${m}.js`)])));
   for (const page of walk(OUT)) {
     const html = readFileSync(page, 'utf8');
     const out = html.replace('{/*JSV*/}', jsv).replace(/(<(?:script|link)\b[^>]*?\s(?:src|href)=")(\/?[\w./-]+\.(?:js|css))(")/g, (m, a, url, b) => {

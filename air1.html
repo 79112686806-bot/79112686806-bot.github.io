@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Серия 1. Почему птицы летают? — Инженерный клуб</title>
+<meta name="description" content="Живая 3D-серия курса «Летательные аппараты»: три падения, четыре силы, крыло и инженерный дневник. Отвечай на вопросы голосом.">
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+<style>
+  body{margin:0;background:#f3ead6;color:#3a2313;font-family:"PT Serif",Georgia,serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+  .back{display:inline-block;margin:0 0 10px;color:#7a2e1e;text-decoration:none;font-size:13px}
+  .k{font:700 10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a2e1e}
+  h1{margin:4px 0 6px;font:700 clamp(22px,3.2vw,32px)/1.08 "Cormorant Garamond",Georgia,serif}
+  p.lead{margin:0 0 12px;font-size:14px;color:#5b3d24;max-width:760px}
+  .tip{margin:12px 0 0;font-size:12.5px;color:#6e4b2c}
+  a{color:#7a2e1e}
+</style></head>
+<body><div class="wrap">
+  <a class="back" href="/">← Инженерный клуб</a>
+  <div class="k">Курс «Летательные аппараты» · Серия 1</div>
+  <h1>Почему птицы летают?</h1>
+  <p class="lead">Живая 3D-серия: три падения, четыре силы, крыло и инженерный дневник. Вопросы можно отвечать голосом, кнопкой или текстом.</p>
+  <div id="box"></div>
+  <p class="tip">Серию можно поставить на паузу, перемотать к следующей сцене кнопкой «Дальше» и выключить звук. Ответы сохраняются в курсе, их видит преподаватель.</p>
+</div>
+<script type="module">
+  import { mount } from '/episode-air1.js?v=20261212a';
+  mount(document.getElementById('box'));
+</script>
+</body></html>
