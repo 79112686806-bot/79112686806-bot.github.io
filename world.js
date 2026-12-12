@@ -137,7 +137,7 @@
   const AIR_RIDES = [
     { name: 'Бумажный планер', fact: 'Первый аппарат — бумажный планер. Он летит, пока есть скорость и правильно найдён центр тяжести.', svg: `${shadow(42)}<path d="M-46-36L34-58 12-31 2-34-10-18z" fill="#fff8ea" ${sw(1.8)}/><path d="M34-58L2-34M2-34l-6 22" fill="none" ${sw(1.4)}/><path d="M-30-40c25-8 45-8 66-4" stroke="${RED}" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>` },
     { name: 'Планер с крылом', fact: 'Настоящий планер держится на восходящих потоках. Чем больше размах, тем легче ловить воздух.', svg: `${shadow(54)}<path d="M-58-34h116l-18-8H-40z" fill="#e8d4aa" ${sw(1.7)}/><path d="M-8-34v-18h20v18" fill="#c9a25a" ${st}/><path d="M36-34l18-16" ${sw(2)}/><circle cx="0" cy="-26" r="5" fill="#8fb2c4" ${st}/>` },
-    { name: 'Винтовой самолёт', fact: 'Винт отбрасывает воздух назад — по третьему закону Ньютона самолёт получает тягу вперёд.', svg: `${shadow(58)}<path d="M-60-34c0-9 7-13 18-13h60l20 9-20 9h-60c-11 0-18-4-18-5z" fill="#c9b48a" ${sw(1.7)}/><path d="M-10-47h20v13h-20z" fill="#8fb2c4" ${st}/><path d="M50-34c12 0 18 4 22 9" ${sw(2)}/><g transform="translate(38 -25)"><g class="wm-wh"><path d="M0-20v40M-20 0h40" stroke="${INK}" stroke-width="2.4"/></g></g>` },
+    { name: 'Винтовой самолёт', fact: 'Винт отбрасывает воздух назад — по третьему закону Ньютона самолёт получает тягу вперёд.', svg: `${shadow(60)}<path d="M30-48l20-14v24z" fill="#d8b884" ${sw(1.6)}/><path d="M20-34h34l-5 7H20z" fill="#d8b884" ${sw(1.4)}/><path d="M-62-38c0-8 8-13 22-13h54c14 0 24 5 26 11 1 4-3 7-9 8H-40c-12 0-22-3-22-6z" fill="url(#rRed)" ${sw(1.7)}/><path d="M-52-42h70" stroke="#f0b9a4" stroke-width="1.6" opacity=".85"/><path d="M-18-51h17l8 12h-27z" fill="url(#rGlass)" ${st}/><path d="M-30-29l-14 19h20l10-19z" fill="#d8b884" ${sw(1.6)}/><ellipse cx="-62" cy="-38" rx="3" ry="16" fill="#fff" opacity=".6" ${sw(.9)}/><circle cx="-62" cy="-38" r="4.2" fill="url(#rBrass)" ${sw(1.2)}/>` },
     { name: 'Реактивный аппарат', fact: 'Реактивная тяга не требует винта: струя газа вылетает назад, аппарат — вперёд.', svg: `${shadow(62)}<path d="M-64-34l28-12h54l28 12-28 12h-54z" fill="#c7d3d6" ${sw(1.7)}/><path d="M-20-46h28l12 12H-32z" fill="#8fb2c4" ${st}/><path d="M-64-34h-18M-64-28h-12" stroke="#e0661b" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="-34" r="4" fill="${INK}"/>` },
     { name: 'Аппарат будущего', fact: 'Твой аппарат: придумай форму, крыло и двигатель — и проверь, что он действительно летит.', svg: `${shadow(62)}<path d="M-58-30c8-20 30-26 58-26s50 6 58 26l-14 10H-44z" fill="#e8d4aa" ${sw(1.7)}/><path d="M-16-54h32l12 22H-28z" fill="#8fb2c4" ${st}/><circle cx="-22" cy="-14" r="9" fill="#c9a227" ${st}/><circle cx="22" cy="-14" r="9" fill="#c9a227" ${st}/><path d="M-46-20c30-8 62-8 92 0" stroke="${RED}" stroke-width="1.6" fill="none" stroke-dasharray="5 4"/>` },
   ];
@@ -158,18 +158,140 @@
     [/проект|разработ|собствен/i, M(`<rect width="100" height="100" fill="#2f5f86"/><g stroke="#5f8fb3" stroke-width=".7">${Array.from({ length: 10 }, (_, i) => `<path d="M${i * 10} 0v100M0 ${i * 10}h100"/>`).join('')}</g><g transform="translate(46 66) scale(.62)" fill="none" stroke="#eaf3f8" stroke-width="2.2"><path d="M-58-16c0-12 6-18 18-20l18-14h34l20 14c12 1 22 6 24 20l-2 6h-112z"/><circle cx="-32" cy="-11" r="12"/><circle cx="32" cy="-11" r="12"/><path d="M-18-48h14v12h-28zM2-48h10l14 12H2z"/></g><path d="M18 22h30M18 28h18" stroke="#eaf3f8" stroke-width="1.6"/><path d="M70 92l22-22 5 5-22 22-7 2z" fill="#e9b949" ${st}/><path d="M80 14l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z" fill="#ffe7a3"/>`)],
   ];
   const DEF_T = M(`<rect width="100" height="100" fill="#f3e6c6"/><g transform="translate(50 50)">${gearSvg(26, 14, '#e9b949')}</g>`);
-  // Иконки станций курса «Летательные аппараты» — по смыслу модуля.
+  // ---------- Иконки станций курса «Летательные аппараты» ----------
+  // Рисуем в манере карты: мягкое небо, чернильный контур, акварельные заливки. Всё читается в кружке ~80 px.
+  const aSky = (id, a = '#eff6fa', b = '#e6edcf') => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`;
+  const aNight = (id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#41678c"/><stop offset=".55" stop-color="#2a4560"/><stop offset="1" stop-color="#1c2c3d"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`;
+  const aLand = (y = 72, c = '#c8d5a0') => `<path d="M0 ${y}c10-4 20 2 32-1s26-6 38-3 20 5 30 2v30H0z" fill="${c}"/><path d="M0 ${y}c10-4 20 2 32-1s26-6 38-3 20 5 30 2" fill="none" stroke="#93a86c" stroke-width="1.1"/>`;
+  const aCloud = (x, y, s = 1, o = .92) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})" opacity="${o}"><g fill="#fff"><circle cx="-9" cy="0" r="6.5"/><circle cx="1" cy="-4" r="9"/><circle cx="12" cy="0" r="6"/><rect x="-13" y="-1" width="27" height="7" rx="3.5"/></g></g>`;
+  // птица в профиль: тельце, голова, поднятое крыло, вилочкой хвост
+  const aBird = (x, y, s = 1, c = '#5b4327') => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})">
+    <path d="M-18 2c-1-4 2-6 6-6h14c4 0 7 2 7 5s-3 5-7 5H-13c-3 0-4-2-5-4z" fill="${c}"/>
+    <path d="M-2-4C3-13 13-19 22-18 14-14 7-8 3-2z" fill="${c}" opacity=".45"/>
+    <path d="M-1-5C4-16 15-22 24-20 15-17 8-11 4-4z" fill="${c}"/>
+    <circle cx="11" cy="-2" r="3.2" fill="${c}"/>
+    <path d="M14-3l4 1.4-4 1.4z" fill="#d9a227"/>
+    <path d="M-18 1l-9 2 9 4z" fill="${c}"/>
+  </g>`;
+
   const AIR_TOPIC = [
-    [/птиц|дневник/i, M(`${skyG('#f6ecd2','#e4cf9f')}<path d="M50 38L14 46l28 7 8 24 8-24 28-7z" fill="#fff8ea" ${sw(1.8)}/><path d="M50 38v31M14 46l36 15 36-15" fill="none" stroke="${INK2}" stroke-width="1"/><path d="M46 76c-10 8-18 8-26 2" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="4 3"/>`)],
-    [/легче|архимед|шар|дирижаб/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M50 22c-15 0-24 11-24 23 0 13 12 20 18 29h12c6-9 18-16 18-29 0-12-9-23-24-23z" fill="#e8d4aa" ${st}/><path d="M26 45c0-12 9-23 24-23" fill="none" stroke="${RED}" stroke-width="3"/><path d="M44 74h12l-3 9h-6z" fill="#b47a43" ${st}/>`)],
-    [/четыре|крыл/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M50 36L8 52l42 10 42-10z" fill="#fff8ea" ${st}/><path d="M8 52l42 24 42-24" fill="none" ${sw(1.8)}/><path d="M18 30l10-8M82 30l-10-8M50 26v-12" stroke="${RED}" stroke-width="2.4" stroke-linecap="round"/><path d="M50 66v18" stroke="#3f6a32" stroke-width="2.4" stroke-dasharray="4 3"/>`)],
-    [/профил/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M10 62c22-30 60-30 80-8-20-8-52-8-80 8z" fill="#fff8ea" ${st}/><path d="M8 74h84" stroke="${INK2}" stroke-width="1"/><g stroke="${RED}" stroke-width="2" fill="none"><path d="M18 30h34M18 38h26"/><path d="M46 30l-5-4M46 30l-5 4"/></g>`)],
-    [/центр|управлен/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M50 16v58" stroke="${INK}" stroke-width="2.6"/><path d="M14 40h72" stroke="${INK}" stroke-width="2.6"/><path d="M14 40l18-14M86 40L68 26" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="50" cy="62" r="6" fill="${RED}"/><path d="M50 68v12" stroke="${RED}" stroke-width="2"/>`)],
-    [/материал|прочност/i, M(`${skyG('#eef3f6','#dcc89a')}<path d="M12 70h76M22 70V28M78 70V28" stroke="${INK}" stroke-width="3"/><path d="M22 46h56" stroke="#b47a43" stroke-width="8"/><path d="M50 46v28" stroke="${RED}" stroke-width="3"/><path d="M42 74h16" stroke="${RED}" stroke-width="4"/>`)],
-    [/тяга|ветер|зме/i, M(`${skyG('#eef3f6','#dcc89a')}<circle cx="38" cy="50" r="22" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M38 50l16-16M38 50l-16-16M38 50v24" stroke="${INK}" stroke-width="3"/><circle cx="38" cy="50" r="4" fill="${RED}"/><g stroke="#3f6a32" stroke-width="2" fill="none"><path d="M68 34h24M68 48h24M68 62h24"/><path d="M88 34l4 0M88 48l4 0M88 62l4 0"/></g>`)],
-    [/ракет|орбит|космос/i, M(`<rect width="100" height="100" fill="#2f4f6a"/><g stroke="#8fb2c4" stroke-width=".7">${Array.from({length:10},(_,i)=>`<path d="M${i*10} 0v100M0 ${i*10}h100"/>`).join('')}</g><path d="M42 78l8-46 8 46z" fill="#fff8ea" ${st}/><path d="M50 32c4 6 6 13 6 20H44c0-7 2-14 6-20z" fill="#e8d4aa" ${st}/><path d="M42 78l-8 10h32l-8-10" fill="#c9a227" ${st}/><circle cx="50" cy="50" r="3" fill="${RED}"/><ellipse cx="50" cy="84" rx="30" ry="8" fill="none" stroke="#ffe7a3" stroke-width="1.4" stroke-dasharray="3 3"/>`)],
-    [/метл/i, M(`${skyG('#f6ecd2','#dcc89a')}<path d="M22 82l44-44" stroke="${INK}" stroke-width="5"/><path d="M58 30l6-6M64 24l6-6" stroke="${INK}" stroke-width="2"/><path d="M18 78l-8 8M26 74l-8 8M34 70l-8 8M42 66l-8 8M50 62l-8 8" stroke="#b47a43" stroke-width="3" stroke-linecap="round"/><path d="M70 20c10 6 14 16 10 24" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="4 3"/>`)],
-    [/проект|аппарат/i, M(`<rect width="100" height="100" fill="#2f5f86"/><g stroke="#5f8fb3" stroke-width=".7">${Array.from({length:10},(_,i)=>`<path d="M${i*10} 0v100M0 ${i*10}h100"/>`).join('')}</g><path d="M50 24L14 40l36 12 36-12z" fill="#fff8ea" ${st}/><path d="M50 52v25l10 12" fill="none" stroke="#eaf3f8" stroke-width="2"/><path d="M74 78l10-10 4 4-10 10-6 2z" fill="#e9b949" ${st}/><path d="M20 24l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z" fill="#ffe7a3"/>`)],
+    // 1. Инженерный дневник: почему птицы летают
+    [/дневник|птиц/i, M(`${aSky('ai1')}${aLand(76)}${aCloud(76, 15, .8)}
+      ${aBird(64, 31, 1.15)}
+      <path d="M54 42c-4 9-11 14-19 16" fill="none" stroke="${RED}" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <g transform="rotate(-6 26 58)">
+        <rect x="6" y="38" width="40" height="38" rx="2.5" fill="#fffdf6" ${sw(1.5)}/>
+        <path d="M13 38v38" stroke="#e6d9ba" stroke-width="3.5"/>
+        <path d="M19 50h23M19 56h19M19 62h23M19 68h13" stroke="${INK2}" stroke-width=".9" opacity=".55"/>
+        ${aBird(26, 46, .45, '#b08d63')}
+      </g>`)],
+    // 2. Легче воздуха: Архимед, шар и дирижабль
+    [/архимед|дирижаб|легче воздуха|воздушн.*шар|шар/i, M(`${aSky('ai2', '#edf7fb', '#dfeacb')}${aLand(78)}${aCloud(16, 17, .75)}
+      <g transform="translate(0 -4)">
+        <path d="M42 8c-15 0-25 11-25 24 0 13 11 19 19 29h12c8-10 19-16 19-29 0-13-10-24-25-24z" fill="#c1502f" ${sw(1.6)}/>
+        <path d="M42 8c-7 1-13 6-16 13 4-3 8-4 12-4 5 0 9 2 11 5 1-5-2-10-7-14z" fill="#e08a6a" opacity=".85"/>
+        <path d="M42 8c-4 5-6 13-4 22s4 17 4 29M42 8c4 5 6 13 4 22s-4 17-4 29" fill="none" stroke="#f0b9a4" stroke-width="1.2"/>
+        <path d="M36 60l-2 7M48 60l2 7" ${st}/>
+        <rect x="31" y="67" width="22" height="10" rx="2" fill="#a8703c" ${sw(1.4)}/>
+        <path d="M35 71h14" stroke="#6d4420" stroke-width="1.2"/>
+      </g>
+      <g transform="translate(76 40) scale(.9)">
+        <ellipse rx="14" ry="5.5" fill="#e8d4aa" ${sw(1.3)}/>
+        <path d="M-14 0h28" stroke="${INK2}" stroke-width=".7"/>
+        <path d="M-2 5v4h5V5" fill="#b47a43" ${st}/>
+        <path d="M10 0l6-5M10 0l6 5" ${sw(1.3)}/>
+      </g>`)],
+    // 3. Четыре силы и крыло
+    [/четыре силы|четыре/i, M(`${aSky('ai3')}${aLand(92)}
+      <path d="M50 34L20 66l30-7 30 7z" fill="#fff8ea" ${sw(1.6)}/>
+      <path d="M50 34v25" stroke="${INK2}" stroke-width="1"/>
+      <path d="M20 66l30-7 30 7" fill="none" ${sw(1.4)}/>
+      <g stroke="#3f8f5a" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M50 28V16"/><path d="M43 23l7-7 7 7"/></g>
+      <g stroke="#b8432a" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M50 76v10"/><path d="M43 80l7 7 7-7"/></g>
+      <g stroke="#c9a227" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M80 52h12"/><path d="M86 45l6 7-6 7"/></g>
+      <g stroke="#8299a6" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M20 52H8"/><path d="M14 45l-6 7 6 7"/></g>`)],
+    // 4. Профиль крыла: крыло против палки
+    [/профил/i, M(`${aSky('ai4', '#edf7fb', '#e6edcf')}${aLand(90)}
+      <g fill="none" stroke="#6f9cb4" stroke-width="2" stroke-linecap="round">
+        <path d="M2 42c14-9 34-12 48-7s26 3 46-4"/>
+        <path d="M4 66c14 7 30 7 42 2s30-6 48 1"/>
+      </g>
+      <path d="M14 52C20 33 50 29 88 46L14 52z" fill="#d9b877" ${sw(1.6)}/>
+      <path d="M14 52C20 35 48 31 84 45" fill="none" stroke="#b08a4a" stroke-width="1.2" opacity=".8"/>
+      <path d="M14 52h74" stroke="${INK2}" stroke-width=".7" stroke-dasharray="3 3" opacity=".5"/>
+      <path d="M22 84h34" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M22 84h34" stroke="#c9a25a" stroke-width="5.4" stroke-linecap="round"/>
+      <path d="M26 83h26" stroke="#8a6a3f" stroke-width=".9" opacity=".6"/>`)],
+    // 5. Центр тяжести и управление
+    [/центр|управлен/i, M(`${aSky('ai5')}${aLand(92)}
+      <path d="M50 10c3 5 4 11 4 17v25c0 6-1 11-4 15-3-4-4-9-4-15V27c0-6 1-12 4-17z" fill="#fff8ea" ${sw(1.5)}/>
+      <path d="M18 44h64l-7 12H25z" fill="#e8d4aa" ${sw(1.5)}/>
+      <path d="M40 71h20l-2 9H42z" fill="#e8d4aa" ${sw(1.4)}/>
+      <ellipse cx="50" cy="23" rx="3.4" ry="6" fill="#9fc3d6" ${sw(1.1)}/>
+      <circle cx="48" cy="47" r="6.5" fill="#b8432a" ${sw(1.4)}/>
+      <circle cx="48" cy="47" r="1.9" fill="#fff8ea"/>
+      <path d="M48 54v24" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <path d="M41 82h14" stroke="${RED}" stroke-width="2.6" stroke-linecap="round"/>`)],
+    // 6. Материалы и прочность: почему крыло полое
+    [/материал|прочност/i, M(`${aSky('ai6')}${aLand(93)}
+      <path d="M16 86V57M84 86V57" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M12 56C24 56 36 71 50 71s26-15 38-15" fill="none" stroke="${INK}" stroke-width="8.4" stroke-linecap="round"/>
+      <path d="M12 56C24 56 36 71 50 71s26-15 38-15" fill="none" stroke="#c39a5f" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M12 56C24 56 36 71 50 71s26-15 38-15" fill="none" stroke="#f0dcb4" stroke-width="1.4" opacity=".8"/>
+      <path d="M50 72v6" stroke="${INK}" stroke-width="1.6"/>
+      <g stroke="${INK}" stroke-width=".9"><rect x="39" y="78" width="22" height="4.6" rx="1.2" fill="#5c6b73"/><rect x="40.5" y="82.8" width="19" height="4.6" rx="1.2" fill="#7a8a91"/><rect x="42" y="87.6" width="16" height="4.6" rx="1.2" fill="#5c6b73"/></g>`)],
+    // 7. Тяга и ветер: настоящий винтовой самолёт
+    [/тяга|резиномотор|ветер|зме/i, M(`${aSky('ai7', '#e9f6fc', '#dfeacb')}${aCloud(28, 14, .75)}${aLand(82)}
+      <ellipse cx="52" cy="80" rx="31" ry="4" fill="rgba(60,40,20,.14)"/>
+      <path d="M78 40l13-13v18z" fill="#e2c795" ${sw(1.4)}/>
+      <path d="M70 50h22l-3 6H70z" fill="#e2c795" ${sw(1.3)}/>
+      <path d="M14 50c0-8 8-13 20-13h40c12 0 20 5 22 11 1 4-3 7-9 8H32c-12 0-18-3-18-6z" fill="#b8432a" ${sw(1.6)}/>
+      <path d="M20 46h64" stroke="#f0b9a4" stroke-width="2" opacity=".9"/>
+      <path d="M45 36h14l7 10H43z" fill="#9fc3d6" ${sw(1.3)}/>
+      <path d="M47 39h9l2 4H45z" fill="#d8ecf5" opacity=".8"/>
+      <path d="M34 55l-13 18h18l9-18z" fill="#e2c795" ${sw(1.5)}/>
+      <ellipse cx="14" cy="50" rx="2.6" ry="17" fill="#fff" opacity=".8" ${sw(.9)}/>
+      <path d="M14 32c-3 3-4 7-4 11M14 68c-3-3-4-7-4-11" stroke="${INK}" stroke-width="1.4" fill="none" opacity=".4"/>
+      <circle cx="14" cy="50" r="4.6" fill="#c9a227" ${sw(1.2)}/>
+      <path d="M4 64h14M1 70h9" stroke="#a5bfcc" stroke-width="2.2" stroke-linecap="round"/>`)],
+    // 8. Ракеты, орбиты и космос
+    [/ракет|орбит|космос/i, M(`${aNight('ai8')}
+      <g fill="#ffe7a3">${[[15, 17, 1.3], [30, 9, 1], [72, 13, 1.2], [87, 28, 1], [61, 7, 1.1], [10, 38, .9], [88, 52, .9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity=".9"/>`).join('')}</g>
+      <circle cx="15" cy="74" r="13" fill="#8fb2c4" ${sw(1.2)}/>
+      <path d="M6 68c5 6 12 8 18 6" stroke="#eaf3f8" stroke-width="1.2" fill="none" opacity=".7"/>
+      <ellipse cx="52" cy="74" rx="34" ry="11" fill="none" stroke="#ffe7a3" stroke-width="1.2" stroke-dasharray="4 4" opacity=".75"/>
+      <g>
+        <path d="M52 14c6 8 9 18 9 28v22H43V42c0-10 3-20 9-28z" fill="#fff8ea" ${sw(1.5)}/>
+        <path d="M52 14c4 6 6 13 7 19H45c1-6 3-13 7-19z" fill="#b8432a"/>
+        <circle cx="52" cy="42" r="4.6" fill="#8fb2c4" ${sw(1.2)}/>
+        <path d="M43 54l-9 11h9M61 54l9 11h-9" fill="#c9a227" ${st}/>
+        <path d="M47 64h10l-5 13z" fill="#e0661b"/>
+        <path d="M49 64h6l-3 8z" fill="#ffd36b"/>
+      </g>`)],
+    // 9. Полёты на метле
+    [/метл/i, M(`${aSky('ai9', '#f2f7ea', '#e2ebcc')}${aCloud(74, 20, .85)}${aLand(88)}
+      <g transform="translate(0 3)">
+        <path d="M26 74L72 28" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+        <path d="M26 74L72 28" stroke="#c08a52" stroke-width="6.4" stroke-linecap="round"/>
+        <path d="M37 63l-8-2M43 57l-8-2" stroke="#9a6a38" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M72 28l4-5M77 22l5-1" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+        <g stroke="#b47a43" stroke-width="2.6" stroke-linecap="round">
+          <path d="M20 80l-9 6M28 76l-11 4M35 72l-12 1"/>
+        </g>
+        <path d="M22 79l-4 5" stroke="#8a6a3f" stroke-width="2" stroke-linecap="round"/>
+        <rect x="30" y="65" width="7" height="10" rx="2" transform="rotate(-45 33 70)" fill="${RED}" ${sw(1.1)}/>
+      </g>
+      <path d="M84 34l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z" fill="#ffe7a3"/>
+      <path d="M14 40h12M10 46h9" stroke="#a5bfcc" stroke-width="2" stroke-linecap="round"/>`)],
+    // 10. Свой летательный аппарат
+    [/свой летательный|проект|аппарат/i, M(`${aSky('ai10', '#3c6b9b', '#2b5680')}
+      <g stroke="#7ea6c9" stroke-width=".6" opacity=".7">${Array.from({ length: 10 }, (_, i) => `<path d="M${i * 10} 0v100M0 ${i * 10}h100"/>`).join('')}</g>
+      <path d="M50 14c5 6 8 14 8 22v11l20 12v6l-20-4v9l8 6v4l-16-4-16 4v-4l8-6v-9l-20 4v-6l20-12V36c0-8 3-16 8-22z" fill="#fff8ea" ${sw(1.4)}/>
+      <path d="M50 14v60" stroke="${RED}" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>
+      <path d="M42 40h16l-2 8H44z" fill="#9fc3d6" ${sw(1.1)}/>
+      <path d="M72 80l12-12 4 4-12 12-6 2z" fill="#e9b949" ${sw(1.2)}/>
+      <path d="M18 22l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z" fill="#ffe7a3"/>
+      <path d="M14 84h22M14 89h14" stroke="#eaf3f8" stroke-width="1.4" opacity=".8"/>`)],
   ];
   const topicIcon = (title, slug = '') => ((slug === 'airplane' ? AIR_TOPIC : TOPIC).find(([re]) => re.test(title)) || [0, DEF_T])[1];
   const BADGE = { done: '<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="3.2"/>', review: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>', locked: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>', buy: '<path d="M3 4h2.5l2.2 10.5h10l2-7.5H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>' };
@@ -588,5 +710,5 @@
     });
   }
 
-  window.World = { map, RIDES, BIOMES };
+  window.World = { map, RIDES, BIOMES, topicIcon };
 })();
