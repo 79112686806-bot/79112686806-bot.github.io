@@ -3502,13 +3502,20 @@ function episodeHtml(l,ep,meet='',withMeet=true){const title=(window.Episode&&Ep
 function flipEpisode(on){const card=document.getElementById('epCard');if(!card)return;
   card.classList.toggle('flipped',on);card.querySelector('.ep-front').inert=on;card.querySelector('.ep-back').inert=!on;
   if(epPlayer)on?epPlayer.pause():epPlayer.resume()}
+// встреча с преподавателем — только на темах с ней (3-я, 5-я и 7-я темы курса, по тарифу) и на пробном курсе intro
+function lessonHasMeeting(l){if(!l)return false;
+  if(dash.slug==='intro')return true;
+  const meetCount=dash.tariff==='light'?1:dash.tariff==='none'?0:3;
+  const ids=[2,4,6].map(i=>dash.lessons[i]&&dash.lessons[i].id).filter(Boolean).slice(0,meetCount);
+  return ids.includes(l.id)}
 function startEpisode(ep){const box=document.getElementById('epBox');if(!box)return;if(!window.Episode)return void need('episode').then(()=>window.Episode&&startEpisode(ep),()=>{});stopEpisode();
   const lessonId=dash.current&&dash.current.id;
+  const withMeet=lessonHasMeeting(dash.current);
   // ответы ребёнка в серии уходят преподавателю (админка → «Ответы в сериях»)
   // tag — куда серия повела после ответа; в ответ база пишет начисленные очки героя (deltas)
   const onAnswer=r=>sb.from('episode_answers').insert({lesson_id:lessonId,episode:ep,run_id:r.run,node:r.node,question:r.question,answer:r.answer,heard:r.heard,via:r.via,tag:r.tag||null}).select('deltas').single()
     .then(({data,error})=>{if(error){console.warn('Ответ серии не сохранился:',error.message);return null}if(lessonId&&!dash.watched.has(lessonId)){dash.watched.add(lessonId);questRefresh()}return data})
-  epPlayer=Episode.mount(box,{id:ep,sb,onMeet:()=>flipEpisode(true),onAnswer})}
+  epPlayer=Episode.mount(box,{id:ep,sb,onMeet:withMeet?()=>flipEpisode(true):undefined,onAnswer})}
 function stopEpisode(){if(epPlayer){epPlayer.destroy();epPlayer=null}}
 // Материалы: ссылка открывается как есть, файл — по временной ссылке из закрытого хранилища.
 // Общие ссылки модуля (не личные записи занятий) — отдельным блоком «Узнать больше».
@@ -3636,9 +3643,7 @@ async function openLesson(id){flushSave();closeChat();stopEpisode();const l=dash
       `<p class="note" id="researchSaved" style="margin-top:10px"></p><p class="note">Шаг засчитается, когда заполнишь вывод.</p></div>`}
   // шаги темы: серия → исследование → встреча с преподавателем (подтверждение открывает следующую тему)
   // встречи — 3-я, 5-я и 7-я темы; в тарифе «одна встреча» — только первая
-  const meetCount=dash.tariff==='light'?1:dash.tariff==='none'?0:3;
-  const meetIds=[2,4,6].map(i=>dash.lessons[i]&&dash.lessons[i].id).filter(Boolean).slice(0,meetCount);
-  const hasMeeting=meetIds.includes(l.id)||dash.slug==='intro';
+  const hasMeeting=lessonHasMeeting(l);
   // вопросы «подумай» — после видео, чтобы не spoilerить серию
   const think=thinkHtml(content&&content.body,l.id);
   const steps=[];
