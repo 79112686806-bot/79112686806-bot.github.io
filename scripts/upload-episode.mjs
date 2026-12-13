@@ -39,7 +39,7 @@ const files = [
 ];
 for (const [path, name, type] of files) {
   const r = await fetch(`${url}/storage/v1/object/episodes/${episode}/${name}`, {
-    method: 'POST', headers: { ...auth, 'Content-Type': type, 'x-upsert': 'true', 'Cache-Control': 'max-age=86400' },
+    method: 'POST', headers: { ...auth, 'Content-Type': type, 'x-upsert': 'true', 'Cache-Control': 'no-cache, max-age=0' },
     body: readFileSync(path),
   });
   if (!r.ok) throw new Error(`${name}: ${await r.text()}`);
