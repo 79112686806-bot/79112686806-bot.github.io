@@ -468,7 +468,7 @@
     $('.ep-say').addEventListener('click', () => { if (micOk || !SR) return; micOk = true; netErr = 0; micState(true); relisten && relisten(); });
     function micState(on) {
       askEl.classList.toggle('no-mic', !on);
-      $('.ep-say').innerHTML = on ? '<b>Скажи ответ вслух</b> — я слушаю' : SR ? 'Микрофон недоступен — ответь кнопкой или напиши (<u>включить снова</u>)' : 'Микрофон недоступен — ответь кнопкой или напиши';
+      $('.ep-say').innerHTML = on ? '<b>Ответь вслух</b> — герой слушает' : SR ? 'Микрофон недоступен — ответь кнопкой или напиши (<u>включить снова</u>)' : 'Микрофон недоступен — ответь кнопкой или напиши';
       $('.ep-or').textContent = on ? 'или' : '';
     }
     // слушаем по кругу, пока вопрос открыт; на паузе — ждём продолжения
@@ -487,7 +487,7 @@
         const end = (val, info = {}) => { if (done) return; stop(); resolve({ val, ...info }); };
         cancelAsk = stop;   // перемотка во время вопроса — вопрос закрывается без ответа
         const isDone = () => done;
-        $('.ep-q').textContent = a.q; heard.textContent = ''; opts.innerHTML = ''; micState(micOk);
+        $('.ep-q').textContent = '— ' + a.q; heard.textContent = ''; opts.innerHTML = ''; micState(micOk);
         $('.ep-timer').hidden = a.kind !== 'ideas';
         askEl.hidden = false;
         const btn = (label, val, main, info) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = 'btn' + (main ? ' primary' : ''); b.onclick = () => end(val, typeof info === 'function' ? info() : info || { answer: label, via: 'button' }); opts.append(b); return b; };
