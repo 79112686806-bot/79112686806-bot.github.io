@@ -313,6 +313,11 @@ dialog.memo-story[open]{animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
 .story-head h2{margin:0 0 10px}
 .story-card{width:100%;height:auto;border-radius:10px;box-shadow:0 8px 20px rgba(40,20,5,.4)}
 @media (max-width:700px){.story-head{grid-template-columns:1fr}.story-card{max-width:190px;margin:0 auto}}
+/* окно поверх страницы, если браузер не умеет <dialog>.showModal() (старые телефоны) */
+dialog:not([open]){display:none}
+.memo-dlg-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,10,3,.75);z-index:998}
+dialog.fallback{position:fixed;top:0;left:0;right:0;bottom:0;margin:auto;z-index:999;display:block;max-height:calc(100vh - 20px);overflow:hidden}
+dialog.fallback .story-scroll{max-height:calc(100vh - 20px)}
 
 /* ---------- Форма идеи ---------- */
 .idea{max-width:720px}

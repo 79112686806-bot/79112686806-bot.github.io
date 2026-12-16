@@ -195,6 +195,37 @@
   // страница под открытым окном не прокручивается (было два ползунка на телефоне)
   function lockPage() { document.documentElement.classList.add('memo-lock'); document.body.classList.add('memo-lock'); }
   function unlockPage() { if (document.querySelector('dialog[open]')) return; document.documentElement.classList.remove('memo-lock'); document.body.classList.remove('memo-lock'); }
+  // Окно поверх страницы. В старых телефонах (без <dialog>.showModal) окно раньше не открывалось,
+  // а игра навсегда оставалась заблокированной после первой найденной пары — теперь есть запасной вариант.
+  function openDialog(dlg, onClosed) {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      dlg.removeEventListener('close', finish);
+      dlg.removeEventListener('click', onClick);
+      dlg.querySelectorAll('iframe').forEach((f) => f.remove());
+      dlg.removeAttribute('open'); dlg.classList.remove('fallback');
+      document.getElementById('memoDlgBackdrop')?.remove();
+      unlockPage();
+      onClosed && onClosed();
+    };
+    const onClick = (e) => {
+      if (!e.target.closest('.story-close, form.story-cta button')) return;
+      e.preventDefault();
+      try { dlg.close(); } catch (err) { finish(); }
+      setTimeout(() => { if (!finished && dlg.hasAttribute('open')) finish(); }, 0);
+    };
+    dlg.addEventListener('close', finish);
+    dlg.addEventListener('click', onClick);
+    if (typeof dlg.showModal === 'function') {
+      try { dlg.showModal(); lockPage(); return; } catch (e) {}
+    }
+    let bd = document.getElementById('memoDlgBackdrop');
+    if (!bd) { bd = document.createElement('div'); bd.id = 'memoDlgBackdrop'; bd.className = 'memo-dlg-backdrop'; document.body.appendChild(bd); }
+    dlg.setAttribute('open', ''); dlg.classList.add('fallback');
+    lockPage();
+  }
 
   function initGame() {
     const board = document.getElementById('memoBoard');
@@ -478,13 +509,17 @@
     // Карточка, которая уже в коллекции, историю повторно не показывает — игра просто продолжается.
     function reveal(card, isNew, done) {
       if (!isNew) { done(); return; }
-      openStory(card, () => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
         addFound(card.slug); markCollection(card.slug); quest('new');
         const n = found().size;
         if (n >= 10) award('collect10');
         if (n >= cards.length) award('collect25');
         done();
-      });
+      };
+      Promise.resolve(openStory(card, finish)).catch((e) => { console.warn('Мемо: история', e); finish(); });
     }
 
     function onPair(pair, card, el) {
@@ -637,8 +672,7 @@
         P.back = b.dataset.back; saveProfile(P); applyBack();
         dlg.querySelectorAll('[data-back]').forEach((x) => x.classList.toggle('sel', x === b));
       }));
-      dlg.showModal();
-      lockPage();
+      openDialog(dlg);
     });
 
     // ---------- переключатели ----------
@@ -666,18 +700,23 @@
   // ---------- Окно с историей найденной пары ----------
   async function openStory(card, onClose) {
     const dlg = document.getElementById('memoStory');
-    const v = (await videos())[card.slug];
-    const idea = card.slug === 'tvoya-ideya'
-      ? '<p class="story-cta"><a class="btn primary" href="/igra/ideya/">Предложить свою идею</a></p>' : '';
-    dlg.querySelector('.story-body').innerHTML =
-      `<div class="story-head"><img class="story-card" src="${img(card.slug)}" alt="Карточка «${esc(card.title)}»" width="640" height="960">` +
-      `<div><p class="eyebrow">Пара найдена!</p><h2 id="memoStoryTitle">${esc(card.title)}</h2>${storyHtml(card, root.MEMO_CARDS, { heading: 'h3', video: v })}</div></div>` +
-      idea + `<p class="story-cta"><a class="btn" href="/igra/${card.slug}/" target="_blank" rel="noopener">Открыть историю отдельной страницей</a></p>`;
-    dlg.querySelector('.story-scroll').scrollTop = 0;
-    const close = () => { dlg.removeEventListener('close', close); dlg.querySelectorAll('iframe').forEach((f) => f.remove()); onClose && onClose(); };
-    dlg.addEventListener('close', close);
-    dlg.showModal();
-    lockPage();
+    if (!dlg) { onClose && onClose(); return; }
+    let v = root.MEMO_VIDEOS && root.MEMO_VIDEOS[card.slug];
+    try {
+      // видео — необязательная часть: если запрос висит (мобильный интернет), историю всё равно открываем
+      const vs = await Promise.race([videos(), new Promise((r) => setTimeout(() => r({}), 800))]);
+      if (vs && vs[card.slug]) v = vs[card.slug];
+    } catch (e) {}
+    try {
+      const idea = card.slug === 'tvoya-ideya'
+        ? '<p class="story-cta"><a class="btn primary" href="/igra/ideya/">Предложить свою идею</a></p>' : '';
+      dlg.querySelector('.story-body').innerHTML =
+        `<div class="story-head"><img class="story-card" src="${img(card.slug)}" alt="Карточка «${esc(card.title)}»" width="640" height="960">` +
+        `<div><p class="eyebrow">Пара найдена!</p><h2 id="memoStoryTitle">${esc(card.title)}</h2>${storyHtml(card, root.MEMO_CARDS, { heading: 'h3', video: v })}</div></div>` +
+        idea + `<p class="story-cta"><a class="btn" href="/igra/${card.slug}/" target="_blank" rel="noopener">Открыть историю отдельной страницей</a></p>`;
+      dlg.querySelector('.story-scroll').scrollTop = 0;
+    } catch (e) { console.warn('Мемо: история', e); onClose && onClose(); return; }
+    openDialog(dlg, () => { onClose && onClose(); });
   }
 
   // ---------- Видео на странице карточки (если ссылку добавили после сборки) ----------
