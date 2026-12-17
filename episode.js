@@ -279,7 +279,18 @@
       const g = G[n]; if (!g) return;
       if (g.ask) vid(n + '-wait');
       const i = hist.indexOf(n);
-      (i >= 0 && i < hist.length - 1 ? [hist[i + 1]] : g.outs || [g.next('')]).forEach((x) => { if (x) { vid(x); if (!E.voice[n]) primeVoice(x); } });
+      const nexts = i >= 0 && i < hist.length - 1 ? [hist[i + 1]] : g.outs || [g.next('')];
+      nexts.forEach((x) => { if (x) { vid(x); if (!E.voice[n]) primeVoice(x); } });
+      // Загружаем на один узел дальше по линейной ветке: короткие ролики успевают
+      // смениться раньше, чем докачается следующий, и без этого часто мелькает загрузка.
+      for (const x of nexts) {
+        if (!x) continue;
+        const gx = G[x];
+        if (!gx || gx.ask) continue;
+        let xx = null;
+        try { xx = gx.next(''); } catch (e) {}
+        if (xx && !vids[xx]) { vid(xx); if (!E.voice[x]) primeVoice(xx); }
+      }
     }
     function show(n, at = 0) {
       const v = vid(n); onScreen = v;
