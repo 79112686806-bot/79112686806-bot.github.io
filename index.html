@@ -1815,6 +1815,7 @@ body.no-fab .ask-fab{display:none}
 .btn{border-radius:6px;padding:10px 18px;min-height:42px;font:700 13.5px/1.2 "PT Serif",Georgia,serif;letter-spacing:.01em;box-shadow:0 1px 0 rgba(58,35,19,.08);transition:transform .18s,box-shadow .18s,background .18s,color .18s}
 .btn.primary{box-shadow:inset 0 0 0 3px var(--sanguine),inset 0 0 0 4px rgba(242,228,196,.45),0 2px 0 rgba(58,35,19,.12)}
 .btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(58,35,19,.14)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.35);transform:none;box-shadow:none}
 .btn:not(.primary){background:rgba(255,252,242,.35)}
 .feature,.gcard,.today-t,.cab-course,.lesson .materials,.lesson .research-card{border-radius:8px}
 .form input,.form textarea,.form select,.pform input,.pform textarea{border-radius:6px;border:1px solid rgba(58,35,19,.28);background:rgba(255,252,242,.55);padding:11px 12px}
@@ -3293,7 +3294,7 @@ async function openCourseDashboard(i){const session=await requireLogin();if(!ses
     sb.from('materials').select('id,lesson_id,user_id,title,kind,url,storage_path,sort').in('lesson_id',ids),
     sb.from('lesson_content').select('lesson_id,video_url').in('lesson_id',ids),
     sb.from('episode_answers').select('lesson_id').eq('user_id',uid).limit(2000),
-    sb.from('research_answers').select('lesson_id').eq('user_id',uid),
+    sb.from('research_answers').select('lesson_id,conclusion').eq('user_id',uid),
     window.Path?Path.bar(dashBar,{sb,userId:uid,onGears:()=>openShop()}).catch(()=>null):null]);
   (unread||[]).forEach(m=>dash.unread[m.lesson_id]=(dash.unread[m.lesson_id]||0)+1);
   if(badgeChannel)sb.removeChannel(badgeChannel);
@@ -3305,7 +3306,7 @@ async function openCourseDashboard(i){const session=await requireLogin();if(!ses
   buildAccordion();celebrateApproved();
   // для карты курса: в каких темах есть серия, что ребёнок уже посмотрел и заполнил
   (lc||[]).forEach(c=>{if(/^episode:/.test(c.video_url||''))dash.eps.add(c.lesson_id)});
-  (ea||[]).forEach(a=>dash.watched.add(a.lesson_id));(ra||[]).forEach(a=>dash.researched.add(a.lesson_id));
+  (ea||[]).forEach(a=>dash.watched.add(a.lesson_id));(ra||[]).forEach(a=>{dash.researched.add(a.lesson_id);if(String(a.conclusion||'').trim())dash.resOk.add(a.lesson_id)});
   dash.status=st;railBadges();
   if(window.World)openMap();
   else{const next=dash.lessons.find(l=>isUnlocked(l)&&lessonStatus(l)!=='approved')||dash.lessons.find(isOwned)||dash.lessons[0];if(next)openLesson(next.id)}}
@@ -3569,10 +3570,12 @@ function openMaterials(){flushSave();closeChat();stopEpisode();dash.current=null
   lessonArea.innerHTML=`<h2>Материалы</h2><p>Материалы всех открытых модулей. Новые появляются здесь по мере прохождения курса.</p>`+
     (groups.length?groups.map(g=>`<div class="materials"><h3>${escapeHtml(g.l.title)}</h3>${materialLinks(g.list)}</div>`).join('')
       :'<p class="note">Пока материалов нет — они появятся здесь, когда откроются модули.</p>');lessonIn()}
+function canSubmit(l){return (!dash.eps.has(l.id)||dash.watched.has(l.id))&&(!l.research_task||dash.resOk.has(l.id))}
 function statusHtml(l){const p=dash.progress[l.id],c=p&&p.teacher_comment?`<p class="note">Комментарий преподавателя: ${escapeHtml(p.teacher_comment)}</p>`:'';
   if(p&&p.status==='approved')return `<p>✓ Модуль подтверждён преподавателем.</p>${c}`;
   if(p&&p.status==='submitted')return `<p>⏳ Модуль отправлен на проверку. Преподаватель посмотрит его и откроет следующий модуль.</p>${c}`;
-  return `<p class="note">Когда посмотришь серию${l.research_task?' и заполнишь исследование':''}, отправь тему преподавателю — ${(l.research_task||dash.slug==='intro')?'он подтвердит её на встрече':'проверим её и откроем следующую'}.</p><button class="btn primary" id="submitBtn" onclick="submitLesson()">Отправить преподавателю</button><p class="note" id="submitMsg"></p>`}
+  const ready=canSubmit(l);
+  return `<p class="note" id="submitHint">${ready?`Всё готово — отправь тему преподавателю: ${(l.research_task||dash.slug==='intro')?'он подтвердит её на встрече':'проверим её и откроем следующую'}.`:`Сначала посмотри серию${l.research_task?' и заполни исследование, включая вывод':''} — тогда кнопка «Отправить преподавателю» станет активной.`}</p><button class="btn primary" id="submitBtn" onclick="submitLesson()"${ready?'':' disabled'}>Отправить преподавателю</button><p class="note" id="submitMsg"></p>`}
 // ---------- Тема как квест: шаги с отметками, текущий шаг раскрыт ----------
 const QI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const Q_ICO={ep:QI('<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9.2v5.6l4.6-2.8z"/><path d="M8 21h8"/>'),
@@ -3585,7 +3588,7 @@ const Q_ICO={ep:QI('<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M1
   play:QI('<path d="M8 5.5v13l10.5-6.5z"/>'),
   trophy:QI('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M10 17h4v3h-4zM8.5 20.5h7"/>')};
 // что сделано в теме: серия (есть ответы), исследование (заполнен вывод), встреча (статус темы)
-function questDone(l,id){if(id==='ep')return dash.watched.has(l.id);if(id==='res')return dash.resOk.has(l.id);return lessonStatus(l)==='approved'}
+function questDone(l,id){if(id==='ep')return dash.watched.has(l.id);if(id==='res')return dash.resOk.has(l.id);return lessonStatus(l)==='approved'||lessonStatus(l)==='submitted'}
 function meetSub(l){const s=lessonStatus(l);if(s==='approved')return 'Тема подтверждена — следующая открыта';if(s==='submitted')return 'Ждём, когда преподаватель подтвердит тему';
   const c=dash.calls[l.id],st=callState(c);if(st==='planned'&&c.starts_at)return 'Встреча '+new Date(c.starts_at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   return 'Обсудите идеи — после встречи откроется следующая тема'}
@@ -3595,7 +3598,9 @@ function questRefresh(){const q=document.getElementById('quest'),l=dash.current;
   if(now)now.classList.add('now');
   const open=questRefresh.open||(now&&now.dataset.step);items.forEach(li=>{const o=li.dataset.step===open;li.classList.toggle('open',o);li.querySelector('.qs-head').setAttribute('aria-expanded',o)});
   items.forEach((li,k)=>{li.querySelector('.qs-mark').textContent=li.classList.contains('done')?'✓':String(k+1)});
-  qBar.style.width=Math.round(done*100/items.length)+'%';qCount.textContent=done===items.length?'Тема пройдена!':`Шаг ${Math.min(done+1,items.length)} из ${items.length}`}
+  qBar.style.width=Math.round(done*100/items.length)+'%';qCount.textContent=done===items.length?(lessonStatus(l)==='approved'?'Тема пройдена!':'Тема на проверке'):`Шаг ${Math.min(done+1,items.length)} из ${items.length}`;
+  const sbtn=document.getElementById('submitBtn'),sh=document.getElementById('submitHint');
+  if(sbtn){const ready=canSubmit(l);sbtn.disabled=!ready;if(sh)sh.textContent=ready?`Всё готово — отправь тему преподавателю: ${(l.research_task||dash.slug==='intro')?'он подтвердит её на встрече':'проверим её и откроем следующую'}.`:`Сначала посмотри серию${l.research_task?' и заполни исследование, включая вывод':''} — тогда кнопка «Отправить преподавателю» станет активной.`}}
 function questOpen(id){const li=document.querySelector(`#quest [data-step="${id}"]`);if(!li)return;questRefresh.open=li.classList.contains('open')?'-':id;questRefresh();
   if(li.classList.contains('open'))li.scrollIntoView({behavior:'smooth',block:'start'})}
 function questMeet(){questRefresh.open='ep';questRefresh();flipEpisode(true);const c=document.getElementById('epCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})}
@@ -3695,9 +3700,9 @@ async function flushSave(){clearTimeout(saveTimer);const row=pendingSave;pending
 async function submitLesson(){const l=dash.current;if(!l)return;await flushSave();
   const btn=document.getElementById('submitBtn');if(btn)btn.disabled=true;
   const{error}=await sb.rpc('submit_lesson',{p_lesson_id:l.id});
-  if(error){if(btn)btn.disabled=false;const m=document.getElementById('submitMsg');if(m)m.textContent='Не удалось отправить: '+error.message;return}
+  if(error){if(btn)btn.disabled=!canSubmit(l);const m=document.getElementById('submitMsg');if(m)m.textContent='Не удалось отправить: '+error.message;return}
   dash.progress[l.id]=Object.assign({},dash.progress[l.id],{lesson_id:l.id,status:'submitted'});
-  buildAccordion();openLesson(l.id)}
+  buildAccordion();await openLesson(l.id);questRefresh.open='meet';questRefresh()}
 
 // ---------- Вход в личный кабинет ----------
 const AUTH_ERRORS={

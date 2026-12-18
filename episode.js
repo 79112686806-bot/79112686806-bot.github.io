@@ -345,7 +345,7 @@
       const want = Object.values(E.voice).map((x) => x.slot);
       const paths = want.map((s) => `${E.names || id}/names/${n ? slug(n) : '_'}-${s}.mp3`);
       const { data } = await sb.storage.from('episodes').createSignedUrls(paths, 4 * 3600).catch(() => ({}));
-      want.forEach((s, i) => { const u = data && data[i] && data[i].signedUrl; if (u) voiceUrls[s] = u; else if (n) voiceUrls[s] = voiceUrls['_' + s]; });
+      want.forEach((s, i) => { const u = data && data[i] && data[i].signedUrl; if (u) voiceUrls[s] = u + '&v=' + Date.now(); else if (n) voiceUrls[s] = voiceUrls['_' + s]; });
       primeVoice(Object.keys(E.voice)[0]);
     }
     // заранее загрузить запись для узла n, чтобы она начиналась без задержки
@@ -746,7 +746,8 @@
       if (dead) return;
       const b = $('.ep-start .btn');
       if (error || !data) { b.textContent = 'Не удалось загрузить серию'; $('.ep-start-mic span').textContent = 'Обновите страницу и попробуйте ещё раз.'; return; }
-      data.forEach((d, i) => { if (!d.signedUrl) return; if (i < names.length) urls[names[i]] = d.signedUrl; else voiceUrls['_' + Object.values(E.voice)[i - names.length].slot] = d.signedUrl; });
+      const cv = '&v=' + Date.now();
+      data.forEach((d, i) => { if (!d.signedUrl) return; if (i < names.length) urls[names[i]] = d.signedUrl + cv; else voiceUrls['_' + Object.values(E.voice)[i - names.length].slot] = d.signedUrl + cv; });
       Object.values(E.voice).forEach((x) => { voiceUrls[x.slot] = voiceUrls['_' + x.slot]; });
       const saved = savedProgress();
       if (saved) {

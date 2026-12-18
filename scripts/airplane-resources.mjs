@@ -1,52 +1,56 @@
+﻿// Внешние материалы курса «Летательные аппараты» (по одному блоку на модуль).
+// Только русскоязычные ресурсы, доступные из России без VPN: Википедия, «Элементы», GetAClass.
+// Формат: [подпись, название, URL, короткое описание].
 export const resources = [
   [
-    ['Посмотреть', 'Smithsonian: How Things Fly', 'https://howthingsfly.si.edu/', 'интерактивные опыты о полёте'],
-    ['Поиграть', 'Smithsonian: Learning to Fly', 'https://airandspace.si.edu/learn/learning-resources/learning-fly', 'игры и рассказы для младших'],
-    ['Почитать', 'NASA Glenn: Beginner’s Guide', 'https://www.grc.nasa.gov/www/k-12/airplane/index.html', 'короткие статьи со схемами'],
+    ['Почитать', 'Википедия: Полёт птиц', 'https://ru.wikipedia.org/wiki/Полёт_птиц', 'как машущий полёт создаёт подъёмную силу'],
+    ['Почитать', 'Элементы: Птицы научились летать, взбегая по склонам?', 'https://elementy.ru/novosti_nauki/430670', 'гипотеза о происхождении машущего полёта'],
+    ['Посмотреть', 'Википедия: Аэродинамика', 'https://ru.wikipedia.org/wiki/Аэродинамика', 'как движение воздуха создаёт подъёмную силу'],
   ],
   [
-    ['Посмотреть', 'How Things Fly: Buoyancy', 'https://howthingsfly.si.edu/gravity-air/buoyancy', 'почему шар и самолёт держатся в воздухе'],
-    ['Почитать', 'NASA: Beginner’s Guide', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/', 'плотность воздуха и подъёмная сила'],
-    ['Почитать', 'Britannica: Montgolfier balloon', 'https://www.britannica.com/technology/Montgolfier-balloon', 'история первого шара'],
+    ['Почитать', 'Википедия: Аэростат', 'https://ru.wikipedia.org/wiki/Аэростат', 'воздушные шары и дирижабли: как они поднимаются'],
+    ['Почитать', 'Википедия: Дирижабль', 'https://ru.wikipedia.org/wiki/Дирижабль', 'история и устройство управляемых аппаратов легче воздуха'],
+    ['Посмотреть', 'GetAClass: Воздухоплавание', 'https://homework.getaclass.ru/edu/vozduhoplavanie', 'видеоурок о плавании тел и воздушных шарах'],
   ],
   [
-    ['Посмотреть', 'How Things Fly: Forces of Flight', 'https://howthingsfly.si.edu/forces-flight', 'четыре силы на интерактивной схеме'],
-    ['Почитать', 'NASA: Guide to Aerodynamics', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/learn-about-aerodynamics/', 'подъёмная сила, тяга, сопротивление, вес'],
-    ['Поиграть', 'PhET: Forces and Motion', 'https://phet.colorado.edu/ru/simulations/forces-and-motion-basics', 'симулятор сил и движения'],
+    ['Почитать', 'Элементы: История о подъёмной силе крыла', 'https://elementy.ru/nauchno-populyarnaya_biblioteka/435517', 'почему крыло поднимает самолёт — разбор частых заблуждений'],
+    ['Почитать', 'Википедия: Подъёмная сила', 'https://ru.wikipedia.org/wiki/Подъёмная_сила', 'откуда берётся сила, удерживающая самолёт в воздухе'],
+    ['Почитать', 'Википедия: Лобовое сопротивление', 'https://ru.wikipedia.org/wiki/Лобовое_сопротивление', 'какая сила мешает движению в воздухе'],
   ],
   [
-    ['Посмотреть', 'NASA: Guide to Aerodynamics', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/learn-about-aerodynamics/', 'форма профиля и поток'],
-    ['Поиграть', 'X-Plane', 'https://www.x-plane.com/', 'настоящий авиасимулятор'],
-    ['Посмотреть', 'How Things Fly: Aerodynamics', 'https://howthingsfly.si.edu/aerodynamics', 'профиль, угол атаки, срыв'],
+    ['Почитать', 'Википедия: Аэродинамический профиль', 'https://ru.wikipedia.org/wiki/Аэродинамический_профиль', 'форма крыла и его подъёмные свойства'],
+    ['Почитать', 'Википедия: Угол атаки', 'https://ru.wikipedia.org/wiki/Угол_атаки', 'как наклон крыла меняет подъёмную силу'],
+    ['Почитать', 'Википедия: Аэродинамическое качество', 'https://ru.wikipedia.org/wiki/Аэродинамическое_качество', 'почему форма профиля важна для дальности полёта'],
   ],
   [
-    ['Почитать', 'NASA: Center of Gravity', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/center-of-gravity/', 'центровка и равновесие'],
-    ['Построить', 'Fold’N Fly', 'https://www.foldnfly.com/', 'схемы бумажных планеров'],
-    ['Посмотреть', 'How Things Fly: Flight Dynamics', 'https://howthingsfly.si.edu/flight-dynamics', 'устойчивость и управление'],
+    ['Почитать', 'Элементы: Центр тяжести и геометрия', 'https://elementy.ru/nauchno-populyarnaya_biblioteka/437019', 'задачи про равновесие и нахождение центра тяжести'],
+    ['Почитать', 'Википедия: Центр масс', 'https://ru.wikipedia.org/wiki/Центр_масс', 'что такое центр масс и почему он важен'],
+    ['Почитать', 'Википедия: Тангаж', 'https://ru.wikipedia.org/wiki/Тангаж', 'как наклон аппарата меняется при управлении'],
   ],
   [
-    ['Посмотреть', 'Smithsonian: Structures & Materials', 'https://howthingsfly.si.edu/structures-materials', 'фермы, обшивка и нагрузка'],
-    ['Построить', 'Tinkercad', 'https://www.tinkercad.com/', '3D-модель крыла или аппарата'],
-    ['Посмотреть', 'How Things Fly: Structures', 'https://howthingsfly.si.edu/structures-materials', 'материалы и прочность'],
+    ['Почитать', 'Википедия: Сопротивление материалов', 'https://ru.wikipedia.org/wiki/Сопротивление_материалов', 'как материалы работают под нагрузкой'],
+    ['Почитать', 'Википедия: Изгиб (механика)', 'https://ru.wikipedia.org/wiki/Изгиб_(механика)', 'почему балка или рейка прогибается'],
+    ['Почитать', 'Википедия: Двутавр', 'https://ru.wikipedia.org/wiki/Двутавр', 'почему материал выгодно собирать на краях сечения'],
   ],
   [
-    ['Посмотреть', 'How Things Fly: Propulsion', 'https://howthingsfly.si.edu/propulsion', 'винт, реактивная тяга, двигатели'],
-    ['Почитать', 'NASA: Beginner’s Guide', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/', 'как создаётся тяга'],
-    ['Посмотреть', 'GetAClass', 'https://getaclass.ru/', 'физика в опытах на русском'],
+    ['Почитать', 'Википедия: Воздушный винт', 'https://ru.wikipedia.org/wiki/Воздушный_винт', 'как вращающийся винт создаёт тягу'],
+    ['Почитать', 'Википедия: Резиномотор', 'https://ru.wikipedia.org/wiki/Резиномотор', 'двигатель из резинки для моделей самолётов'],
+    ['Почитать', 'Википедия: Воздушный змей', 'https://ru.wikipedia.org/wiki/Воздушный_змей', 'как поток воздуха поднимает змея'],
   ],
   [
-    ['Посмотреть', 'NASA: Guide to Rockets', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/guide-to-rockets/', 'ракеты, ступени, орбиты'],
-    ['Поиграть', 'ESA Kids: Rockets', 'https://www.esa.int/kids/en/home', 'ракеты и космос для школьников'],
-    ['Поиграть', 'Kerbal Space Program', 'https://www.kerbalspaceprogram.com/', 'собери ракету и выйди на орбиту'],
+    ['Почитать', 'Википедия: Ракета', 'https://ru.wikipedia.org/wiki/Ракета', 'устройство ракеты и реактивное движение'],
+    ['Почитать', 'Википедия: Орбита', 'https://ru.wikipedia.org/wiki/Орбита', 'почему спутник не падает на Землю'],
+    ['Почитать', 'Википедия: Первая космическая скорость', 'https://ru.wikipedia.org/wiki/Первая_космическая_скорость', 'какую скорость нужно развить для орбиты'],
   ],
   [
-    ['Посмотреть', 'NASA: Drones', 'https://www.nasa.gov/aeronautics/drones-and-you/', 'как летают дроны'],
-    ['Построить', 'Tinkercad', 'https://www.tinkercad.com/', 'смоделируй аппарат с винтами'],
-    ['Посмотреть', 'How Things Fly: Vertical Flight', 'https://howthingsfly.si.edu/propulsion/vertical-flight', 'несущий винт и управление'],
+    ['Почитать', 'Википедия: Вертолёт', 'https://ru.wikipedia.org/wiki/Вертолёт', 'как летает винтокрылый аппарат'],
+    ['Почитать', 'Википедия: Несущий винт', 'https://ru.wikipedia.org/wiki/Несущий_винт', 'откуда берётся подъёмная сила винта'],
+    ['Почитать', 'Википедия: Автожир', 'https://ru.wikipedia.org/wiki/Автожир', 'аппарат со свободно вращающимся несущим винтом'],
   ],
   [
-    ['Посмотреть', 'Smithsonian: Activities', 'https://howthingsfly.si.edu/activities', 'цикл проекта для школьников'],
-    ['Почитать', 'NASA: Re-Living the Wright Way', 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/re-living-the-wright-way/', 'как братья Райт шли к самолёту'],
-    ['Построить', 'Tinkercad', 'https://www.tinkercad.com/', 'эскиз и 3D-модель'],
+    ['Построить', 'Википедия: Бумажный самолёт', 'https://ru.wikipedia.org/wiki/Бумажный_самолёт', 'схемы, рекорды и физика бумажных планеров'],
+    ['Почитать', 'Википедия: Авиамоделизм', 'https://ru.wikipedia.org/wiki/Авиамоделизм', 'как проектируют и испытывают летающие модели'],
+    ['Почитать', 'Википедия: Братья Райт', 'https://ru.wikipedia.org/wiki/Братья_Райт', 'как изобретатели шли к первому управляемому полёту'],
   ],
 ];
+
