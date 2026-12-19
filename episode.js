@@ -748,6 +748,9 @@
       if (error || !data) { b.textContent = 'Не удалось загрузить серию'; $('.ep-start-mic span').textContent = 'Обновите страницу и попробуйте ещё раз.'; return; }
       const cv = '&v=' + Date.now();
       data.forEach((d, i) => { if (!d.signedUrl) return; if (i < names.length) urls[names[i]] = d.signedUrl + cv; else voiceUrls['_' + Object.values(E.voice)[i - names.length].slot] = d.signedUrl + cv; });
+      // Если отдельной петли ожидания у серии нет (или она не загрузилась), не оставляем video.src пустым:
+      // крутим сам вопрос без звука — экран вопроса открывается, а не зависает на «Загружаем…».
+      names.forEach((n) => { if (n.endsWith('-wait') && !urls[n]) urls[n] = urls[n.slice(0, -5)]; });
       Object.values(E.voice).forEach((x) => { voiceUrls[x.slot] = voiceUrls['_' + x.slot]; });
       const saved = savedProgress();
       if (saved) {
