@@ -272,25 +272,32 @@
       stage.insertBefore(v, stage.firstChild);
       return (vids[n] = v);
     }
+    // Освобождаем декодер и память проигранного/невыбранного ролика. Элемент пересоздастся из urls[n],
+    // если понадобится перемотка назад. Без этого к последнему вопросу в DOM копились все 33 видео:
+    // на телефонах и слабых ПК декодеры/память переполнялись, страница зависала, а звук ещё звучал.
+    function release(n) {
+      const v = vids[n]; if (!v) return;
+      try { v.pause(); } catch (e) {}
+      v.onended = null; v.classList.remove('on');
+      try { v.removeAttribute('src'); v.load(); } catch (e) {}
+      v.remove(); delete vids[n];
+    }
     // значок загрузки — только если ролик действительно подвис (не мигает на коротких паузах)
     let spinT = null;
     function spin(on) { clearTimeout(spinT); if (on) spinT = setTimeout(() => { if (!paused) $('.ep-spin').hidden = false; }, 350); else $('.ep-spin').hidden = true; }
     function preload(n) {
       const g = G[n]; if (!g) return;
-      if (g.ask) vid(n + '-wait');
       const i = hist.indexOf(n);
-      const nexts = i >= 0 && i < hist.length - 1 ? [hist[i + 1]] : g.outs || [g.next('')];
-      nexts.forEach((x) => { if (x) { vid(x); if (!E.voice[n]) primeVoice(x); } });
-      // Загружаем на один узел дальше по линейной ветке: короткие ролики успевают
-      // смениться раньше, чем докачается следующий, и без этого часто мелькает загрузка.
-      for (const x of nexts) {
-        if (!x) continue;
-        const gx = G[x];
-        if (!gx || gx.ask) continue;
-        let xx = null;
-        try { xx = gx.next(''); } catch (e) {}
-        if (xx && !vids[xx]) { vid(xx); if (!E.voice[x]) primeVoice(xx); }
+      const known = i >= 0 && i < hist.length - 1 ? hist[i + 1] : null;
+      if (g.ask) {
+        // На вопросе держим только лёгкую зацикленную паузу. Ветки (3 ролика) и их продолжения
+        // заранее НЕ создаём: нужная ветка загрузится по нажатию/ответу, а лишние не займут декодеры.
+        if (known) { vid(known); if (!E.voice[n]) primeVoice(known); }
+        else vid(n + '-wait');
+        return;
       }
+      const x = known || g.next('');
+      if (x) { vid(x); if (!E.voice[n]) primeVoice(x); }
     }
     function show(n, at = 0) {
       const v = vid(n); onScreen = v;
@@ -361,6 +368,7 @@
     // ---------- Узлы ----------
     function play(n, at = 0) {
       const g = G[n];
+      for (const k of Object.keys(vids)) if (k !== n) release(k);
       waiting = false; voiceEl.pause(); voiceOn = false; hold = false;
       voiceAt = E.voice[n] && voiceUrls[E.voice[n].slot] ? { n, ...E.voice[n] } : null;
       if (voiceAt) primeVoice(n);
@@ -373,7 +381,7 @@
         if (cur < hist.length - 1) { cur++; play(hist[cur]); return; }   // повтор пройденного: ответ уже есть
         if (g.ask) {
           waiting = true;
-          show(n + '-wait'); overlays([...(g.show || []), ...(g.showAfter || [])]);
+          show(n + '-wait'); release(n); overlays([...(g.show || []), ...(g.showAfter || [])]);
           askQ(g.ask).then((r) => {
             const nx = g.next(r.val);
             if (onAnswer) try {
