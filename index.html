@@ -419,29 +419,6 @@ table.research input:focus{background:rgba(154,58,27,.07)}
 .ep-opts input{font-family:"PT Serif",serif;font-size:inherit;border-radius:6px;padding:8px 12px;border:1.5px solid var(--sanguine);background:#fffaf0;color:var(--ink);min-width:min(260px,100%)}
 .ep-timer{height:6px;background:rgba(74,44,20,.15);border-radius:6px;overflow:hidden;margin-top:10px}.ep-timer b{display:block;height:100%;background:linear-gradient(90deg,#c9a227,var(--sanguine));width:100%}
 /* на узком экране вопрос — под кадром, обычным шрифтом */
-
-/* Диалоговый режим для серий «Летательные аппараты» */
-.ep-player.ep-dialog-mode{display:flex;flex-direction:column}
-.ep-dialog-mode .ep-ask{position:static;left:auto;bottom:auto;transform:none;width:100%;max-width:none;margin-top:14px;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;text-align:left;font-size:clamp(14px,1.35cqw,18px);animation:none}
-.ep-dialog-mode .ep-ask::after{display:none}
-.ep-dialog-head{display:flex;gap:11px;align-items:flex-start;margin-bottom:10px}
-.ep-dialog-avatar{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fff;font:700 20px Georgia,serif;background:#9a3a1b}
-.ep-dialog-avatar.misha{background:#2f6f6e}
-.ep-dialog-avatar.dima{background:#a84b2a}
-.ep-dialog-bubble{flex:1;min-width:0;background:#fbf4e3;border:1px solid rgba(80,45,15,.24);border-radius:6px 18px 18px 18px;padding:11px 18px 13px;box-shadow:0 8px 18px rgba(40,20,5,.12)}
-.ep-dialog-speaker-line{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
-.ep-dialog-speaker-line b{font:700 clamp(13px,1.15cqw,16px) "PT Sans",sans-serif;color:var(--ink)}
-.ep-dialog-speaker-line span{font-size:.78em;color:var(--ink-soft)}
-.ep-dialog-mode .ep-q{margin:0;font:700 clamp(21px,2.3cqw,31px)/1.12 "Cormorant Garamond",Georgia,serif;color:var(--ink);font-style:normal;text-align:left}
-.ep-dialog-mode .ep-voice{justify-content:flex-start;gap:8px;margin-top:11px;color:var(--ink-soft);font-size:.9em}
-.ep-dialog-mode .ep-mic{width:30px;height:30px;animation:none;background:#8a5a40}
-.ep-dialog-mode .ep-say{font-size:.95em}
-.ep-dialog-mode .ep-opts{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:9px}
-.ep-dialog-mode .ep-opts .ep-reply{display:block;width:auto;max-width:min(100%,860px);padding:9px 18px;border:1px solid rgba(164,98,49,.36);border-radius:16px 5px 16px 16px;background:#fbf2df;color:var(--ink);font:400 clamp(15px,1.45cqw,20px)/1.35 "PT Serif",Georgia,serif;text-align:left;box-shadow:0 2px 0 rgba(80,45,15,.06)}
-.ep-dialog-mode .ep-opts .ep-reply::before{content:'—  ';color:var(--sanguine)}
-.ep-dialog-mode .ep-opts .ep-reply:hover{background:#f3e4c4}
-.ep-dialog-mode .ep-heard{min-height:0;margin:6px 0 0;text-align:right}
-.ep-dialog-mode .ep-or{text-align:right}
 @container ep (max-width:620px){
   .ep-ask{position:static;transform:none;width:auto;margin-top:10px;font-size:15px;animation:none}
   .ep-q{font-size:21px}

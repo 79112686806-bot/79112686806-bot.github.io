@@ -218,9 +218,6 @@
     const KEY = 'ep-progress:' + id;
     const wrap = document.createElement('div'); wrap.className = 'ep-player'; wrap.tabIndex = -1;
     const cbtn = (a, label, icon) => `<button type="button" data-a="${a}" title="${label}" aria-label="${label}">${icon}</button>`;
-    const dialogHead = E.dialog
-      ? `<div class="ep-dialog-head"><span class="ep-dialog-avatar" aria-hidden="true"></span><div class="ep-dialog-bubble"><div class="ep-dialog-speaker-line"><b class="ep-dialog-name"></b><span>спрашивает</span></div><div class="ep-q"></div></div></div>`
-      : `<div class="ep-q"></div>`;
     wrap.innerHTML =
       `<div class="ep-stage">` +
         `<div class="ep-slot ep-slot-name"></div><div class="ep-slot ep-slot-problem"></div><div class="ep-slot ep-slot-ideas"></div>` +
@@ -243,11 +240,10 @@
           `<div class="ep-end-btns"><button type="button" class="btn" data-a="again">↻ Посмотреть ещё раз</button>` +
           `${onMeet ? '<button type="button" class="btn primary" data-a="meet">📞 Встреча с преподавателем</button>' : ''}</div></div>` +
       `</div>` +
-      `<div class="ep-ask" role="dialog" aria-live="polite" hidden>${dialogHead}` +
+      `<div class="ep-ask" role="dialog" aria-live="polite" hidden><div class="ep-q"></div>` +
         `<div class="ep-voice"><span class="ep-mic">${MIC}</span><span class="ep-say"></span></div>` +
         `<div class="ep-heard"></div><div class="ep-or"></div><div class="ep-opts"></div><div class="ep-timer" hidden><b></b></div></div>`;
     root.replaceChildren(wrap);
-    if (E.dialog) wrap.classList.add('ep-dialog-mode');
     const $ = (s) => wrap.querySelector(s);
     const stage = $('.ep-stage'), askEl = $('.ep-ask'), heard = $('.ep-heard'), opts = $('.ep-opts'), big = $('.ep-big');
     const prog = $('.ep-prog'), doneEl = $('.ep-done'), reachEl = $('.ep-reach'), knob = $('.ep-knob'), tip = $('.ep-tip'), marksEl = $('.ep-marks'), volIn = $('.ep-vol input');
@@ -569,7 +565,7 @@
     $('.ep-say').addEventListener('click', () => { if (micOk || !SR) return; micOk = true; netErr = 0; micState(true); relisten && relisten(); });
     function micState(on) {
       askEl.classList.toggle('no-mic', !on);
-      $('.ep-say').innerHTML = on ? (E.dialog ? '<b>Можно ответить вслух</b> — или выбери реплику' : '<b>Ответь вслух</b> — герой слушает') : SR ? 'Микрофон недоступен — ответь кнопкой или напиши (<u>включить снова</u>)' : 'Микрофон недоступен — ответь кнопкой или напиши';
+      $('.ep-say').innerHTML = on ? '<b>Ответь вслух</b> — герой слушает' : SR ? 'Микрофон недоступен — ответь кнопкой или напиши (<u>включить снова</u>)' : 'Микрофон недоступен — ответь кнопкой или напиши';
       $('.ep-or').textContent = on ? 'или' : '';
     }
     // слушаем по кругу, пока вопрос открыт; на паузе — ждём продолжения
@@ -588,17 +584,10 @@
         const end = (val, info = {}) => { if (done) return; stop(); resolve({ val, ...info }); };
         cancelAsk = stop;   // перемотка во время вопроса — вопрос закрывается без ответа
         const isDone = () => done;
-        $('.ep-q').textContent = (E.dialog ? '' : '— ') + a.q; heard.textContent = ''; opts.innerHTML = ''; micState(micOk);
-        if (E.dialog) {
-          const who = a.asker || 'D';
-          $('.ep-dialog-name').textContent = who === 'R' ? 'Миша' : 'Дима';
-          $('.ep-dialog-avatar').textContent = who === 'R' ? 'М' : 'Д';
-          $('.ep-dialog-avatar').classList.toggle('misha', who === 'R');
-          $('.ep-dialog-avatar').classList.toggle('dima', who !== 'R');
-        }
+        $('.ep-q').textContent = '— ' + a.q; heard.textContent = ''; opts.innerHTML = ''; micState(micOk);
         $('.ep-timer').hidden = a.kind !== 'ideas';
         askEl.hidden = false;
-        const btn = (label, val, main, info) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = 'btn' + (main ? ' primary' : '') + (E.dialog && main ? ' ep-reply' : ''); b.onclick = () => end(val, typeof info === 'function' ? info() : info || { answer: label, via: 'button' }); opts.append(b); return b; };
+        const btn = (label, val, main, info) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = 'btn' + (main ? ' primary' : ''); b.onclick = () => end(val, typeof info === 'function' ? info() : info || { answer: label, via: 'button' }); opts.append(b); return b; };
         const input = (ph, onEnter) => {
           const i = document.createElement('input'); i.placeholder = ph; i.maxLength = 60; i.enterKeyHint = 'send';
           const send = () => { if (i.value.trim()) { onEnter(i.value.trim()); i.value = ''; } };
