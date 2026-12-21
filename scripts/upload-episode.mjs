@@ -34,7 +34,7 @@ if (b.status !== 200) {
 // ролики узлов и обращения по имени (папка names рядом с роликами: <имя>-<слот>.mp3)
 const namesDir = join(dir, '..', 'names');
 const files = [
-  ...readdirSync(dir).filter((f) => f.endsWith('.mp4')).map((f) => [join(dir, f), f, 'video/mp4']),
+  ...readdirSync(dir).filter((f) => f.endsWith('.mp4') || f === 'greeting.wav').map((f) => [join(dir, f), f, f.endsWith('.wav') ? 'audio/wav' : 'video/mp4']),
   ...(existsSync(namesDir) ? readdirSync(namesDir).filter((f) => f.endsWith('.mp3')).map((f) => [join(namesDir, f), 'names/' + f, 'audio/mpeg']) : []),
 ];
 for (const [path, name, type] of files) {
