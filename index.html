@@ -3515,7 +3515,11 @@ function startEpisode(ep){const box=document.getElementById('epBox');if(!box)ret
   // ответы ребёнка в серии уходят преподавателю (админка → «Ответы в сериях»)
   // tag — куда серия повела после ответа; в ответ база пишет начисленные очки героя (deltas)
   const onAnswer=r=>sb.from('episode_answers').insert({lesson_id:lessonId,episode:ep,run_id:r.run,node:r.node,question:r.question,answer:r.answer,heard:r.heard,via:r.via,tag:r.tag||null}).select('deltas').single()
-    .then(({data,error})=>{if(error){console.warn('Ответ серии не сохранился:',error.message);return null}if(lessonId&&!dash.watched.has(lessonId)){dash.watched.add(lessonId);questRefresh()}return data})
+    .then(({data,error})=>{if(error){console.warn('Ответ серии не сохранился:',error.message);return null}if(lessonId&&!dash.watched.has(lessonId)){dash.watched.add(lessonId);
+      // Первый ответ засчитывает серию, но не должен закрывать шаг с плеером и переключать тему на исследование:
+      // иначе onAnswer сворачивает .qs-body, из полноэкранного режима выбрасывает в курс, а серия ещё не досмотрена.
+      const openStep=document.querySelector('#quest .qs.open');if(openStep)questRefresh.open=openStep.dataset.step;
+      questRefresh()}return data})
   epPlayer=Episode.mount(box,{id:ep,sb,onMeet:withMeet?()=>flipEpisode(true):undefined,onAnswer})}
 function stopEpisode(){if(epPlayer){epPlayer.destroy();epPlayer=null}}
 // Материалы: ссылка открывается как есть, файл — по временной ссылке из закрытого хранилища.
