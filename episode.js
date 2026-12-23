@@ -494,7 +494,7 @@
         const late = v.currentTime - voiceAt.at;
         const start = () => {
           if (paused || onScreen !== v) { voiceOn = false; return; }
-          if (E.greet && greetUrl) {
+          if (E.greet && greetUrl && voiceAt.n === E.greet.node) {
             greetOn = true;
             try { greetEl.currentTime = 0; } catch (e) {}
             const gp = greetEl.play();
