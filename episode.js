@@ -685,7 +685,7 @@
     // ---------- Финал, кнопки, пауза ----------
     function finish() {
       overlays([]); waiting = false; store.del(KEY);
-      $('.ep-end-title').textContent = S.name ? `До встречи, ${S.name}!` : 'До встречи в клубе!';
+      $('.ep-end-title').textContent = E.endTitle || (S.name ? `До встречи, ${S.name}!` : 'До встречи в клубе!');
       $('.ep-end').hidden = false;
     }
     function reset() {

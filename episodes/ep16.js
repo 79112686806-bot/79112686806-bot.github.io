@@ -3,6 +3,7 @@
 (function () {
   Episode.define("ep16", {
     title: "Серия 7. Тяга, ветер и воздушные змеи",
+    endTitle: "На сегодня всё!",
     start: "n01",
     nameFrom: "ep1", names: "ep1",
     dialog: true,
@@ -40,7 +41,6 @@
     },
     voice: {
       n01: {"slot":"hi","at":21.47,"room":1.77},
-      n08: {"slot":"bye","at":0.8,"room":2.17},
     },
     graph: () => ({
       "n01": { next: () => "n02" },
