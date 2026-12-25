@@ -40,3 +40,5 @@ tools/
 # MCP-сервер медиа (локальный, тяжёлый)
 media-mcp/
 .agentdesk/
+.deploy-keys/
+.media-import/

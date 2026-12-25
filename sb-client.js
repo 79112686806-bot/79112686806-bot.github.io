@@ -38,6 +38,28 @@
     toast.hidden = false;
   }
 
+  // Абсолютные адреса на *.supabase.co могут лежать и в базе (например, старые фото товаров),
+  // поэтому переписываем их не только в методах Storage, но и в JSON-ответах Supabase.
+  function proxiedText(text) {
+    const cfg = window.APP_CONFIG || {};
+    const origin = String(cfg.supabaseOrigin || '').replace(/\/+$/, '');
+    const base = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
+    if (!origin || !base || origin === base || !text.includes(origin)) return text;
+    return text.split(origin).join(base);
+  }
+  async function rewriteJsonResponse(res) {
+    const cfg = window.APP_CONFIG || {};
+    if (!cfg.supabaseOrigin || cfg.supabaseOrigin === cfg.supabaseUrl) return res;
+    const type = String(res.headers.get('content-type') || '').toLowerCase();
+    if (!type.includes('json') || [204, 205, 304].includes(res.status)) return res;
+    const text = await res.text();
+    const headers = new Headers(res.headers);
+    headers.delete('content-length');
+    headers.delete('content-encoding');
+    headers.delete('transfer-encoding');
+    return new Response(proxiedText(text), { status: res.status, statusText: res.statusText, headers });
+  }
+
   function timedFetch(input, init = {}) {
     const method = (init.method || 'GET').toUpperCase();
     const limit = method === 'GET' || method === 'HEAD' ? 25000 : 90000;   // загрузка файлов в админке идёт дольше
@@ -45,9 +67,88 @@
     const timer = setTimeout(() => ctrl.abort(), limit);
     if (init.signal) { if (init.signal.aborted) ctrl.abort(); else init.signal.addEventListener('abort', () => ctrl.abort()); }
     return fetch(input, { ...init, signal: ctrl.signal })
+      .then((r) => rewriteJsonResponse(r))
       .then((r) => { netToast(false); return r; })
       .catch((e) => { if (!init.signal || !init.signal.aborted) netToast(true); throw e; })
       .finally(() => clearTimeout(timer));
+  }
+
+  // Когда Supabase подключён не напрямую, а через прокси сайта (например, /sb → *.supabase.co),
+  // storage-методы всё равно возвращают абсолютные ссылки на *.supabase.co. Переписываем их на
+  // прокси, иначе видео, PDF и картинки снова пойдут через недоступный из РФ Cloudflare.
+  function proxyStorageUrl(cfg, raw) {
+    const origin = String(cfg.supabaseOrigin || '').replace(/\/+$/, '');
+    const base = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
+    if (!raw || !origin || !base || origin === base) return raw;
+    const s = String(raw);
+    return s.startsWith(origin + '/') ? base + s.slice(origin.length) : s;
+  }
+  function mapStorageResult(cfg, res) {
+    const data = res && res.data;
+    if (!data) return res;
+    for (const item of (Array.isArray(data) ? data : [data])) {
+      if (item && item.signedUrl) item.signedUrl = proxyStorageUrl(cfg, item.signedUrl);
+      if (item && item.publicUrl) item.publicUrl = proxyStorageUrl(cfg, item.publicUrl);
+    }
+    return res;
+  }
+  function encodeLocalPath(p) {
+    return String(p).replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+  }
+  // Бакеты, переехавшие на диск VPS (сейчас это episodes): подписанные ссылки выдаёт
+  // сервис /media/sign после проверки доступа через RLS Supabase под токеном ученика.
+  async function localSignUrls(client, cfg, bucket, paths, expiresIn) {
+    const base = String(cfg.localMediaBase || '/media').replace(/\/+$/, '');
+    let token = '';
+    try { const { data } = await client.auth.getSession(); token = (data && data.session && data.session.access_token) || ''; } catch (e) {}
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch(base + '/sign', { method: 'POST', headers, body: JSON.stringify({ bucket, paths, expiresIn }) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return {};
+    return body && body.urls && typeof body.urls === 'object' ? body.urls : {};
+  }
+  function useStorageProxy(client, cfg) {
+    const storage = client.storage;
+    if (!storage || storage.__proxyUrls) return;
+    const hasProxy = !!(cfg.supabaseOrigin && cfg.supabaseOrigin !== cfg.supabaseUrl);
+    const localBuckets = new Set(Array.isArray(cfg.localMediaBuckets) ? cfg.localMediaBuckets : []);
+    const localBase = String(cfg.localMediaBase || '/media').replace(/\/+$/, '');
+    if (!hasProxy && !localBuckets.size) return;
+    const from = storage.from.bind(storage);
+    storage.from = (id) => {
+      const bucket = from(id);
+      if (localBuckets.has(id)) {
+        bucket.createSignedUrl = async (path, expiresIn) => {
+          try {
+            const urls = await localSignUrls(client, cfg, id, [path], expiresIn);
+            return urls[path] ? { data: { signedUrl: urls[path], path }, error: null } : { data: null, error: new Error('Нет доступа к файлу') };
+          } catch (e) { return { data: null, error: e }; }
+        };
+        bucket.createSignedUrls = async (paths, expiresIn) => {
+          const list = Array.isArray(paths) ? paths : [];
+          if (!list.length) return { data: [], error: null };
+          try {
+            const urls = await localSignUrls(client, cfg, id, list, expiresIn);
+            return { data: list.map((path) => ({ path, signedUrl: urls[path] || null, error: urls[path] ? null : new Error('Нет доступа к файлу') })), error: null };
+          } catch (e) {
+            return { data: list.map((path) => ({ path, signedUrl: null, error: e })), error: e };
+          }
+        };
+        bucket.getPublicUrl = (path) => ({ data: { publicUrl: `${localBase}/${encodeURIComponent(id)}/${encodeLocalPath(path)}` } });
+        return bucket;
+      }
+      if (hasProxy) {
+        for (const method of ['createSignedUrl', 'createSignedUrls']) {
+          const call = bucket[method].bind(bucket);
+          bucket[method] = (...args) => call(...args).then((res) => mapStorageResult(cfg, res));
+        }
+        const publicUrl = bucket.getPublicUrl.bind(bucket);
+        bucket.getPublicUrl = (...args) => mapStorageResult(cfg, publicUrl(...args));
+      }
+      return bucket;
+    };
+    storage.__proxyUrls = true;
   }
 
   // opts.storageKey — отдельный вход в той же вкладке (чат «Вопросы» для гостя: анонимный вход не должен
@@ -60,6 +161,7 @@
       auth,
       global: { fetch: timedFetch },
     });
+    useStorageProxy(client, cfg);
     // вкладка в фоне — таймеры на телефоне засыпают; обновляем токен при возвращении
     const onVis = () => {
       if (document.visibilityState === 'visible') { client.auth.startAutoRefresh(); client.auth.getSession().catch(() => {}); }

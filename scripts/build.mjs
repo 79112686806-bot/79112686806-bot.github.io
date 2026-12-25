@@ -59,14 +59,38 @@ function loadDotEnv(path) {
 
 loadDotEnv('.env');
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
 if (!url || !key) {
   console.error('Не заданы NEXT_PUBLIC_SUPABASE_URL и/или NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (.env или настройки Vercel).');
   process.exit(1);
 }
 // Адрес сайта (https://домен) — для канонических ссылок и sitemap.xml. Можно не задавать.
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/+$/, '');
+// Необязательный адрес прокси Supabase на своём сервере (например, https://сайт/sb).
+// Если задан, браузер обращается к Supabase только через этот адрес, а не напрямую к *.supabase.co.
+const SUPABASE_PROXY_URL = (() => {
+  const explicit = (process.env.SUPABASE_PROXY_URL || '').trim().replace(/\/+$/, '');
+  const pathPart = (process.env.SUPABASE_PROXY_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+  if (explicit && pathPart) throw new Error('Задайте только одно: SUPABASE_PROXY_URL или SUPABASE_PROXY_PATH');
+  if (explicit) return explicit;
+  if (!pathPart) return '';
+  if (!SITE_URL) throw new Error('Для SUPABASE_PROXY_PATH нужен SITE_URL (https://ваш-домен)');
+  return `${SITE_URL}/${pathPart}`;
+})();
+// Бакеты, файлы которых лежат уже на VPS (отдаются через /media/* сервисом на сервере).
+// Например: LOCAL_MEDIA_BUCKETS=episodes.
+const LOCAL_MEDIA_BUCKETS = String(process.env.LOCAL_MEDIA_BUCKETS || '').split(',').map((s) => s.trim()).filter(Boolean);
+const LOCAL_MEDIA_BASE = String(process.env.LOCAL_MEDIA_BASE || '/media').trim().replace(/\/+$/, '') || '/media';
+// Абсолютные ссылки на файлы Supabase могли сохраниться в базе (старые фото товаров).
+// В готовых страницах и JSON-LD сразу заменяем их на прокси, чтобы браузер не шёл на *.supabase.co.
+function rewriteNativeUrls(value) {
+  if (!SUPABASE_PROXY_URL) return value;
+  if (typeof value === 'string') return value.split(url).join(SUPABASE_PROXY_URL);
+  if (Array.isArray(value)) return value.map(rewriteNativeUrls);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewriteNativeUrls(v)]));
+  return value;
+}
 // NOINDEX=1 — тестовая копия сайта (например, *.vercel.app): поисковикам индексировать запрещено
 const NOINDEX = process.env.NOINDEX === '1';
 
@@ -92,7 +116,7 @@ async function loadCourses() {
     try {
       const res = await fetch(`${url}/rest/v1/courses?select=${fields},${program(s)}&order=sort`, { headers: { apikey: key } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      return rewriteNativeUrls(await res.json());
     } catch (e) {
       console.warn('⚠ Не удалось получить курсы из Supabase' + (s ? ' с кратким содержанием модулей — пробую без него' : fields.includes('price_trial') ? ' с вариантами цен — пробую без них' : ' — страницы курсов не созданы') + ':', e.message);
     }
@@ -105,7 +129,7 @@ async function loadPublic(path) {
   try {
     const res = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    return rewriteNativeUrls(await res.json());
   } catch (e) {
     console.warn(`⚠ Не удалось получить ${path.split('?')[0]}:`, e.message, '(таблица ещё не создана?)');
     return [];
@@ -261,7 +285,9 @@ async function main() {
   }
   if (existsSync('assets')) cpSync('assets', `${OUT}/assets`, { recursive: true });
   cpSync('vendor', `${OUT}/vendor`, { recursive: true });   // supabase-js со своего сайта, без внешнего CDN
-  writeFileSync(`${OUT}/config.js`, `window.APP_CONFIG=${JSON.stringify({ supabaseUrl: url, supabaseKey: key, siteEmail: INFO.email || '', ymapsKey: process.env.YANDEX_MAPS_KEY || INFO.ymapsKey || '' })};\n`);
+  // supabaseOrigin — настоящий адрес Supabase: по нему sb-client.js узнаёт ссылки на storage,
+  // которые Supabase возвращает в ответах, и переписывает их на прокси SUPABASE_PROXY_URL.
+  writeFileSync(`${OUT}/config.js`, `window.APP_CONFIG=${JSON.stringify({ supabaseUrl: SUPABASE_PROXY_URL || url, supabaseOrigin: SUPABASE_PROXY_URL ? url : '', supabaseKey: key, localMediaBuckets: LOCAL_MEDIA_BUCKETS, localMediaBase: LOCAL_MEDIA_BASE, siteEmail: INFO.email || '', ymapsKey: process.env.YANDEX_MAPS_KEY || INFO.ymapsKey || '' })};\n`);
 
   const [courses, videos, reviews, memoVideoList, products] = await Promise.all([
     loadCourses(),

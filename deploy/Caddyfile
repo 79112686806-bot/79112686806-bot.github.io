@@ -1,0 +1,31 @@
+# Пример Caddy для сайта, который раздаётся с VPS и сам проксирует Supabase.
+# Домен должен указывать A-записью прямо на IP сервера (без оранжевого облака Cloudflare).
+# Caddy сам получит HTTPS-сертификат для engineeringclub.ru и www.engineeringclub.ru.
+
+engineeringclub.ru, www.engineeringclub.ru {
+	encode zstd gzip
+	root * /srv/engineeringclub/dist
+
+	# Supabase (API, авторизация, Edge Functions, Storage и Realtime) — через свой домен.
+	# handle_path убирает префикс /sb: /sb/auth/v1/... уходит в Supabase как /auth/v1/...
+	handle_path /sb/* {
+		reverse_proxy https://lvidjigqmqbyygbkqbyv.supabase.co {
+			header_up Host lvidjigqmqbyygbkqbyv.supabase.co
+			flush_interval -1
+		}
+	}
+
+	# Видео и другие файлы, перенесённые с Supabase Storage на диск VPS.
+	# Сервис проверяет подпись ссылки и отдаёт файл (включая Range-запросы для видео).
+	handle /media/* {
+		reverse_proxy 127.0.0.1:8787 {
+			flush_interval -1
+		}
+	}
+
+	# Статика. Неизвестные адреса, как на GitHub Pages, отдают 404.html (клиентский роутер сам покажет страницу).
+	handle {
+		try_files {path} {path}/ /404.html
+		file_server
+	}
+}
