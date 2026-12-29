@@ -25,6 +25,7 @@ engineeringclub.ru, www.engineeringclub.ru {
 
 	# Статика. Неизвестные адреса, как на GitHub Pages, отдают 404.html (клиентский роутер сам покажет страницу).
 	handle {
+		rewrite / /index.html
 		try_files {path} {path}/ /404.html
 		file_server
 	}

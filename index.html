@@ -2583,7 +2583,7 @@ async function refreshProductDesc(){
   try{
     const {data}=await sb.from('products').select('id,title,price,weight,length,width,height,image_url,description').eq('slug',slug).eq('is_published',true).maybeSingle();
     if(!data) return;
-    const full=data.description||'';
+    const full=HomeBlocks.publicText(data.description);
     const info=document.querySelector('.p-info'); if(!info) return;
     let p=info.querySelector('.pdesc');
     if(full){
@@ -2619,7 +2619,7 @@ function productHtmlClient(p){
   const price=p.price!=null?Number(p.price).toLocaleString('ru-RU')+' ₽':'Цена по запросу';
   const old=p.old_price?` <s>${Number(p.old_price).toLocaleString('ru-RU')} ₽</s>`:'';
   const stock=p.stock>0?'Есть в наличии':'Нет в наличии — спросите, когда будет';
-  const full=p.description||'';
+  const full=HomeBlocks.publicText(p.description);
   const desc=full?`<p class="pdesc">${escapeHtml(descTeaser(full,240))}</p><button type="button" class="btn p-more" onclick="productDesc()">Подробнее</button>`:'';
   const tpl=full?`<template id="pdesc">${escapeHtml(full)}</template>`:'';
   return `<nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/tovary/" onclick="return go(event,'goods')">Товары</a> › <span>${escapeHtml(p.title)}</span></nav>

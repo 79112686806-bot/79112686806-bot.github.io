@@ -35,7 +35,7 @@
   const thumbFallback = (v) => { const id = !v.thumbnail_url && rutubeId(v); return id ? 'https://rutube.ru/api/video/' + id + '/thumbnail/?redirect=1' : ''; };
 
   // Заставка с кнопкой ▶ — плеер загружается только по нажатию (не тормозит страницу)
-  function videoText(value) {
+  function publicText(value) {
     return String(value ?? '').replace(/(^|[^а-яё])(реб[её]н(ок|ка|ку|ком|ке))(?![а-яё])/giu, (_, prefix, word, ending) =>
       prefix + (word[0] === 'Р' ? 'Ш' : 'ш') + 'кольник' + (ending.toLowerCase() === 'ок' ? '' : ending.slice(1)));
   }
@@ -46,9 +46,9 @@
       const t = thumbUrl(v), fb = thumbFallback(v);
       // нет своей копии обложки — один раз пробуем обложку с Rutube, потом прячем картинку (остаётся фон и кнопка ▶)
       const onerr = fb ? ` onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${esc(fb)}'}else{this.remove()}"` : ` onerror="this.remove()"`;
-      return `<figure class="video-card"><div class="video-frame"><button type="button" data-embed="${esc(e)}" onclick="playVideo(this)" aria-label="Смотреть видео: ${esc(videoText(v.title))}">` +
+      return `<figure class="video-card"><div class="video-frame"><button type="button" data-embed="${esc(e)}" onclick="playVideo(this)" aria-label="Смотреть видео: ${esc(publicText(v.title))}">` +
         `${t ? `<img src="${esc(t)}" alt="" loading="lazy" decoding="async"${onerr}>` : ''}<span class="video-play" aria-hidden="true">▶</span></button></div>` +
-        `<figcaption><h3>${esc(videoText(v.title))}</h3>${v.description ? `<p>${esc(videoText(v.description))}</p>` : ''}</figcaption></figure>`;
+        `<figcaption><h3>${esc(publicText(v.title))}</h3>${v.description ? `<p>${esc(publicText(v.description))}</p>` : ''}</figcaption></figure>`;
     }).join('');
   }
 
@@ -60,5 +60,5 @@
     }).join('');
   }
 
-  root.HomeBlocks = { videoText, embedUrl, thumbUrl, videosHtml, reviewsHtml };
+  root.HomeBlocks = { publicText, embedUrl, thumbUrl, videosHtml, reviewsHtml };
 })(typeof window !== 'undefined' ? window : globalThis);

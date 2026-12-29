@@ -308,7 +308,7 @@ async function main() {
   if (reviewsHtml) template = template.replace('<section class="home-block" id="homeReviews" hidden>', '<section class="home-block" id="homeReviews">').replace('<div class="reviews" id="homeReviewList"></div>', `<div class="reviews" id="homeReviewList">${reviewsHtml}</div>`);
   // видео с превью → разметка VideoObject
   const videoLd = videos.filter((v) => HomeBlocks.thumbUrl(v) && HomeBlocks.embedUrl(v.url)).map((v) => ({
-    '@context': 'https://schema.org', '@type': 'VideoObject', name: HomeBlocks.videoText(v.title), description: HomeBlocks.videoText(v.description || v.title),
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: HomeBlocks.publicText(v.title), description: HomeBlocks.publicText(v.description || v.title),
     thumbnailUrl: HomeBlocks.thumbUrl(v), uploadDate: v.created_at, embedUrl: HomeBlocks.embedUrl(v.url),
   }));
 
@@ -400,7 +400,8 @@ async function main() {
 
 
   // Товары: у каждого своя страница /tovary/<slug>/ с SEO и Schema.org Product
-  for (const p of (products || [])) {
+  for (const productRow of (products || [])) {
+    const p = { ...productRow, description: HomeBlocks.publicText(productRow.description) };
     const slug = p.slug || 'tovar-' + p.id;
     const path = '/tovary/' + slug + '/';
     const title = fitTitle(p.title + ' — купить в Инженерном клубе', p.title + ' — Инженерный клуб', p.title);
