@@ -308,7 +308,7 @@ async function main() {
   if (reviewsHtml) template = template.replace('<section class="home-block" id="homeReviews" hidden>', '<section class="home-block" id="homeReviews">').replace('<div class="reviews" id="homeReviewList"></div>', `<div class="reviews" id="homeReviewList">${reviewsHtml}</div>`);
   // видео с превью → разметка VideoObject
   const videoLd = videos.filter((v) => HomeBlocks.thumbUrl(v) && HomeBlocks.embedUrl(v.url)).map((v) => ({
-    '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.description || v.title,
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: HomeBlocks.videoText(v.title), description: HomeBlocks.videoText(v.description || v.title),
     thumbnailUrl: HomeBlocks.thumbUrl(v), uploadDate: v.created_at, embedUrl: HomeBlocks.embedUrl(v.url),
   }));
 
@@ -381,9 +381,9 @@ async function main() {
     const thin = !st.lessons;
     const path = `/kursy/${c.slug}/`;
     const title = fitTitle(`Курс «${c.title}» для детей 9+ лет онлайн — ${SITE_NAME}`, `Курс «${c.title}» для детей 9+ лет — ${SITE_NAME}`, `Курс «${c.title}» для детей 9+ лет онлайн`);
-    const description = cut(`${c.description} Онлайн-курс для школьников 9+ лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Весь курс — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
+    const description = cut(`${String(c.description ?? '').replaceAll('9–14 лет', '9+ лет')} Онлайн-курс для школьников 9+ лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Весь курс — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
     const course = {
-      '@context': 'https://schema.org', '@type': 'Course', name: `Курс «${c.title}»`, description: `${c.subtitle}. ${c.description}`,
+      '@context': 'https://schema.org', '@type': 'Course', name: `Курс «${c.title}»`, description: `${c.subtitle}. ${String(c.description ?? '').replaceAll('9–14 лет', '9+ лет')}`,
       inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
       audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9+ лет' },
       hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
