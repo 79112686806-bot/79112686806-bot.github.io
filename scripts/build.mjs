@@ -22,6 +22,7 @@ const FILES = ['admin.html', 'tutor.html', 'avatar3d.html', 'research-demo.html'
 
 // Данные продавца — индивидуального предпринимателя (site-info.json) — для документов и подвала. Пустое поле → заметная пометка.
 const INFO = JSON.parse(readFileSync('site-info.json', 'utf8'));
+if (INFO.address) INFO.address = INFO.address.replace(/,\s*д\.\s*42(?:,\s*лит\.\s*А)?,\s*кв\.\s*(?:154|203)\s*$/iu, '');
 const INFO_LABELS = { legalName: 'Фамилия Имя Отчество', legalNameDat: 'Фамилии Имени Отчеству (кому)', legalShort: 'Фамилия И. О.', inn: 'ИНН', ogrnip: 'ОГРНИП', address: 'юридический адрес', email: 'электронная почта', phone: 'телефон', workHours: 'режим работы', docsDate: 'дата редакции', brand: 'название' };
 const infoValue = (k) => (k === 'status' ? 'индивидуальный предприниматель' : INFO[k] ? String(INFO[k]).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]) : `<mark class="todo">[${INFO_LABELS[k] || k}]</mark>`);
 function requisitesHtml() {
@@ -36,7 +37,7 @@ const fillInfo = (html) => html.replace(/\{\{(\w+)\}\}/g, (m, k) => (k === 'requ
 // одинаковые по смыслу юридические тексты считаются малоценными страницами.
 const DOCS = [
   { path: '/kontakty/', file: 'kontakty', title: 'Контакты и реквизиты', index: true,
-    description: 'Контакты инженерного клуба для школьников 9–14 лет: электронная почта, телефон, режим работы и реквизиты.' },
+    description: 'Контакты инженерного клуба для школьников 9+ лет: электронная почта, телефон, режим работы и реквизиты.' },
   { path: '/dokumenty/oferta/', file: 'oferta', title: 'Публичная оферта' },
   { path: '/dokumenty/polzovatelskoe-soglashenie/', file: 'polzovatelskoe-soglashenie', title: 'Пользовательское соглашение' },
   { path: '/dokumenty/politika-konfidencialnosti/', file: 'politika-konfidencialnosti', title: 'Политика обработки персональных данных' },
@@ -188,7 +189,7 @@ const organization = {
   '@context': 'https://schema.org',
   '@type': 'EducationalOrganization',
   name: SITE_NAME,
-  description: 'Онлайн-занятия по инженерному мышлению для школьников 9–14 лет: исследования, опыты и собственные проекты с преподавателем.',
+  description: 'Онлайн-занятия по инженерному мышлению для школьников 9+ лет: исследования, опыты и собственные проекты с преподавателем.',
   ...(SITE_URL ? { url: SITE_URL + '/', logo: SITE_URL + '/favicon.svg' } : {}),
   areaServed: 'RU',
   availableLanguage: 'ru',
@@ -314,16 +315,16 @@ async function main() {
   const pages = {
     home: {
       path: '/',
-      title: 'Инженерный клуб — онлайн-занятия по инженерии для детей 9–14 лет',
-      description: 'Онлайн-курсы инженерного мышления для детей 9–14 лет: опыты, исследования и свои проекты с преподавателем. 10 программ — от колеса до роботов. Пробное −50%.',
+      title: 'Инженерный клуб — онлайн-курсы для школьников 9+ лет',
+      description: 'Школьники изучают устройство машин, проводят опыты и создают свои проекты. Видеоуроки, встречи с преподавателем и развивающие игры без регистрации.',
       jsonld: [organization, faqJsonLd(template), ...videoLd].filter(Boolean),
     },
     courses: {
       path: '/programmy/',
-      title: fitTitle('Путь инженера: программы для детей 9–14 лет — Инженерный клуб', 'Программы инженерного клуба для детей 9–14 лет', 'Программы инженерного клуба — путь инженера'),
-      description: cut('Путь инженера: пробный курс «Кто такие инженеры», пять направлений — от колеса до роботов — и индивидуальный проект. Для детей 9–14 лет, онлайн.', DESC_MAX),
+      title: 'Курсы инженерии для школьников 9+ лет — Инженерный клуб',
+      description: 'Сравните пять направлений от механики до робототехники. Узнайте, как проходит пробное занятие, выберите число встреч или индивидуальный проект.',
       jsonld: [breadcrumbs([['Главная', '/'], ['Программы', '/programmy/']]), {
-        '@context': 'https://schema.org', '@type': 'ItemList', name: 'Программы инженерного клуба',
+        '@context': 'https://schema.org', '@type': 'ItemList', name: 'Курсы инженерного клуба',
         itemListElement: (PROGRAMS.length ? PROGRAMS : courses).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, ...(abs(PROGRAMS.length ? programPath(c) : `/kursy/${c.slug}/`) ? { url: abs(PROGRAMS.length ? programPath(c) : `/kursy/${c.slug}/`) } : {}) })),
       }],
     },
@@ -335,8 +336,8 @@ async function main() {
     },
     how: {
       path: '/kak-prohodyat-zanyatiya/',
-      title: 'Как проходят онлайн-занятия для детей 9–14 лет — Инженерный клуб',
-      description: 'Как устроен онлайн-курс для детей 9–14 лет: видеоуроки, задания и материалы, встречи с преподавателем на ключевых этапах, свой проект и чат поддержки.',
+      title: 'Как проходят занятия по инженерии — Инженерный клуб',
+      description: 'Узнайте, как школьники изучают материалы, проводят исследования, обсуждают идеи с преподавателем и создают собственное устройство.',
       jsonld: [breadcrumbs([['Главная', '/'], ['Как проходят занятия', '/kak-prohodyat-zanyatiya/']])],
     },
     help: {
@@ -348,10 +349,10 @@ async function main() {
     gorod: {
       path: '/gorod/',
       title: 'Город изобретателя — бесплатная игра для детей — Инженерный клуб',
-      description: 'Бесплатная игра для детей 9–14 лет: задачки на смекалку и Мемо приносят шестерёнки, на них строится свой город — от каменного века до города будущего.',
+      description: 'Бесплатная игра для детей 9+ лет: задачки на смекалку и Мемо приносят шестерёнки, на них строится свой город — от каменного века до города будущего.',
       jsonld: [breadcrumbs([['Главная', '/'], ['Город изобретателя', '/gorod/']]), {
         '@context': 'https://schema.org', '@type': 'VideoGame', name: 'Город изобретателя', genre: ['Educational', 'City building'],
-        description: 'Бесплатная развивающая игра для детей 9–14 лет: задачки на смекалку, игра на память и свой город изобретателя.',
+        description: 'Бесплатная развивающая игра для детей 9+ лет: задачки на смекалку, игра на память и свой город изобретателя.',
         inLanguage: 'ru', isAccessibleForFree: true, playMode: 'SinglePlayer', gamePlatform: 'Web browser', applicationCategory: 'Game',
         audience: { '@type': 'PeopleAudience', suggestedMinAge: 9, suggestedMaxAge: 14 },
         ...(abs('/gorod/') ? { url: abs('/gorod/') } : {}),
@@ -362,7 +363,7 @@ async function main() {
   // Страница «Такой страницы нет»: GitHub Pages отдаёт 404.html на любой неизвестный адрес.
   // Пока роутер не решил, есть ли по этому адресу товар, страницу 404 не показываем —
   // иначе при переходе на новый товар она мелькает на секунду.
-  const nfHtml = pageHtml(template, { head: seoHead({ title: `Такой страницы нет — ${SITE_NAME}`, description: 'Такой страницы нет. Перейдите на главную или в каталог программ инженерного клуба для детей 9–14 лет.', path: '/404.html', hide: true }), show: 'notFound' })
+  const nfHtml = pageHtml(template, { head: seoHead({ title: `Такой страницы нет — ${SITE_NAME}`, description: 'Такой страницы нет. Перейдите на главную или в каталог программ инженерного клуба для детей 9+ лет.', path: '/404.html', hide: true }), show: 'notFound' })
     .replace('<body>', '<body class="nf-pending">')
     .replace('</body>', '<script>setTimeout(function(){document.body.classList.remove("nf-pending")},3500)</script></body>');
   writeFileSync(`${OUT}/404.html`, nfHtml);
@@ -379,12 +380,12 @@ async function main() {
     // курс без программы — малоценная страница: не индексируем, пока программа не появится
     const thin = !st.lessons;
     const path = `/kursy/${c.slug}/`;
-    const title = fitTitle(`Курс «${c.title}» для детей 9–14 лет онлайн — ${SITE_NAME}`, `Курс «${c.title}» для детей 9–14 лет — ${SITE_NAME}`, `Курс «${c.title}» для детей 9–14 лет онлайн`);
-    const description = cut(`${c.description} Онлайн-курс для школьников 9–14 лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Весь курс — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
+    const title = fitTitle(`Курс «${c.title}» для детей 9+ лет онлайн — ${SITE_NAME}`, `Курс «${c.title}» для детей 9+ лет — ${SITE_NAME}`, `Курс «${c.title}» для детей 9+ лет онлайн`);
+    const description = cut(`${c.description} Онлайн-курс для школьников 9+ лет${st.lessons ? `: ${st.lessons} модулей, исследования и собственный проект` : ''}. Весь курс — ${Number(c.price || 9500).toLocaleString('ru-RU')} ₽.`, DESC_MAX);
     const course = {
       '@context': 'https://schema.org', '@type': 'Course', name: `Курс «${c.title}»`, description: `${c.subtitle}. ${c.description}`,
       inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
-      audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
+      audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9+ лет' },
       hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
       offers: { '@type': 'Offer', category: 'Paid', price: c.price || 9500, priceCurrency: 'RUB', availability: c.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', ...(abs(path) ? { url: abs(path) } : {}) },
     };
@@ -422,9 +423,9 @@ async function main() {
     // длинное название в заголовке выдачи сокращаем до первой части
     const short = p.title.split(/\.\s/)[0];
     const title = fitTitle(
-      `${p.title} — программа для детей 9–14 лет`,
-      `${short} — программа для детей 9–14 лет — ${SITE_NAME}`,
-      `${short} — программа для детей 9–14 лет`,
+      `${p.title} — программа для детей 9+ лет`,
+      `${short} — программа для детей 9+ лет — ${SITE_NAME}`,
+      `${short} — программа для детей 9+ лет`,
     );
     const description = cut(p.kind === 'project'
       ? `${p.description} Цена — от 30 000 до 150 000 ₽, зависит от темы и числа встреч.`
@@ -444,13 +445,13 @@ async function main() {
           '@context': 'https://schema.org', '@type': 'Service', name: 'Индивидуальный проект', serviceType: 'Индивидуальный инженерный проект для школьника',
           description: p.description, inLanguage: 'ru',
           provider: { '@type': 'EducationalOrganization', name: SITE_NAME, ...(SITE_URL ? { url: SITE_URL + '/', sameAs: SITE_URL + '/' } : {}) },
-          audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
+          audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9+ лет' },
           areaServed: 'RU',
           offers: { '@type': 'AggregateOffer', category: 'Paid', lowPrice: price, highPrice: 150000, priceCurrency: 'RUB', availability: 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
         } : {
           '@context': 'https://schema.org', '@type': 'Course', name: p.title, description: p.description,
           inLanguage: 'ru', provider: { '@type': 'Organization', name: SITE_NAME, ...(SITE_URL ? { sameAs: SITE_URL + '/' } : {}) },
-          audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9–14 лет' },
+          audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Школьники 9+ лет' },
           hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' },
           offers: { '@type': 'Offer', category: 'Paid', price, priceCurrency: 'RUB', availability: soon ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', ...(abs(path) ? { url: abs(path) } : {}) },
         }],
@@ -517,7 +518,7 @@ function buildMemo(memoVideos) {
   // Игра
   write('/igra/', page(seoHead({
     title: 'Мемо «Инженерия» — игра на пары для детей — Инженерный клуб',
-    description: 'Найди пары карточек и узнай 25 историй великих изобретений: от колеса до квантовых технологий. Бесплатная игра на память для детей 9–14 лет.',
+    description: 'Найди пары карточек и узнай 25 историй великих изобретений: от колеса до квантовых технологий. Бесплатная игра на память для детей 9+ лет.',
     path: '/igra/',
     jsonld: [breadcrumbs([['Главная', '/'], ['Игра «Мемо»', '/igra/']]), {
       '@context': 'https://schema.org', '@type': 'ItemList', name: 'Истории карточек мемо «Инженерия»',
@@ -563,7 +564,7 @@ ${grid}</section>
       description: cut(`${c.hook} ${short}`, DESC_MAX), path,
       jsonld: [breadcrumbs([['Главная', '/'], ['Игра «Мемо»', '/igra/'], [c.title, path]]), {
         '@context': 'https://schema.org', '@type': 'Article', headline: c.title, description: cut(short, 200), inLanguage: 'ru',
-        audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Дети 9–14 лет' },
+        audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'Дети 9+ лет' },
         timeRequired: `PT${Memo.readMinutes(c)}M`, publisher: { '@type': 'Organization', name: SITE_NAME },
         ...(SITE_URL ? { image: `${SITE_URL}${Memo.img(c.slug)}`, mainEntityOfPage: abs(path) } : {}),
       }],
@@ -591,7 +592,7 @@ ${c.slug === 'tvoya-ideya' ? '<p class="story-cta"><a class="btn primary" href="
 <label>Расскажи об идее <small>— что это, как работает, чем удивляет</small><textarea name="idea_text" required minlength="10" maxlength="3000"></textarea></label>
 <label>Телефон или почта взрослого <small>— чтобы сообщить о подарке</small><input name="contact" required minlength="3" maxlength="200"></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label class="idea-consent"><input type="checkbox" required> <span>Я родитель (законный представитель) и даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> — своих и ребёнка — по <a href="/dokumenty/politika-konfidencialnosti/" target="_blank">политике</a>.</span></label>
+<label class="idea-consent"><input type="checkbox" required> <span>Я родитель (законный представитель) и даю <a href="/dokumenty/soglasie-na-obrabotku/" target="_blank">согласие на обработку персональных данных</a> — своих и школьника — по <a href="/dokumenty/politika-konfidencialnosti/" target="_blank">политике</a>.</span></label>
 <p class="idea-msg" id="ideaMsg" role="status"></p>
 <button class="btn primary" type="submit">Отправить идею</button>
 </form>

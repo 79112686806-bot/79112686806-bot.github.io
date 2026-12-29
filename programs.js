@@ -29,7 +29,7 @@
   // Карточка программы в дереве: значок, название, цена, пометка «скоро».
   // Ссылка настоящая (поисковики и новая вкладка), обычный клик открывает окно программы.
   function programCard(p, i) {
-    return `<a class="course" href="${programPath(p)}" data-program="${esc(p.slug)}" onclick="return openProgram(event,'${esc(p.slug)}')"><span class="num">${String(i).padStart(2, '0')}</span><span class="icon">${iconHtml(p)}</span><h3>${titleHtml(p)}</h3><small class="pprice" data-full="${esc(p.price || '9 500 ₽')}" data-light="3 500 ₽">${priceText(p)}</small>${isSoon(p) ? '<span class="psoon">скоро</span>' : ''}</a>`;
+    return `<a class="tech" href="${programPath(p)}" data-program="${esc(p.slug)}" onclick="return openProgram(event,'${esc(p.slug)}')"><span class="icon">${iconHtml(p)}</span><h3>${titleHtml(p)}</h3><small class="pprice" data-full="${esc(p.price || '9 500 ₽')}" data-light="3 500 ₽">${priceText(p)}</small>${isSoon(p) ? '<span class="psoon">скоро</span>' : ''}</a>`;
   }
 
   // Переключатель формата: обе цены видны сразу, карточки показывают выбранную.
@@ -39,7 +39,7 @@
   <button type="button" class="pt-opt${programTariff === 'full' ? ' on' : ''}" data-tariff="full"><span>3 встречи</span><b>9 500 ₽</b></button>
   <button type="button" class="pt-opt${programTariff === 'light' ? ' on' : ''}" data-tariff="light"><span>1 встреча</span><b>3 500 ₽</b></button>
 </div>
-<p class="pt-note">Тариф выбирается один раз — после покупки нельзя будет доплатить и получить больше встреч.</p>`;
+`;
   }
 
   function syncTariff() {
@@ -67,19 +67,17 @@
     const project = list.find(isProject);
     const branches = list.filter((p) => p !== intro && p !== project).slice(0, 5);
     if (!intro) return '';
-    const rootCard = `<a class="course proot" href="${programPath(intro)}" data-program="${esc(intro.slug)}" onclick="return openProgram(event,'${esc(intro.slug)}')"><span class="plevel">${esc(intro.tag || intro.level)}</span><span class="icon">${iconHtml(intro)}</span><h3>${titleHtml(intro)}</h3><small>${esc(intro.price)}${intro.old ? ` <s>${esc(intro.old)}</s>` : ''}${intro.discount ? ` <em>${esc(intro.discount)}</em>` : ''}</small></a>`;
+    const rootCard = `<a class="tech" href="${programPath(intro)}" data-program="${esc(intro.slug)}" onclick="return openProgram(event,'${esc(intro.slug)}')"><span class="icon">${iconHtml(intro)}</span><h3>${titleHtml(intro)}</h3><small>${esc(intro.price)}${intro.old ? ` <s>${esc(intro.old)}</s>` : ''}${intro.discount ? ` <em>${esc(intro.discount)}</em>` : ''}</small></a>`;
     const projectCard = project
-      ? `<a class="course pproj" href="${programPath(project)}" data-program="${esc(project.slug)}" onclick="return openProgram(event,'${esc(project.slug)}')"><span class="plevel">${esc(project.tag || project.level)}</span><span class="icon">${iconHtml(project)}</span><h3>${titleHtml(project)}</h3><small>${esc(project.price)}</small></a>`
+      ? `<a class="tech" href="${programPath(project)}" data-program="${esc(project.slug)}" onclick="return openProgram(event,'${esc(project.slug)}')"><span class="icon">${iconHtml(project)}</span><h3>${titleHtml(project)}</h3><small>${esc(project.price)}</small></a>`
       : '';
-    const merge = project && branches.length
-      ? `<div class="pflow" aria-hidden="true"><svg viewBox="0 0 1000 116" preserveAspectRatio="none"><path d="M100 0V22M300 0V22M500 0V22M700 0V22M900 0V22M100 22H900"/><path d="M350 22V58Q350 76 368 76H500M650 22V58Q650 76 632 76H500M500 76V100"/><path class="head" d="M490 98h20l-10 13z"/></svg><b class="pword"><span aria-hidden="true">🏆</span> Продвинутый инженер</b></div>`
-      : '';
-    return `<div class="ptree">${rootCard}<span class="pconn" aria-hidden="true"></span>
-<p class="pstage"><span aria-hidden="true">🎖</span> Знающий инженер — выберите направление</p>
+    return `<div class="atlas"><div class="age"><b>I</b>Эпоха открытий</div>
+ <div class="trail"><button class="tech" onclick="showNext(this)" data-next="free"><span class="psoon">Скоро</span><span class="icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13h50v34H7zM27 21l14 9-14 9zM22 54h20M32 47v7"/></svg></span><h3>Ознакомительный курс</h3><small>Бесплатно</small></button><button class="tech" onclick="showNext(this)" data-next="test"><span class="psoon">Скоро</span><span class="icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 12H13v45h38V12H41M24 7h16v10H24zM20 28l4 4 7-9m4 5h9M20 42l4 4 7-9m4 5h9"/></svg></span><h3>Тестирование</h3><small>500 ₽</small></button>${rootCard}</div>
+<div class="age"><b>II</b>Эпоха изобретений</div>
 ${tariffSwitchHtml()}
-<div class="pbranches">${branches.map((p, i) => `<div class="pbranch">${programCard(p, i + 1)}</div>`).join('')}</div>
-${merge}
-${projectCard}</div>`;
+<div class="pbranches">${branches.map(programCard).join('')}</div>
+<div class="age"><b>III</b>Эпоха своего проекта</div>
+<div class="finish">${projectCard}</div></div>`;
   }
 
   // Окно программы: только основная информация, без цены (цена — на странице программы и в оплате)
@@ -94,7 +92,7 @@ ${projectCard}</div>`;
     return `<div class="eyebrow">${esc(p.tag || p.level)}</div>
 <h2>${esc(p.title)}</h2>
 <p>${esc(p.description || '')}</p>
-<p>${project ? 'Ребёнок придумывает проект сам. Мы помогаем разобрать его на понятные шаги, проверить расчёты и довести до готового результата.' : 'Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на темах с исследованиями обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.'}</p>
+<p>${project ? 'Школьник придумывает проект сам. Мы помогаем разобрать его на понятные шаги, проверить расчёты и довести до готового результата.' : 'Часть тем школьник проходит самостоятельно — с видеоуроками, материалами и заданиями, а на встречах обсуждает идеи с преподавателем и разрабатывает собственный проект. Мы на связи в чате на протяжении всего курса.'}</p>
 <div class="modal-actions"><a class="btn" href="${morePath(p)}">${more}</a>${talk}${pay}</div>
 ${soon ? '<p class="note">Курс в разработке — запись откроется позже.</p>' : ''}`;
   }
@@ -103,8 +101,8 @@ ${soon ? '<p class="note">Курс в разработке — запись от
   const PROJECT_FAQ = [
     ['Сколько стоит индивидуальный проект?', 'От 30 000 до 150 000 ₽. Цена зависит от темы, числа встреч и материалов — точную смету присылаем после первого разговора.'],
     ['Сколько времени это займёт?', 'Обычно от месяца до полугода. На встрече разбиваем работу на этапы и договариваемся о темпе.'],
-    ['Что нужно от ребёнка?', 'Идея и желание её сделать. Если идеи пока нет, поможем выбрать из того, что интересно ребёнку.'],
-    ['Что получится в конце?', 'Чертёж, расчёт или модель — то, что можно показать и обсудить. В конце ребёнок защищает проект перед преподавателем и родителями.'],
+    ['Что нужно от школьника?', 'Идея и желание её сделать. Если идеи пока нет, поможем выбрать из того, что интересно школьнику.'],
+    ['Что получится в конце?', 'Чертёж, расчёт или модель — то, что можно показать и обсудить. В конце школьник защищает проект перед преподавателем и родителями.'],
   ];
   function projectFaqHtml() {
     return `<h2>Частые вопросы</h2><div class="faq">${PROJECT_FAQ.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}</summary><div class="faq-a">${esc(a)}</div></details>`).join('')}</div>`;
@@ -120,10 +118,10 @@ ${soon ? '<p class="note">Курс в разработке — запись от
     const ICON_PROGRAM = '<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>';
     const ICON_PRICE = '<path d="M3 12.5V4h8.5L20 12.5 12.5 20z"/><circle cx="7.5" cy="8.5" r="1.3"/>';
     const format = project
-      ? '<ul class="fact-list"><li>онлайн-встречи с преподавателем</li><li>раз в неделю или чаще — как договоримся</li><li>между встречами ребёнок работает сам, мы отвечаем в чате</li></ul>'
+      ? '<ul class="fact-list"><li>онлайн-встречи с преподавателем</li><li>раз в неделю или чаще — как договоримся</li><li>между встречами школьник работает сам, мы отвечаем в чате</li></ul>'
       : trial
         ? '<ul class="fact-list"><li>первое занятие с преподавателем</li><li>сборка тележки из набора клуба</li><li>чат до и после занятия</li></ul>'
-        : '<ul class="fact-list"><li>самостоятельные видеоуроки и задания</li><li>встречи с преподавателем на темах с исследованиями</li><li>чат по каждому модулю</li></ul>';
+        : '<ul class="fact-list"><li>самостоятельные видеоуроки и задания</li><li>встречи с преподавателем</li><li>чат по каждому модулю</li></ul>';
     const formatLead = project ? 'Онлайн, с преподавателем:' : trial ? 'Онлайн, одно занятие:' : 'Онлайн, через личный кабинет:';
     const priceNote = project
       ? 'Точную смету составим после первого разговора: цена зависит от темы, числа встреч и материалов.'
@@ -141,9 +139,9 @@ ${soon ? '<p class="note">Курс в разработке — запись от
     const projectSteps = project
       ? `<h2>Как это устроено</h2>
 <ol class="road-steps">
-<li><span class="rs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l1.2-4.2L16 4l4 4L8.2 20z"/><path d="M14.5 5.5l4 4"/></svg></span><b>Разговор об идее</b><small>что ребёнок хочет сделать и зачем это ему</small></li>
+<li><span class="rs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l1.2-4.2L16 4l4 4L8.2 20z"/><path d="M14.5 5.5l4 4"/></svg></span><b>Разговор об идее</b><small>что школьник хочет сделать и зачем это ему</small></li>
 <li><span class="rs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h5M8 17h7"/></svg></span><b>План работ</b><small>разбиваем проект на этапы и договариваемся о встречах</small></li>
-<li><span class="rs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5l3 3-7.5 7.5H7v-3z"/><circle cx="17.5" cy="17.5" r="3"/></svg></span><b>Работа и защита</b><small>ребёнок делает, мы проверяем; в конце показываем результат родителям</small></li>
+<li><span class="rs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5l3 3-7.5 7.5H7v-3z"/><circle cx="17.5" cy="17.5" r="3"/></svg></span><b>Работа и защита</b><small>школьник делает, мы проверяем; в конце показываем результат родителям</small></li>
 </ol>`
       : '';
     return `<nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a> › <a href="/programmy/">Программы</a> › <span>${esc(p.title)}</span></nav>
