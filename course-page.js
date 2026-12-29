@@ -57,7 +57,7 @@
     return `<nav class="crumbs" aria-label="Навигация"><a href="/" onclick="return go(event,'home')">Главная</a> › <a href="/programmy/" onclick="return go(event,'courses')">Программы</a> › <span>${esc(c.title)}</span></nav>
 <div class="eyebrow">${c.slug === 'intro' ? 'Пробный курс' : 'Программа ' + (idx + 1)}</div>
 <h1 class="course-title">Курс «${esc(c.title)}» — ${esc(lower(c.subtitle))}</h1>
-<p class="section-intro">${esc(String(c.description ?? '').replaceAll('9–14 лет', '9+ лет'))}${c.slug === 'intro' ? ' Это первое занятие: смотрим серию о том, как думает инженер, разбираем, чем он отличается от изобретателя, и пробуем свои силы в сборке. Один час с преподавателем и чат для вопросов.' : ' Онлайн-курс для школьников 9–14 лет: самостоятельные видеоуроки и исследования, три встречи с преподавателем на ключевых темах и собственный инженерный проект.'}</p>
+<p class="section-intro">${esc(String(c.description ?? '').replaceAll('9–14 лет', '9+ лет'))}${c.slug === 'intro' ? ' Это первое занятие: смотрим серию о том, как думает инженер, разбираем, чем он отличается от изобретателя, и пробуем свои силы в сборке. Один час с преподавателем и чат для вопросов.' : ' Онлайн-курс для школьников 9+ лет: самостоятельные видеоуроки и исследования, три встречи с преподавателем на ключевых темах и собственный инженерный проект.'}</p>
 <div class="course-tabs">
 <input class="ct-r" type="radio" name="ct-${c.slug}" id="ct-${c.slug}-1" checked>
 <input class="ct-r" type="radio" name="ct-${c.slug}" id="ct-${c.slug}-2">
