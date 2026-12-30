@@ -229,6 +229,12 @@ $('start').onclick=()=>{
  chooseName();$('identity').hidden=true;$('cover').hidden=true
  sequence(['start','case1',1,'proof1','build','history','balance',2,'tilt'],opening)
 }
+// Обложку урока уже нажали. Ждём первого кадра сцены.
+function startWhenReady(){
+ if($('start').disabled)return requestAnimationFrame(startWhenReady)
+ $('start').click()
+}
+requestAnimationFrame(startWhenReady)
 $('pause').onclick=()=>{
  paused=!paused;window.pausedLab=paused;$('pause').textContent=paused?'Продолжить':'Пауза'
  if(paused){voice.pause();clip?.pause()}else{if(active)voice.play();clip?.play()}

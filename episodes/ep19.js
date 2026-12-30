@@ -290,6 +290,7 @@ Episode.define('ep19', {
     frame.title = Episode.titles.ep19;
     frame.style.cssText = 'display:block;width:100%;height:600px;border:0';
     frame.allowFullscreen = true;
+    frame.allow = 'autoplay; fullscreen';
     let gone = false;
     async function pupil() {
       try {

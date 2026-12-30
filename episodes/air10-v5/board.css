@@ -93,4 +93,15 @@ main>#slate{animation:none}
 .track span:nth-child(2){color:#9a3a1b}
 .shortest{background:#ffcb5c66;color:#7e321a}
 .covered{opacity:.18;text-decoration:line-through}
+
+/* Встроенный плеер на странице урока */
+html,body{background:transparent;color:var(--ink);padding:0}
+#box>header,#cover,#tools #phase{display:none}
+#stage{border-radius:3px;box-shadow:0 0 0 1px #70421b40}
+#caption,#say{background:#fff5debf;color:var(--ink);min-height:0;border-left:3px solid var(--sanguine);margin-top:8px}
+#tools button,#notes>summary{color:#743719}
+#tools button:is(:hover,:focus-visible){background:#f6e5c7;color:#632c13}
+main:fullscreen{background:#f6ecd7}
+body:has(#cover:not([hidden])) #stage:after{content:"";position:absolute;inset:0;background:center/cover url(/assets/episodes/ep19-cover.webp)}
+body:has(#cover:not([hidden])) :is(#caption,#tools){display:none}
 @media(max-width:500px){.track{font-size:.82em}}
