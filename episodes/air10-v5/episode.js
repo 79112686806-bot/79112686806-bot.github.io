@@ -1,4 +1,4 @@
-﻿(()=>{
+(()=>{
 const $=id=>document.getElementById(id),L=window.lines,voice=new Audio(),S=window.story={view:'wide',u:0}
 const lesson=frameElement.lesson
 for(const id of ['intro','review'])$(id).src=lesson.urls[id+'.mp4']
@@ -42,9 +42,6 @@ function board(mode){
  $('legend').hidden=true
  $('experiment').hidden=!['ready','land','flight'].includes(mode)
  $('caption').hidden=!$('experiment').hidden
- $('journal').hidden=false
- $('notes').hidden=!attempts.length||mode==='off'
- if(mode!=='class')$('notes').open=false
 }
 function page(html){
  board('class');S.view='board';$('result').hidden=false;$('result').innerHTML=html
@@ -188,17 +185,8 @@ function compare(rows){
  $('more').onclick=()=>rows.length===3?second():run('compare',lab)
 }
 function final(){
- phase('Серия завершена');$('pause').disabled=true
- const rows=subset(attempts.at(-1)),best=rows.reduce((a,b)=>a.range>b.range?a:b)
  board('off');S.view='team';S.key='finish';S.who='';S.u=0
- quiz.hidden=false
- quiz.innerHTML='<div class="ep-q">Дорисуй в инженерном дневнике свой планер. Покажи, что изменишь во второй версии и как проверишь результат.</div><div class="ep-opts"><button id="repeat" class="btn primary">Посмотреть ещё раз</button><button id="save" class="btn primary">Сохранить дневник</button><button id="more" class="btn primary">Ещё полетать</button></div>'
- $('caption').textContent='Проект защищён! Все пять задач пройдены. При угле '+best.a+'° дальше всего летел планер с грузом '+names[best.slot]+' — '+number(best)+' см.'
- $('notes').hidden=false;$('notes').open=true;$('more').onclick=()=>{quiz.hidden=true;part='lab';lab()};$('repeat').onclick=lesson.restart
- $('save').onclick=()=>{
- const data=['Мой летательный аппарат','Расчётные полёты',...attempts.map((r,i)=>(i+1)+'. Груз '+names[r.slot]+', угол '+r.a+'°, дальность '+number(r)+' см.'),'','Мой опыт. Цель __________','Версия | Изменение | Три запуска, см | Устойчивость','1 | | |','2 | | |','3 | | |','Вывод __________'].join('\r\n')
- const link=document.createElement('a');link.download='Дневник планера.txt';link.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
- }
+ lesson.finishScene(pupil)
 }
 // Время фильма считается по озвучке выбранной ветки. Испытание ждёт ученика.
 const keys=[

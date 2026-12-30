@@ -1,7 +1,7 @@
 Episode.define('ep19', {
   title: Episode.titles.ep19,
-  endText: '',
-  mount({root,wrap,stage,$,sb,fmt,store,KEY,poke,pause,askQ,asking,answer,listenLab}) {
+  endText: 'Дорисуй в инженерном дневнике свой планер. Покажи, что изменишь во второй версии и как проверишь результат.',
+  mount({root,wrap,stage,$,sb,fmt,store,KEY,poke,pause,askQ,asking,answer,listenLab,finishScene,applyVol}) {
     const files = [
   "greetings/_.wav",
   "greetings/adam.wav",
@@ -305,7 +305,7 @@ Episode.define('ep19', {
     frame.setAttribute('scrolling','no');
     function ready(controller){
       api=controller;
-      if(wrap.classList.contains('started')){frame.style.visibility='visible';api.begin(null);return;}
+      if(wrap.classList.contains('started')){frame.style.visibility='visible';applyVol();api.begin(null);return;}
       const data=saved();
       start.textContent=data?'▶ Продолжить с '+fmt(data.at):'▶ Начать';
       $('[data-a=fresh]').hidden=!data;
@@ -348,7 +348,7 @@ Episode.define('ep19', {
           frame.style.transformOrigin='top center';
           frame.style.transform=scale<1?'scale('+scale+')':'';
         },
-        restart(){if(!gone){frame.style.visibility='hidden';frame.contentWindow.location.reload();}},
+        finishScene,
         save(data){ if(!gone) data ? store.set(KEY,{...data,version:1,ts:Date.now()}) : store.del(KEY); },
         move(){if(wrap.classList.contains('started'))poke();},
         key(e){const ev=new KeyboardEvent('keydown',{code:e.code,bubbles:true,cancelable:true});if(!wrap.dispatchEvent(ev))e.preventDefault();},
@@ -367,6 +367,11 @@ Episode.define('ep19', {
     });
     return {
       saved,
+      restart(){
+        if(gone)return;
+        frame.style.visibility='hidden';
+        frame.contentWindow.location.reload();
+      },
       begin(data){
         if(!data)store.del(KEY);
         frame.style.visibility='visible';

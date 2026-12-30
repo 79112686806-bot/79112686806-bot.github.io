@@ -716,7 +716,17 @@
       Object.values(E.voice).forEach((x) => { voiceUrls[x.slot] = voiceUrls['_' + x.slot]; });
       hist = [E.start]; cur = 0;
     }
-    function restart() { reset(); store.del(KEY); play(E.start); }
+    function restart() {
+      if (scene) {
+        $('.ep-end').hidden = true;
+        reached = 0;
+        resume();
+        scene.restart();
+        wrap.focus({ preventScroll: true });
+        return;
+      }
+      reset(); store.del(KEY); play(E.start);
+    }
     function setPaused(on) {
       wrap.classList.toggle('paused', on);
       const b = $('.ep-btns [data-a=toggle]'); b.innerHTML = on ? ICON.play : ICON.pause;
@@ -793,6 +803,8 @@
     // ---------- Подготовка: временные ссылки на все ролики серии и запасные обращения ----------
     if (id === 'ep19') {
       scene = E.mount({root,wrap,stage,$,sb,fmt,store,KEY,poke,pause,askQ,
+        finishScene(name){ S.name = name; finish(); },
+        applyVol,
         listenLab(words,pick){
           let done=false;
           const stop=()=>{done=true;rec?.abort();cancelAsk=null;};
