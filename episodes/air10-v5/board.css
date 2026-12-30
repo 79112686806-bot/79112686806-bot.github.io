@@ -105,3 +105,5 @@ main:fullscreen{background:#f6ecd7}
 body:has(#cover:not([hidden])) #stage:after{content:"";position:absolute;inset:0;background:center/cover url(/assets/episodes/ep19-cover.webp)}
 body:has(#cover:not([hidden])) :is(#caption,#tools){display:none}
 @media(max-width:500px){.track{font-size:.82em}}
+
+#tools,#progress{display:none!important}

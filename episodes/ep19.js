@@ -1,5 +1,7 @@
 Episode.define('ep19', {
-  mount(root, sb, answer) {
+  title: Episode.titles.ep19,
+  endText: '',
+  mount({root,wrap,stage,$,sb,fmt,store,KEY,poke,pause,askQ,asking,answer,listenLab}) {
     const files = [
   "greetings/_.wav",
   "greetings/adam.wav",
@@ -291,7 +293,31 @@ Episode.define('ep19', {
     frame.style.cssText = 'display:block;width:100%;height:600px;border:0';
     frame.allowFullscreen = true;
     frame.allow = 'autoplay; fullscreen';
-    let gone = false;
+    let gone = false, api, lastMarks='';
+    const saved=()=>{
+      const data=store.get(KEY);
+      return data?.version===1 && Date.now()-data.ts<60*864e5 ? data : null;
+    };
+    const start=$('[data-a=start]');
+    frame.style.position='absolute';
+    frame.style.inset='0';
+    frame.style.visibility='hidden';
+    frame.style.height='100%';
+    function ready(controller){
+      api=controller;
+      if(wrap.classList.contains('started')){frame.style.visibility='visible';api.begin(null);return;}
+      const data=saved();
+      start.textContent=data?'▶ Продолжить с '+fmt(data.at):'▶ Начать';
+      $('[data-a=fresh]').hidden=!data;
+      start.disabled=false;
+    }
+    async function question(q,labels,words){
+      asking(true);
+      const result=await askQ({kind:'choice',q,opts:labels.map((label,j)=>[j,label,[label.toLowerCase(),...words[j]]])});
+      asking(false);
+      wrap.focus({preventScroll:true});
+      return result;
+    }
     async function pupil() {
       try {
         const { data } = await sb.auth.getUser();
@@ -310,18 +336,56 @@ Episode.define('ep19', {
       const urls = Object.fromEntries(files.map((f,i) => [f, new URL(data[i].signedUrl, location.href).href]));
       const response = await fetch(urls['lines.json']);
       if (!response.ok) throw Error('lines');
-      frame.lesson = { urls, lines: await response.json(), name: await name, answer };
+      frame.lesson = { urls, lines: await response.json(), name: await name, answer, ready, question, pause,
+        listenLab,
+        layout(bottom,lab){
+          $('.ep-ctrl').style.bottom=lab?'0':bottom+'px';
+          stage.style.paddingBottom=lab?'64px':'0';
+        },
+        restart(){if(!gone){frame.style.visibility='hidden';frame.contentWindow.location.reload();}},
+        save(data){ if(!gone) data ? store.set(KEY,{...data,version:1,ts:Date.now()}) : store.del(KEY); },
+        move(){if(wrap.classList.contains('started'))poke();},
+        key(e){const ev=new KeyboardEvent('keydown',{code:e.code,bubbles:true,cancelable:true});if(!wrap.dispatchEvent(ev))e.preventDefault();},
+        tap(e,type){
+          wrap.focus({preventScroll:true});
+          const x=frame.getBoundingClientRect().left+e.clientX;
+          stage.dispatchEvent(new PointerEvent('pointerdown',{pointerType:type,bubbles:true}));
+          stage.dispatchEvent(new MouseEvent(e.type,{clientX:x,bubbles:true}));
+        } };
       if (gone) return;
       frame.src = '/episodes/air10-v5/index.html';
-      root.replaceChildren(frame);
+      stage.prepend(frame);
     }
     open().catch(() => {
       if (!gone) root.textContent = 'Не удалось открыть серию. Проверьте доступ к уроку и обновите страницу.';
     });
     return {
-      pause() { frame.contentWindow?.holdLesson?.(true); },
-      resume() { frame.contentWindow?.holdLesson?.(false); },
-      destroy() { gone = true; frame.remove(); }
+      saved,
+      begin(data){
+        if(!data)store.del(KEY);
+        frame.style.cssText='display:block;width:100%;border:0';
+        stage.style.aspectRatio='auto';
+        stage.style.overflow='auto';
+        stage.style.maxHeight='100dvh';
+        api.begin(data);
+      },
+      pause:on=>api?.pause(on),
+      volume:(v,m)=>api?.volume(v,m),
+      save:()=>api?.save(),
+      time:()=>api?.time()||0,
+      total:()=>api?.total()||1,
+      limit:()=>api?.limit()||0,
+      locked:()=>!api||api.locked(),
+      seek:t=>api.seek(t),
+      mark(el){
+        const key=api.marks().join(',');
+        if(key===lastMarks)return;
+        lastMarks=key;
+        el.replaceChildren(...api.marks().map(x=>{
+          const mark=document.createElement('i');mark.style.left=x+'%';return mark;
+        }));
+      },
+      destroy(){gone=true; frame.remove();}
     };
   }
 });

@@ -211,11 +211,11 @@
     return { pause: () => real && real.pause(), resume: () => real && real.resume(), destroy: () => { gone = true; if (real) real.destroy(); } };
   }
   function mountNow(root, { id, sb, onMeet, onAnswer }) {
-    if (id === 'ep19') return EPISODES.ep19.mount(root, sb, onAnswer);
+    let scene = null;
     const E = EPISODES[id];
     const blank = () => ({ name: '', problem: '', react: '', ideas: [], idea: '', fb: '', good: '', fix: '', checks: [], said: '', back: '' });
     const S = blank();
-    const G = E.graph(S, E);
+    const G = id === 'ep19' ? {} : E.graph(S, E);
     const KEY = 'ep-progress:' + id;
     const wrap = document.createElement('div'); wrap.className = 'ep-player'; wrap.tabIndex = -1;
     const cbtn = (a, label, icon) => `<button type="button" data-a="${a}" title="${label}" aria-label="${label}">${icon}</button>`;
@@ -335,6 +335,7 @@
 
     // ---------- Громкость ----------
     function applyVol() {
+      if (scene) scene.volume(vol,muted);
       for (const k in vids) if (!k.endsWith('-wait')) { vids[k].volume = vol; vids[k].muted = muted; }
       voiceEl.volume = vol; voiceEl.muted = muted; greetEl.volume = vol; greetEl.muted = muted;
       const off = muted || vol === 0, b = $('[data-a=mute]');
@@ -430,13 +431,18 @@
     }
     const before = (i) => { let s = 0; for (let k = 0; k < i; k++) s += dur(hist[k]); return s; };
     function pos() {
+      if (scene) return scene.time();
       if (!hist.length) return 0;
       const n = curNode();
       return before(cur) + (waiting || !$('.ep-end').hidden ? dur(n) : Math.min(dur(n), vids[n] ? vids[n].currentTime : 0));
     }
-    function total() { return Math.max(1, path().reduce((s, n) => s + dur(n), 0)); }
+    function total() {
+      if (scene) return Math.max(1, scene.total());
+      return Math.max(1, path().reduce((s, n) => s + dur(n), 0));
+    }
     // докуда можно перемотать: конец ближайшего ролика с вопросом, на который ещё не ответили
     function limit() {
+      if (scene) return scene.limit();
       let s = before(hist.length), n = hist[hist.length - 1], guard = 0;
       if (!n || G[n].ask) return s;
       while ((n = G[n].next()) && guard++ < 40) { s += dur(n); if (G[n].ask) break; }
@@ -449,6 +455,12 @@
       play(hist[i], Math.max(0, Math.min(dur(hist[i]) - 0.05, off)));
     }
     function seekTo(t) {
+      if (scene) {
+        if (scene.locked()) return;
+        cancelAsk?.(); waiting = false;
+        scene.seek(Math.max(0, Math.min(t, limit())));
+        poke(); return;
+      }
       t = Math.max(0, Math.min(t, limit()));
       let s = 0;
       for (let i = 0; i < hist.length; i++) {
@@ -462,7 +474,7 @@
       jump(hist.length - 1, dur(hist[hist.length - 1]));
     }
     function skip(d) {
-      if (!started || !hist.length) return;
+      if (!started || (!scene && !hist.length)) return;
       const p = pos();
       if (d > 0 && p >= limit() - 0.3) return;   // впереди вопрос без ответа
       seekTo(p + d);
@@ -475,6 +487,7 @@
       $('.ep-time').textContent = fmt(p) + ' / ' + fmt(T);
       prog.setAttribute('aria-valuemax', Math.round(T)); prog.setAttribute('aria-valuenow', Math.round(p)); prog.setAttribute('aria-valuetext', fmt(p) + ' из ' + fmt(T));
       // отметки вопросов на полосе
+      if (scene) { scene.mark(marksEl); return; }
       const pa = path(), key = pa.join() + T.toFixed(1);
       if (key !== marksKey) {
         marksKey = key; let s = 0; marksEl.innerHTML = '';
@@ -487,6 +500,10 @@
       if (drag == null) reached = Math.max(reached, pos());
       paint();
       wrap.classList.toggle('asking', waiting);
+      if (scene) {
+        if (Date.now() - saveT > 3000) { saveT = Date.now(); saveProgress(); }
+        return;
+      }
       const v = onScreen, n = curNode();
       // обращение по имени; если имя длиннее места в ролике — кадр ждёт, пока оно прозвучит
       // запуск чуть заранее по таймеру — тики раз в 150 мс, иначе начало записи срезалось бы
@@ -672,11 +689,13 @@
 
     // ---------- Место просмотра: запоминается на устройстве, при следующем открытии — «Продолжить» ----------
     function saveProgress() {
+      if (scene) return scene.save();
       if (!started || !hist.length || !$('.ep-end').hidden) return;
       const n = curNode();
       store.set(KEY, { hist, cur, t: waiting ? dur(n) : (vids[n] ? vids[n].currentTime : 0), reached, S: { ...S }, run, ts: Date.now() });
     }
     function savedProgress() {
+      if (scene) return scene.saved();
       const p = store.get(KEY);
       if (!p || !Array.isArray(p.hist) || !p.hist.length || !p.hist.every((n) => G[n]) || Date.now() - p.ts > 60 * 864e5) return null;
       p.cur = Math.min(p.cur | 0, p.hist.length - 1);
@@ -705,14 +724,14 @@
       big.innerHTML = on ? ICON.play : ICON.pause; big.setAttribute('aria-label', on ? 'Смотреть' : 'Пауза');
     }
     function pause() {
-      if (paused) return; paused = true; pausedAt = Date.now(); setPaused(true); spin(false);
+      if (paused) return; paused = true; pausedAt = Date.now(); setPaused(true); scene?.pause(true); spin(false);
       if (onScreen && !onScreen.paused) onScreen.pause();
       voiceEl.pause(); greetEl.pause();
       try { rec && rec.abort(); } catch (e) {}
       saveProgress();
     }
     function resume() {
-      if (!paused) return; paused = false; pausedTotal += Date.now() - pausedAt; setPaused(false);
+      if (!paused) return; paused = false; pausedTotal += Date.now() - pausedAt; setPaused(false); scene?.pause(false);
       if (onScreen && $('.ep-end').hidden && !hold) playOrTap(onScreen);
       if (voiceOn && !voiceEl.ended && voiceEl.currentTime > 0) voiceEl.play().catch(() => {});
       if (greetOn && !greetEl.ended && greetEl.currentTime > 0) greetEl.play().catch(() => {});
@@ -727,6 +746,7 @@
       // спросить разрешение на микрофон сразу, чтобы окно браузера не появилось посреди вопроса
       if (micOk && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({ audio: true }).then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => { micOk = false; });
       applyVol(); setPaused(false); wrap.focus({ preventScroll: true });
+      if (scene) { scene.begin(saved); poke(); return; }
       reset();
       if (!saved && knownName && !S.name) { S.name = knownName; slot.name.textContent = S.name; loadNameVoice(); }
       if (!saved) { store.del(KEY); play(E.start); return; }
@@ -771,7 +791,26 @@
     });
 
     // ---------- Подготовка: временные ссылки на все ролики серии и запасные обращения ----------
-    (async () => {
+    if (id === 'ep19') {
+      scene = E.mount({root,wrap,stage,$,sb,fmt,store,KEY,poke,pause,askQ,
+        listenLab(words,pick){
+          let done=false;
+          const stop=()=>{done=true;rec?.abort();cancelAsk=null;};
+          cancelAsk=stop;
+          loopListen(()=>done,{onFinal(txt){
+            const j=words.findIndex(list=>has(norm(txt),...list));
+            if(!done && j>=0)pick(j,txt);
+          }});
+          return stop;
+        },
+        asking(on){waiting=on;wrap.classList.toggle('asking',on);},
+        answer(r){
+          Promise.resolve(onAnswer?.(r)).then(x=>{
+            if(x?.deltas && window.Hero && !dead) Hero.pop(stage,x.deltas);
+          }).catch(()=>{});
+        }
+      });
+    } else (async () => {
       const names = Object.keys(G).flatMap((n) => (G[n].ask ? [n, n + '-wait'] : [n]));
       const fallbacks = Object.values(E.voice).map((x) => `${E.names || id}/names/_-${x.slot}.mp3`);
       // имя ребёнка из прошлой серии (nameFrom) — чтобы герои обращались к нему по имени
@@ -800,7 +839,7 @@
     return {
       pause, resume,
       destroy() {
-        saveProgress(); dead = true; clearInterval(ticker); clearTimeout(uiT); pause(); exitFs();
+        saveProgress(); dead = true; clearInterval(ticker); clearTimeout(uiT); clearTimeout(tapT); pause(); cancelAsk?.(); scene?.destroy(); exitFs();
         document.removeEventListener('fullscreenchange', onFs); document.removeEventListener('webkitfullscreenchange', onFs);
         voiceEl.removeAttribute('src'); Object.values(vids).forEach((v) => { v.removeAttribute('src'); v.load(); }); root.replaceChildren();
       },
