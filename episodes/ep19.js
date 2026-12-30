@@ -290,7 +290,7 @@ Episode.define('ep19', {
 ];
     const frame = document.createElement('iframe');
     frame.title = Episode.titles.ep19;
-    frame.style.cssText = 'display:block;width:100%;height:600px;border:0';
+    frame.style.cssText = 'display:block;width:100%;height:100%;border:0';
     frame.allowFullscreen = true;
     frame.allow = 'autoplay; fullscreen';
     let gone = false, api, lastMarks='';
@@ -302,7 +302,7 @@ Episode.define('ep19', {
     frame.style.position='absolute';
     frame.style.inset='0';
     frame.style.visibility='hidden';
-    frame.style.height='100%';
+    frame.setAttribute('scrolling','no');
     function ready(controller){
       api=controller;
       if(wrap.classList.contains('started')){frame.style.visibility='visible';api.begin(null);return;}
@@ -338,9 +338,15 @@ Episode.define('ep19', {
       if (!response.ok) throw Error('lines');
       frame.lesson = { urls, lines: await response.json(), name: await name, answer, ready, question, pause,
         listenLab,
-        layout(bottom,lab){
-          $('.ep-ctrl').style.bottom=lab?'0':bottom+'px';
-          stage.style.paddingBottom=lab?'64px':'0';
+        layout(height){
+          // Только мобильные задания и открытый дневник требуют места сверх кадра.
+          const full=!!document.fullscreenElement||wrap.classList.contains('ep-max');
+          const scale=height&&full?Math.min(1,(innerHeight-62)/height):1;
+          stage.style.height=height?Math.ceil(height*scale+62)+'px':'';
+          stage.style.aspectRatio=height?'auto':'';
+          frame.style.height=height?height+'px':'100%';
+          frame.style.transformOrigin='top center';
+          frame.style.transform=scale<1?'scale('+scale+')':'';
         },
         restart(){if(!gone){frame.style.visibility='hidden';frame.contentWindow.location.reload();}},
         save(data){ if(!gone) data ? store.set(KEY,{...data,version:1,ts:Date.now()}) : store.del(KEY); },
@@ -363,10 +369,7 @@ Episode.define('ep19', {
       saved,
       begin(data){
         if(!data)store.del(KEY);
-        frame.style.cssText='display:block;width:100%;border:0';
-        stage.style.aspectRatio='auto';
-        stage.style.overflow='auto';
-        stage.style.maxHeight='100dvh';
+        frame.style.visibility='visible';
         api.begin(data);
       },
       pause:on=>api?.pause(on),

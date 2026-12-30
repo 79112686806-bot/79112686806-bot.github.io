@@ -107,3 +107,10 @@ body:has(#cover:not([hidden])) :is(#caption,#tools){display:none}
 @media(max-width:500px){.track{font-size:.82em}}
 
 #tools,#progress{display:none!important}
+/* Размер кадра задаёт внешний плеер. */
+html,body{width:100%;max-width:none;margin:0;overflow:clip}
+#box{display:flow-root}
+#caption,#experiment{display:none!important}
+#stage{border-radius:0;box-shadow:none}
+#stage #planHint{font-size:.68em;line-height:1.05}
+#planHint{margin:0;text-align:center;color:var(--ink)}

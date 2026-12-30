@@ -3,11 +3,12 @@ const $=id=>document.getElementById(id),L=window.lines,voice=new Audio(),S=windo
 const lesson=frameElement.lesson
 for(const id of ['intro','review'])$(id).src=lesson.urls[id+'.mp4']
 function resize(){
- const h=document.body.offsetHeight
- frameElement.style.height=h+'px'
- lesson.layout(h-$('stage').offsetHeight,part==='lab'||ended)
+ const h=$('box').getBoundingClientRect().height
+ const extra=h>innerWidth*9/16+1 || $('stage').offsetHeight===0
+ lesson.layout(extra?Math.ceil(h):0)
 }
-new ResizeObserver(resize).observe(document.body)
+new ResizeObserver(resize).observe($('box'))
+window.addEventListener('resize',resize)
 const test=false,names=['у крыла','на средней метке','у носа']
 const TR={ а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' }
 let pupil='',greeting=''
@@ -139,7 +140,11 @@ function lab(){
  if(!$('back').disabled)$('back').click()
  phase('Лётные испытания');$('pause').disabled=true
  const r=attempts.at(-1),missing=r?names.filter((_,s)=>!attempts.some(x=>x.a===r.a&&x.slot===s)):[]
- $('say').textContent=r&&missing.length?'Дима. Оставь угол '+r.a+'°. Попробуй груз '+missing.join(' или ')+'.':'Дима. Перетащи красный груз, выбери угол и нажми «Запустить».'
+ const hint=$('planHint')||document.createElement('p')
+ hint.id='planHint'
+ hint.textContent=r&&missing.length?'Угол '+r.a+'° · груз '+missing.join(' или '):''
+ hint.hidden=!hint.textContent
+ $('settings').append(hint)
  $('next').hidden=true
 }
 window.addEventListener('setup',()=>{if(!S.view&&!clip&&!flying&&$('cover').hidden){board('ready');$('next').hidden=true}})
