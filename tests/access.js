@@ -2,7 +2,10 @@
 (() => {
   let seq = 0, player
   const heading = '<div class="eyebrow">Тесты · 9–14 лет</div><h2>Остров изобретателей</h2>'
-  const intro = '<p>Зажги маяк за 13 испытаний. Исследуй пять мастерских и получи рекомендацию по выбору курса для родителей.</p>'
+  const intro='<p>После шторма погас маяк. Чтобы корабль нашёл дорогу домой, школьнику предстоит доставить батарею, расшифровать сигнал и собрать фонарь.</p><p>В пяти мастерских ребёнок пройдёт 13 испытаний с 3D-моделями и отметит, что ему понравилось. В конце родители получат рекомендацию по выбору курса. Итоги можно сохранить в PDF.</p>'
+  function explain(user){
+    return action('Оплатить 500 ₽',()=>checkout(user),intro+'<p><b>Разовая покупка.</b> Повторные прохождения без доплаты.</p>')
+  }
   function action(label,fn,html=''){
     show(heading+html+'<button id="testAction" class="btn primary">'+label+'</button>')
     const b=document.getElementById('testAction')
@@ -66,20 +69,20 @@
       account.firstChild.textContent='Войдите или создайте аккаунт, чтобы проверить доступ и перейти к оплате.'
       accept.closest('label').remove()
       buy.textContent='Войти или зарегистрироваться'
-      buy.onclick=()=>{afterLogin=()=>open();showLogin()}
+      buy.onclick=()=>{afterLogin=()=>open('status',null,true);showLogin()}
     }
     document.getElementById(page.id)?.remove()
     source.after(page)
     showPage('testPayment',false)
   }
-  async function open(mode='status',buyerId){
+  async function open(mode='status',buyerId,fromLogin=false){
     const id=++seq
     show(heading+'<p>Проверяем доступ…</p>')
     const live=()=>id===seq&&document.getElementById('modal').classList.contains('open')&&modalContent.innerHTML.includes('Проверяем доступ')
     try{
       const {data:{session}}=await sb.auth.getSession()
       if(!live())return
-      if(!session)return checkout(null)
+      if(!session)return explain(null)
       if(mode==='buy'&&buyerId!==session.user.id)return open()
       const {data,error}=await sb.functions.invoke('beacon-access',{body:{action:mode,offer:mode==='buy'}})
       if(!live())return
@@ -99,6 +102,7 @@
         return
       }
       if(data.state!=='new')throw Error()
+      if(mode==='status'&&!fromLogin)return explain(session.user)
       checkout(session.user)
     }catch{if(live())action('Проверить ещё раз',()=>open(),'<p>Не удалось проверить покупку. Если деньги списаны, не платите повторно. Проверьте доступ позже или обратитесь в поддержку.</p>')}
   }

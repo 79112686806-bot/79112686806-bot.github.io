@@ -64,6 +64,47 @@ button.link{border:0;background:none;color:var(--accent);padding:0;text-decorati
   main{padding:14px}
 }
 .tstats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.tstats span{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px;color:var(--muted);background:var(--card)}.tstats b{color:var(--text);font-size:15px;margin-right:3px}
+@font-face{font-family:Club;src:url('/tests/CormorantGaramond-700.woff2');font-weight:700;font-display:swap}
+:root{--bg:#f7f3eb;--ink:#392415;--line:#dfd3bf;--muted:#735f4a;--card:#fffdf9;--accent:#9a3a1b}
+header{background:#392419;color:#fff4da}
+header b{font:700 23px/1.1 Club,Georgia,serif}
+header .link,header .me{color:#fff3dd;overflow-wrap:anywhere}
+header #toSite{margin-left:auto!important}
+aside{background:#f1e6d3 url('/tests/paper-grain.webp');padding:15px 12px}
+aside strong{display:block;color:#795336;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:17px 10px 7px}
+aside a.on{background:var(--accent);color:white}
+main{width:100%;margin:auto;max-width:1120px;align-self:start;margin-top:0;overflow-wrap:anywhere}
+main h1{font:700 36px/1.15 Club,Georgia,serif}
+.heading{justify-content:space-between}
+.heading h2,.heading h1{margin:0}
+.card{padding:20px;box-shadow:0 3px 8px #50271109}
+.dayStats,.workDay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.dayStats button{background:#f0e2c9;text-align:left;color:var(--ink);font-size:14px;padding:13px 18px}
+.dayStats b{font:700 38px/1.2 Club,Georgia,serif;color:var(--accent);display:block}
+.workDay{grid-template-columns:1.15fr 1fr}
+.task,.agenda{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;border:none;border-top:1px dashed #ceb99b;padding:12px 0;margin-top:10px;background:none;border-radius:0;color:var(--ink)}
+.task span,.agenda b,.meet{color:var(--accent);font-size:14px}
+.meet{margin-top:5px}
+.task:hover,.dayStats button:hover{background:#faebd1}
+.tools{margin-top:16px}
+#studentBox{scroll-margin-top:85px}
+#epBox{margin-top:14px}
+#app :is(input,textarea,select,button){min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:820px){
+header{position:static;gap:8px;padding:12px}
+header .me{display:none}
+header b{font-size:18px;max-width:48%}
+aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;gap:4px}
+aside strong{display:none}
+aside a{justify-content:center;text-align:center;padding:7px 3px;white-space:normal;font-size:13px}
+.dayStats,.workDay{gap:8px;margin:12px 0}
+.dayStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dayStats button{padding:10px;font-size:13px}
+.workDay{display:block}
+main h1{font-size:30px}
+#studentBox{scroll-margin-top:0}
+.card{padding:14px}
+}
 </style>
 </head>
 <body>
@@ -82,11 +123,15 @@ button.link{border:0;background:none;color:var(--accent);padding:0;text-decorati
 </main>
 
 <div class="layout" id="shell" hidden>
-  <aside>
-    <a data-page="students" class="on"><span class="ic">👦</span>Ученики</a>
-    <a data-page="chat"><span class="ic">💬</span>Чат</a>
-    <a data-page="series"><span class="ic">🎬</span>Серии</a>
-    <a data-page="calls"><span class="ic">📞</span>Встречи</a>
+  <aside aria-label="Кабинет репетитора">
+    <strong>Рабочий день</strong>
+    <a data-page="today">Обзор</a>
+    <a data-page="calls">Расписание</a>
+    <a data-page="chat">Сообщения</a>
+    <strong>Обучение</strong>
+    <a data-page="students">Ученики</a>
+    <a data-page="reviews">На проверке</a>
+    <a data-page="series">Ответы в сериях</a>
   </aside>
   <main><div id="app"></div></main>
 </div>
@@ -117,9 +162,12 @@ async function start(session){
   if(!prof||(prof.role!=='tutor'&&prof.role!=='admin')){$('#boot').textContent='У этого аккаунта нет доступа к кабинету репетитора. Попросите администратора клуба открыть его.';return}
   $('#loginMain').hidden=true;$('#shell').hidden=false;$('#me').hidden=false;$('#out').hidden=false;$('#toSite').hidden=false;
   $('#me').textContent=session.user.email;
-  document.querySelectorAll('aside a').forEach(a=>a.onclick=()=>go(a.dataset.page));
-  await loadStudents();
-  await go('students');
+  document.querySelectorAll('aside a').forEach(a=>{
+    a.href='#'+a.dataset.page
+    a.onclick=e=>{if(location.hash===a.hash){e.preventDefault();go(a.dataset.page)}}
+  })
+  window.addEventListener('hashchange',routeTutor)
+  await loadStudents();routeTutor()
 }
 $('#login').addEventListener('submit',async(e)=>{
   e.preventDefault();
@@ -137,13 +185,66 @@ async function loadStudents(){
 }
 function nameOf(id){const s=studentsCache.find(x=>x.student_id===id);return (s&&s.name)||'Ученик';}
 
-async function go(p){
+let activeStudent=null
+function routeTutor(){
+ const hash=location.hash.slice(1)
+ go([...document.querySelectorAll('aside a')].some(a=>a.dataset.page===hash)?hash:'today')
+}
+async function jumpStudent(id,check=false){
+ await go('students')
+ if(page==='students'&&$('#studentBox'))await openStudent(id,check)
+}
+async function jumpChat(id,lid,title){
+ await go('chat')
+ if(page==='chat'&&$('#chatBox'))openThread(id,lid,title)
+}
+function meetingLink(url){
+ try{const u=new URL(url)
+ if(u.protocol==='https:'||u.protocol==='http:')return '<a class="meet" target="_blank" rel="noopener noreferrer" href="'+esc(u.href)+'">Подключиться ↗</a>'
+ }catch{}
+ return '<span class="muted small">Нет ссылки</span>'
+}
+async function overview(p){
+ const review=p==='reviews'
+ $('#app').innerHTML='<div class="row heading"><h1>'+(review?'Работы на проверке':'Обзор дня')+'</h1><button id="refreshDay">Обновить</button></div><div id="day">Загружаем…</div>'
+ const day=$('#day')
+ $('#refreshDay').onclick=()=>go(p)
+ const [err,calls,threads]=await Promise.all([loadStudents(),review?null:sb.rpc('tutor_calls'),review?null:sb.rpc('tutor_threads')])
+ if(!day.isConnected)return
+ if(err){day.textContent='Не удалось загрузить учеников. Попробуйте обновить страницу.';return}
+ const pending=studentsCache.filter(s=>+s.submitted>0).sort((a,b)=>b.submitted-a.submitted)
+ const work=pending.map(s=>`<button class="task" data-review="${esc(s.student_id)}"><b>${esc(s.name||s.email)}</b><span>Проверить · ${Number(s.submitted)} →</span></button>`).join('')||'<p class="muted">Все сданные работы проверены.</p>'
+ if(review)day.innerHTML='<section class="card">'+work+'</section>'
+ else{
+ const now=new Date()
+ const meetings=(calls.data||[]).filter(c=>c.starts_at&&new Date(c.starts_at)>=new Date(now.getFullYear(),now.getMonth(),now.getDate())).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at))
+ const unread=(threads.data||[]).filter(t=>+t.unread>0)
+ const stat=(tab,n,label)=>`<button data-jump="${tab}"><b>${n}</b>${label}</button>`
+ const group=(title,tab,content)=>`<section class="card"><div class="row heading"><h2>${title}</h2><button class="link" data-jump="${tab}">Все →</button></div>${content}</section>`
+ day.innerHTML=`<div class="muted">${now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</div>
+ <div class="dayStats">${stat('students',studentsCache.length,'Ученики')}${stat('reviews',pending.reduce((n,x)=>n+Number(x.submitted),0),'На проверке')}${stat('chat',threads.error?'—':unread.reduce((n,t)=>n+Number(t.unread),0),'Непрочитанные')}${stat('calls',calls.error?'—':meetings.filter(c=>new Date(c.starts_at).toDateString()===now.toDateString()).length,'Встречи сегодня')}</div>
+ ${!studentsCache.length?'<p>Начните с добавления ученика по почте его аккаунта.</p><button class="primary" data-jump="students">Добавить ученика</button>':''}
+ <div class="workDay"><div>${group('Работы на проверке','reviews',work)}
+ ${group('Новые сообщения','chat',threads.error?'Не удалось получить сообщения.':unread.map((t,i)=>`<button class="task" data-thread="${i}"><b>${esc(nameOf(t.student_id))} · ${Number(t.unread)}</b><span>${esc(t.lesson_title)}</span></button>`).join('')||'<p class="muted">Нет непрочитанных сообщений.</p>')}</div>
+ <div>${group('Сегодня и дальше','calls',calls.error?'Не удалось получить встречи.':meetings.slice(0,6).map(c=>`<div class="agenda"><b>${esc(fmt(c.starts_at))}</b><button class="link" data-profile="${esc(c.student_id)}">${esc(nameOf(c.student_id))}</button><div>${esc(c.lesson_title)}</div>${meetingLink(c.url)}</div>`).join('')||'<p class="muted">Ближайших встреч нет. Назначить встречу можно в теме ученика.</p>')}</div></div>`
+ day.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>go(b.dataset.jump))
+ day.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>jumpStudent(b.dataset.profile))
+ day.querySelectorAll('[data-thread]').forEach(b=>b.onclick=()=>{const t=unread[b.dataset.thread];jumpChat(t.student_id,t.lesson_id,t.lesson_title)})
+ }
+ day.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>jumpStudent(b.dataset.review,true))
+}
+
+async function go(p,student=null){
   page=p;
+  scrollTo(0,0)
+  if(location.hash!=='#'+p)history.pushState(null,'','#'+p)
+  activeStudent=null;
   document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.page===p));
   if(chatInst){try{chatInst.destroy()}catch(e){};chatInst=null}
+  if(p==='today'||p==='reviews')return overview(p);
   if(p==='students')return showStudents();
   if(p==='chat')return showChat();
-  if(p==='series')return showSeries();
+  if(p==='series')return showSeries(student);
   if(p==='calls')return showCalls();
 }
 
@@ -151,7 +252,7 @@ async function go(p){
 async function showStudents(){
   const app=$('#app');
   app.innerHTML='<h1>Мои ученики</h1><p class="muted small">Добавляйте ученика по почте, на которую он регистрировался на сайте. Дальше видно его темы, исследования и работы.</p><div class="tstats" id="tutorStats"></div><div class="card"><div class="row"><input id="studentSearch" placeholder="Найти по имени или почте" style="flex:1;min-width:180px"><input id="addEmail" type="email" placeholder="Почта нового ученика" style="flex:1;min-width:180px"><button class="primary" type="button" id="addBtn">Добавить</button></div><p class="msg" id="addMsg"></p></div><div class="students" id="students"></div><div id="studentBox"></div>';
-  const err=await loadStudents();
+  const err=await loadStudents();if(page!=='students')return;
   if(err){$('#students').innerHTML='<p class="msg">Ошибка: '+esc(err.message)+'</p>';return}
   renderStudentList();
   $('#addBtn').onclick=async()=>{
@@ -165,6 +266,7 @@ async function showStudents(){
   };
 }
 function renderStudentList(){
+  if(!$('#students'))return
   const q=($('#studentSearch')?.value||'').trim().toLowerCase();
   const list=q?studentsCache.filter(s=>[s.name,s.email].filter(Boolean).join(' ').toLowerCase().includes(q)):studentsCache;
   if($('#tutorStats')){const sub=studentsCache.reduce((n,s)=>n+(s.submitted||0),0);const appr=studentsCache.reduce((n,s)=>n+(s.approved||0),0);$('#tutorStats').innerHTML=`<span><b>${studentsCache.length}</b> учеников</span><span><b>${sub}</b> на проверке</span><span><b>${appr}</b> подтверждено</span>`}
@@ -174,13 +276,16 @@ function renderStudentList(){
   $('#students').querySelectorAll('.student').forEach(b=>b.onclick=()=>openStudent(b.dataset.id));
   const sInput=$('#studentSearch'); if(sInput&&!sInput.dataset.b){sInput.dataset.b='1';sInput.addEventListener('input',renderStudentList)}
 }
-async function openStudent(id){
+async function openStudent(id,check=false){
+  if(!$('#studentBox'))return
+  activeStudent=id
   document.querySelectorAll('.student').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
   $('#studentBox').innerHTML='<p class="muted">Загружаем темы…</p>';
   const[{data:info,error:e1},{data:rows,error:e2}]=await Promise.all([
     sb.rpc('tutor_student_info',{p_student:id}),
     sb.rpc('tutor_lessons',{p_student:id}),
   ]);
+  if(activeStudent!==id||!$('#studentBox'))return;
   if(e1||e2){$('#studentBox').innerHTML='<p class="msg">Ошибка: '+esc((e1||e2).message)+'</p>';return}
   const p=info&&info[0]?info[0]:{};
   const byCourse=new Map();
@@ -190,7 +295,7 @@ async function openStudent(id){
     if(!c.mods.has(r.module_title))c.mods.set(r.module_title,[]);
     c.mods.get(r.module_title).push(r);
   });
-  let html=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(p.name||p.email)}</h2><span class="small muted">${esc(p.email||'')}${p.contact?' · '+esc(p.contact):''}</span></div><button type="button" class="link" id="rm">Убрать из моих учеников</button></div></div>`;
+  let html=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(p.name||p.email)}</h2><span class="small muted">${esc(p.email||'')}${p.contact?' · '+esc(p.contact):''}</span></div><button type="button" class="link" id="rm">Убрать из моих учеников</button></div><div class="row tools"><button id="toList">↑ К списку</button><button id="seriesFor">Ответы в сериях</button><label><input id="pendingOnly" type="checkbox"> Только на проверке</label></div></div>`;
   if(!byCourse.size)html+='<p class="muted">У ученика пока нет курсов.</p>';
   for(const [,c] of byCourse){
     html+=`<div class="course"><h2>${esc(c.title)}</h2>`;
@@ -203,7 +308,8 @@ async function openStudent(id){
 <div class="t"><b>${esc(l.lesson_title)}</b><span class="badge ${l.status==='approved'?'b-ok':l.status==='submitted'?'b-warn':''}">${STATUS[l.status]||''}</span>${l.research?`<span class="small muted">исследование: ${esc(l.research)}</span>`:''}</div>
 ${l.answers?`<details><summary>Ответы исследования</summary><div class="answers">${['hypothesis','method','result','conclusion'].filter(k=>l.answers[k]).map(k=>`<b>${({hypothesis:'Гипотеза',method:'Как измерял',result:'Результат',conclusion:'Вывод'})[k]}:</b> ${esc(l.answers[k])}`).join('\n')}</div></details>`:''}
 ${l.comment?`<p class="small">Комментарий ученику: ${esc(l.comment)}</p>`:''}
-${l.call_url?`<p class="small">Встреча: ${esc(fmt(l.call_at))} · <a href="${esc(l.call_url)}" target="_blank" rel="noopener">ссылка</a>${l.call_note?' · '+esc(l.call_note):''}</p>`:''}
+${l.call_url?`<p class="small">Встреча: ${esc(fmt(l.call_at))} · ${meetingLink(l.call_url)}${l.call_note?' · '+esc(l.call_note):''}</p>`:''}
+<button type="button" class="link" data-discuss>Обсудить тему</button>
 <details><summary>Проверить тему, комментарий и оценка</summary>
 <textarea rows="2" placeholder="Комментарий ученику (необязательно)" data-cm style="width:100%;margin:8px 0"></textarea>
 <div class="grade">${KEYS.map(([k,t])=>`<label>${t}<input type="number" min="-30" max="30" step="10" value="0" data-k="${k}"></label>`).join('')}</div>
@@ -220,6 +326,22 @@ ${l.call_url?`<p class="small">Встреча: ${esc(fmt(l.call_at))} · <a href
     html+='</div>';
   }
   $('#studentBox').innerHTML=html;
+  const boxStudent=$('#studentBox')
+  boxStudent.scrollIntoView()
+  $('#toList').onclick=()=>scrollTo(0,0)
+  $('#seriesFor').onclick=()=>go('series',id)
+  const pendingOnly=$('#pendingOnly')
+  pendingOnly.checked=check&&!!boxStudent.querySelector('.submitted')
+  pendingOnly.onchange=()=>{
+    boxStudent.querySelectorAll('.lesson').forEach(el=>el.hidden=pendingOnly.checked&&!el.classList.contains('submitted'))
+    boxStudent.querySelectorAll('.module,.course').forEach(el=>el.hidden=!el.querySelector('.lesson:not([hidden])'))
+  }
+  pendingOnly.disabled=!boxStudent.querySelector('.submitted')
+  pendingOnly.onchange()
+  boxStudent.querySelectorAll('[data-discuss]').forEach(btn=>btn.onclick=()=>{
+    const el=btn.closest('.lesson')
+    jumpChat(id,+el.dataset.l,el.querySelector('.t b').textContent)
+  })
   $('#rm').onclick=async()=>{
     if(!confirm('Убрать ученика из списка?'))return;
     const{error}=await sb.rpc('tutor_remove_student',{p_student:id});
@@ -236,7 +358,7 @@ ${l.call_url?`<p class="small">Встреча: ${esc(fmt(l.call_at))} · <a href
       const{error}=await sb.rpc('tutor_approve',{p_student:id,p_lesson:lid,p_comment:comment,p_deltas:deltas});
       btn.disabled=false;
       if(error){msg.textContent='Ошибка: '+error.message;return}
-      await loadStudents();renderStudentList();openStudent(id);
+      await loadStudents();renderStudentList();if(activeStudent===id)openStudent(id,pendingOnly.checked);
     };
   });
   $('#studentBox').querySelectorAll('[data-call]').forEach(btn=>{
@@ -248,7 +370,7 @@ ${l.call_url?`<p class="small">Встреча: ${esc(fmt(l.call_at))} · <a href
       const msg=box.querySelector('[data-m2]');msg.textContent='Сохраняем…';
       const{error}=await sb.rpc('tutor_call',{p_student:id,p_lesson:lid,p_url:url,p_starts_at:at?new Date(at).toISOString():null,p_note:note});
       if(error){msg.textContent='Ошибка: '+error.message;return}
-      openStudent(id);
+      if(activeStudent===id)openStudent(id);
     };
   });
 }
@@ -258,6 +380,7 @@ async function showChat(){
   const app=$('#app');
   app.innerHTML='<h1>Чат с учениками</h1><p class="muted small">Переписка по темам — та же, что видит ученик в кабинете.</p><div id="threads"><p class="muted">Загружаем…</p></div><div id="chatBox"></div>';
   const{data,error}=await sb.rpc('tutor_threads');
+  if(!$('#threads'))return
   if(error){$('#threads').innerHTML='<p class="msg">Ошибка: '+esc(error.message)+'</p><p class="small muted">Если функция не найдена — примените миграцию 20261202000055.</p>';return}
   if(!data||!data.length){$('#threads').innerHTML='<p class="muted">Переписок пока нет. Начните разговор со страницы ученика — или дождитесь его сообщения.</p>';return}
   $('#threads').innerHTML=data.map(t=>`<button type="button" class="thread" data-s="${t.student_id}" data-l="${t.lesson_id}">
@@ -265,10 +388,10 @@ async function showChat(){
 <div class="last">${t.last_deleted?'<i>сообщение удалено</i>':esc(t.last_has_files?'📎 файл':(t.last_body||''))}</div></button>`).join('');
   $('#threads').querySelectorAll('.thread').forEach(b=>b.onclick=()=>openThread(b.dataset.s,+b.dataset.l));
 }
-async function openThread(studentId,lessonId){
+async function openThread(studentId,lessonId,topic){
   if(chatInst){try{chatInst.destroy()}catch(e){};chatInst=null}
-  const idx=(await sb.rpc('tutor_threads')).data?.find(t=>t.student_id===studentId&&t.lesson_id===lessonId);
-  const title=idx?idx.lesson_title:'Тема';
+  const idx=!topic&&(await sb.rpc('tutor_threads')).data?.find(t=>t.student_id===studentId&&t.lesson_id===lessonId);
+  if(!$('#chatBox'))return;const title=topic||idx?.lesson_title||'Тема';
   $('#threads').hidden=true;
   $('#chatBox').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(nameOf(studentId))}</h2><span class="small muted">${esc(title)}</span></div><button type="button" class="link" id="backThreads">← Все переписки</button></div></div><div class="chat-wrap" id="chatMount"></div>`;
   $('#backThreads').onclick=()=>{$('#threads').hidden=false;$('#chatBox').innerHTML='';if(chatInst){try{chatInst.destroy()}catch(e){};chatInst=null}};
@@ -276,13 +399,22 @@ async function openThread(studentId,lessonId){
 }
 
 // ---------- Серии ----------
-async function showSeries(){
+async function showSeries(student){
   const app=$('#app');
   app.innerHTML='<h1>Ответы в сериях</h1><p class="muted small">Что ученики отвечали в интерактивных мультфильмах.</p><div id="epBox"><p class="muted">Загружаем…</p></div>';
-  const ids=studentsCache.map(s=>s.student_id);
+  const pick=document.createElement('select')
+  pick.setAttribute('aria-label','Ответы ученика')
+  pick.add(new Option('Все ученики',''))
+  studentsCache.forEach(s=>pick.add(new Option(s.name||s.email,s.student_id)))
+  pick.value=student||''
+  pick.onchange=()=>showSeries(pick.value)
+  const wall=$('#epBox')
+  wall.before(pick)
+  const ids=studentsCache.map(s=>s.student_id).filter(id=>!student||student===id);
   if(!ids.length){$('#epBox').innerHTML='<p class="muted">Сначала добавьте учеников.</p>';return}
   let{data,error}=await sb.from('episode_answers').select('user_id,lesson_id,episode,node,question,answer,heard,via,created_at,lessons(title)').in('user_id',ids).order('created_at',{ascending:false}).limit(300);
   if(error){const r2=await sb.from('episode_answers').select('user_id,lesson_id,episode,node,question,answer,heard,via,created_at').in('user_id',ids).order('created_at',{ascending:false}).limit(300);data=r2.data;error=r2.error}
+  if(!wall.isConnected)return
   if(error){$('#epBox').innerHTML='<p class="msg">Ошибка: '+esc(error.message)+'</p>';return}
   if(!data||!data.length){$('#epBox').innerHTML='<p class="muted">Пока никто не отвечал в сериях.</p>';return}
   $('#epBox').innerHTML=data.map(a=>`<div class="ep"><div class="small muted">${esc(nameOf(a.user_id))} · ${esc(fmt(a.created_at))}${a.lessons&&a.lessons.title?' · '+esc(a.lessons.title):''}</div><div class="q">${esc(a.question||a.node||'')}</div><div class="a">${esc(a.answer||'—')}</div><div class="small muted">${a.heard?'голосом':a.via==='voice'?'голосом':'кнопкой'}</div></div>`).join('');
@@ -291,14 +423,15 @@ async function showSeries(){
 // ---------- Встречи ----------
 async function showCalls(){
   const app=$('#app');
-  app.innerHTML='<h1>Встречи</h1><p class="muted small">Назначить встречу можно на странице ученика, в теме.</p><div id="callsBox"><p class="muted">Загружаем…</p></div>';
+  app.innerHTML='<h1>Встречи</h1><p class="muted small">Назначить встречу можно на странице ученика, в теме.</p><button class="primary" onclick="go(\'students\')">Выбрать ученика для встречи</button><div id="callsBox"><p class="muted">Загружаем…</p></div>';
   const{data,error}=await sb.rpc('tutor_calls');
+  if(!$('#callsBox'))return
   if(error){$('#callsBox').innerHTML='<p class="msg">Ошибка: '+esc(error.message)+'</p><p class="small muted">Если функция не найдена — примените миграцию 20261202000055.</p>';return}
   if(!data||!data.length){$('#callsBox').innerHTML='<p class="muted">Встреч пока нет.</p>';return}
   const now=Date.now();
   const future=data.filter(c=>c.starts_at&&new Date(c.starts_at).getTime()>=now).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
   const past=data.filter(c=>!c.starts_at||new Date(c.starts_at).getTime()<now);
-  const row=(c)=>`<div class="lesson"><div class="t"><b>${esc(nameOf(c.student_id))}</b><span class="small">${esc(c.lesson_title)}</span>${c.starts_at?`<span class="small muted">${esc(fmt(c.starts_at))}</span>`:''}</div>${c.note?`<p class="small">${esc(c.note)}</p>`:''}<p class="small"><a href="${esc(c.url)}" target="_blank" rel="noopener">Ссылка на встречу</a></p></div>`;
+  const row=(c)=>`<div class="lesson"><div class="t"><b>${esc(nameOf(c.student_id))}</b><span class="small">${esc(c.lesson_title)}</span>${c.starts_at?`<span class="small muted">${esc(fmt(c.starts_at))}</span>`:''}</div>${c.note?`<p class="small">${esc(c.note)}</p>`:''}<p class="small">${meetingLink(c.url)}</p></div>`;
   $('#callsBox').innerHTML=(future.length?`<h2>Скоро</h2>${future.map(row).join('')}`:'<p class="muted">Ближайших встреч нет.</p>')+(past.length?`<details><summary class="small">Прошедшие (${past.length})</summary>${past.map(row).join('')}</details>`:'');
 }
 
