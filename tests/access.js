@@ -10,7 +10,13 @@
     b.focus()
     return b
   }
-  function launch(html){
+  function launch(html,account){
+    window.saveBeaconReport=async report=>{
+      const {data:{session}}=await sb.auth.getSession()
+      if(!player?.open||session?.user.id!==account)throw Error()
+      const {data,error}=await sb.functions.invoke('beacon-access',{body:{action:'report',report},headers:{Authorization:'Bearer '+session.access_token}})
+      if(error||!data?.saved)throw Error()
+    }
     closeModal()
     player=document.createElement('dialog')
     player.style.cssText='width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#24160c;margin:0'
@@ -18,7 +24,7 @@
     const exit=()=>{if(confirm('Выйти из теста? Ответы не сохранятся. Итоги можно сохранить в PDF перед выходом.'))player.close()}
     player.querySelector('button').onclick=exit
     player.oncancel=e=>{e.preventDefault();exit()}
-    player.onclose=()=>{player.remove();player=null}
+    player.onclose=()=>{delete window.saveBeaconReport;player.remove();player=null}
     document.body.append(player)
     player.showModal()
     player.querySelector('iframe').srcdoc=html
@@ -35,8 +41,8 @@
       if(!live())return
       if(error||!data)throw Error()
       if(data.state==='paid'){
-        if(data.html)return launch(data.html)
-        return action('Пройти тест',()=>open('play'),intro+'<p>Доступ открыт. Проходить можно несколько раз. Сохраните результаты в PDF перед выходом.</p>')
+        if(data.html)return launch(data.html,session.user.id)
+        return action('Пройти тест',()=>open('play'),intro+'<p>Доступ открыт. Проходить можно несколько раз. После завершения администратор клуба увидит ответы дневника и итоги в вашем аккаунте. Свою копию можно сохранить в PDF.</p>')
       }
       if(data.state==='processing')return action('Проверить оплату',()=>open(),'<p>Платёж обрабатывается. Повторно платить не нужно.</p>')
       if(data.state==='pending'){
