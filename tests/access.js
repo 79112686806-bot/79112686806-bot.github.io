@@ -46,7 +46,7 @@
     find('#addonBox').remove()
     find('#productBox').remove()
     find('#deliveryBox').remove()
-    find('#planBox').innerHTML='<div class="plan-sum"><span class="plan-badge">Тест</span><b>Остров изобретателей</b><span class="plan-price">500 ₽</span><small>После оплаты тест появится в личном кабинете. Повторные прохождения без доплаты.</small></div><p class="plan-total">К оплате: <b>500 ₽</b></p>'
+    find('#planBox').innerHTML='<div class="plan-sum"><span class="plan-badge">Тест</span><b>Остров изобретателей</b><span class="plan-price">500 ₽</span><small>После оплаты тест появится в личном кабинете. Повторные прохождения без доплаты. Итоги и ответы дневника видят администратор и ваш репетитор.</small></div><p class="plan-total">К оплате: <b>500 ₽</b></p>'
     const account=find('#accountFields'),accept=find('#payConsent'),buy=find('#payBtn')
     find('#payMsg').textContent=''
     page.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
@@ -76,7 +76,7 @@
     showPage('testPayment',false)
   }
   let cabinetVersion=0
-  const notice='Ответы дневника и итоговый выбор будут доступны администратору клуба. Итоги можно сохранить в PDF.'
+  const notice='Ответы дневника и итоговый выбор будут доступны администратору клуба и вашему репетитору. Итоги можно сохранить в PDF.'
   function cabinetCard(state,account){
     const box=document.getElementById('cabTests')
     if(!box)return
