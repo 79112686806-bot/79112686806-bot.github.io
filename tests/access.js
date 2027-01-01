@@ -55,6 +55,6 @@
     }catch{if(live())action('Проверить ещё раз',()=>open(),'<p>Не удалось проверить покупку. Если деньги списаны, не платите повторно. Проверьте доступ позже или обратитесь в поддержку.</p>')}
   }
   window.openBeacon=()=>open()
-  if(new URLSearchParams(location.search).get('beacon')==='return')open()
+  if(location.hash==='#tests'||new URLSearchParams(location.search).get('beacon')==='return')open()
   if(typeof sb!=='undefined'&&sb)sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){seq++;player?.close()}})
 })()
