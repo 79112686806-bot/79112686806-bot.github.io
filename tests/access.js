@@ -21,7 +21,7 @@
     player=document.createElement('dialog')
     player.style.cssText='width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#24160c;margin:0'
     player.innerHTML='<button class="btn" style="display:block;margin:4px auto;padding:5px 16px;min-height:36px;color:#ffe8bc">← Выйти из теста</button><iframe title="Остров изобретателей" style="width:100%;height:calc(100% - 46px);display:block;border:0"></iframe>'
-    const exit=()=>{if(confirm('Выйти из теста? Ответы не сохранятся. Итоги можно сохранить в PDF перед выходом.'))player.close()}
+    const exit=()=>{if(confirm('Выйти из теста? Незавершённое прохождение будет потеряно. Итоги можно сохранить в PDF перед выходом.'))player.close()}
     player.querySelector('button').onclick=exit
     player.oncancel=e=>{e.preventDefault();exit()}
     player.onclose=()=>{delete window.saveBeaconReport;player.remove();player=null}
