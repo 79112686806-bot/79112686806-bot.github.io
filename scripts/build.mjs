@@ -285,6 +285,7 @@ async function main() {
     writeFileSync(`${OUT}/episode.js`, readFileSync(`${OUT}/episode.js`, 'utf8').replace('{/*EPV*/}', JSON.stringify(epv)));
   }
   if (existsSync('assets')) cpSync('assets', `${OUT}/assets`, { recursive: true });
+  cpSync('tests', `${OUT}/tests`, {recursive:true});
   cpSync('vendor', `${OUT}/vendor`, { recursive: true });   // supabase-js со своего сайта, без внешнего CDN
   // supabaseOrigin — настоящий адрес Supabase: по нему sb-client.js узнаёт ссылки на storage,
   // которые Supabase возвращает в ответах, и переписывает их на прокси SUPABASE_PROXY_URL.

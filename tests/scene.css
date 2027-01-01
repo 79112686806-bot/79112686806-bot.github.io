@@ -1,0 +1,13 @@
+.bench{background:linear-gradient(155deg,#ffebbe,#e4bd7d);isolation:isolate}
+#board{aspect-ratio:1.55;position:relative;cursor:grab}
+#board canvas{display:block;touch-action:none;position:absolute;inset:0}
+#board:active{cursor:grabbing}
+.tools{position:absolute;top:15px;right:13px;display:grid;gap:6px}.tools button{padding:0;width:38px;height:38px;font:700 22px pt}
+#hud{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:7px 15px;border-radius:6px;background:#392215de;color:#fff4ce;font-size:15px;pointer-events:none}
+progress{width:100%;accent-color:#287774}.code{background:#1b4453;color:#ffdc81;padding:10px;font:700 23px monospace;border-radius:6px;text-align:center}
+@media(max-width:700px){.tools button{width:30px;height:30px;font-size:17px}.tools{top:5px;right:5px}#hud{font-size:12px;padding:4px 7px}#board{aspect-ratio:1.32}.bench{border-width:3px}}
+
+.links path{stroke-dasharray:13 9;animation:power 1.4s linear infinite}.beam{animation:light 3.2s ease-in-out infinite;transform-origin:495px 145px}
+@keyframes power{to{stroke-dashoffset:-44}}
+@keyframes light{50%{transform:scaleY(.5);opacity:.85}}
+@media(prefers-reduced-motion:reduce){.links path,.beam{animation:none}}
