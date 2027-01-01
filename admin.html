@@ -132,12 +132,55 @@ label.filebtn{display:inline-block;border:1px solid var(--accent);color:var(--ac
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}
 #adminSearch{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font:inherit;font-size:13px;min-width:210px}
 @media(max-width:700px){#adminSearch{display:none}}
+@font-face{font-family:Club;src:url('/tests/CormorantGaramond-700.woff2');font-weight:700;font-display:swap}
+:root{--bg:#f7f3eb;--ink:#392415;--line:#dfd3bf;--muted:#735f4a;--card:#fffdf9}
+#top{background:#392419;color:#fff4da;padding:12px 22px;gap:14px}
+#top b{font:700 24px/1 Club,Georgia,serif}
+#top a,#top button,#top .me{color:#fff3dd}
+#top button{border-color:#ad8e71;background:transparent;font-size:14px}
+#top .me{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top #adminSearch{background:#fff7e9;color:#392415;min-width:0;width:clamp(200px,24vw,355px)}
+aside.side{background:#f1e6d3 url('/tests/paper-grain.webp');padding:15px 12px 24px;font-size:14px;scrollbar-width:thin}
+#sectionFilter{width:100%;margin-bottom:10px;padding:9px 11px;background:#fff9ed;border:1px solid #cdb596;border-radius:6px;color:var(--ink);font:inherit}
+.side summary{cursor:pointer;list-style:none;padding:10px 7px;display:flex;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700;color:#795336}
+.side summary::-webkit-details-marker{display:none}
+.side summary:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 4px auto}
+.side details[open] summary:after{transform:rotate(225deg);margin-bottom:0}
+.side details{margin-top:5px;border-top:1px solid #82412030}
+.side .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.side a{padding:7px 9px;border-radius:6px;gap:9px}
+.side a.active{background:var(--accent);color:#fff7ea}
+.side a.active .navcount{background:#ffedc8;color:var(--accent)}
+.side details[open] .groupSum,.groupSum:empty{display:none}
+.groupSum{margin-left:7px;color:var(--accent);font-size:13px}
+.authed main h1{font:700 34px/1.1 Club,Georgia,serif}
+.authed main h2{color:#51331f}
+.card,.workGroups section{box-shadow:0 3px 9px #62331108}
+.deskHead,.fastLinks{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.deskHead{justify-content:space-between;color:var(--muted)}
+.deskHead h1{color:var(--ink);margin:0}
+.deskHead span:first-letter{text-transform:uppercase}
+.workGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.workGroups section{background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.workGroups section h2{margin:0;padding:13px 15px;font-size:15px;background:#efe2ca}
+.workGroups .tile{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;border:0;border-top:1px solid #eadfce;gap:8px;padding:10px 14px;border-radius:0;min-height:53px}
+.workGroups .tile:hover{background:#f5e5ce}
+.workGroups .tile b{font-size:16px;min-width:30px;text-align:center;padding:5px;border-radius:6px;background:#f6dfc9}
+.workGroups .tile.done b{font-size:14px;line-height:1.1;background:var(--ok-soft)}
+.workGroups .tile span{margin:0;font-size:14px;color:var(--ink)}
+.fastLinks{margin:18px 0 28px;gap:8px}
+.fastLinks a{border:1px solid #ceaf91;border-radius:6px;padding:7px 12px;font-size:14px;background:#fff9ef;text-decoration:none}
+.fastLinks a:hover{background:var(--accent);color:white}
+#queueView h2[id]{scroll-margin-top:calc(var(--hh) + 12px)}
+@media(max-width:1040px){#top .me{display:none}#top a{margin-left:auto}.workGroups{gap:7px}.workGroups .tile{padding:8px}}
+@media(max-width:900px){.workGroups{grid-template-columns:1fr}.workGroups .tile{min-height:42px;padding:7px 14px}#top b{display:none}}
+@media(max-width:700px){#top{gap:7px;padding:9px;font-size:13px}#top button{padding:7px;font-size:13px}#navToggle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48vw}.side a{min-height:44px}.deskHead{gap:4px}#top #adminSearch{display:block;width:100%;order:5;font-size:16px}.side summary{padding:13px 8px}}
 </style>
 </head>
 <body>
 <header id="top" hidden>
-  <button type="button" id="navToggle" onclick="document.body.classList.toggle('menu-open')">☰ <span id="navNow">Разделы</span></button>
-  <b>Инженерный клуб · админ</b>
+  <button type="button" id="navToggle" aria-controls="side" aria-expanded="false" onclick="toggleSide()">☰ <span id="navNow">Разделы</span></button>
+  <b>Инженерный клуб</b>
   <input id="adminSearch" type="search" placeholder="Найти ученика по имени или почте" onkeydown="if(event.key==='Enter')adminQuickSearch()">
   <span class="me" id="meEmail"></span>
   <a href="./" title="Открыть сайт">← На сайт</a>
@@ -145,26 +188,33 @@ label.filebtn{display:inline-block;border:1px solid var(--accent);color:var(--ac
 </header>
 <div class="layout">
 <aside class="side" id="side" hidden>
-  <h4>Работа с учениками</h4>
-  <a href="#queue" data-tab="queue"><span class="ic">🏠</span>Главная<span class="navcount" id="qCount" hidden></span></a>
-  <a href="#calls" data-tab="calls"><span class="ic">📞</span>Занятия<span class="navcount" id="cCount" hidden></span></a>
-  <a href="#tests" data-tab="tests"><span class="ic">📋</span>Тесты</a>
-  <a href="#students" data-tab="students"><span class="ic">👦</span>Ученики</a>
-  <a href="#tutors" data-tab="tutors"><span class="ic">🧑‍🏫</span>Репетиторы</a>
-  <a href="#episodes" data-tab="episodes"><span class="ic">🎬</span>Ответы в сериях<span class="navcount" id="eCount" hidden></span></a>
-  <a href="#support" data-tab="support"><span class="ic">❓</span>Вопросы с сайта<span class="navcount" id="sCount" hidden></span></a>
-  <a href="#leads" data-tab="leads"><span class="ic">📝</span>Заявки<span class="navcount" id="lCount" hidden></span></a>
-  <a href="#invoices" data-tab="invoices"><span class="ic">🧾</span>Счета</a>
-  <a href="#shop" data-tab="shop"><span class="ic">🎁</span>Лавка и призы<span class="navcount" id="pCount" hidden></span></a>
-  <h4>Курсы</h4>
-  <a href="#materials" data-tab="materials"><span class="ic">📚</span>Материалы курса</a>
-  <h4>Сайт</h4>
-  <a href="#goods" data-tab="goods"><span class="ic">🛍</span>Товары</a>
-  <a href="#reviews" data-tab="reviews"><span class="ic">💬</span>Отзывы<span class="navcount" id="rCount" hidden></span></a>
-  <a href="#videos" data-tab="videos"><span class="ic">▶️</span>Видео на главной</a>
-  <a href="#memo" data-tab="memo"><span class="ic">🃏</span>Игра «Мемо»<span class="navcount" id="iCount" hidden></span></a>
-  <h4>Настройки</h4>
-  <a href="#notify" data-tab="notify"><span class="ic">🔔</span>Уведомления на телефон</a>
+<input type="search" id="sectionFilter" aria-label="Поиск по разделам" placeholder="Найти раздел…">
+<a href="#queue" data-tab="queue"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3 21 11V21H15V14H9V21H3Z"/></svg>Главная<span class="navcount" id="qCount" hidden></span></a>
+<details open><summary>Обучение<span class="groupSum"></span></summary>
+<a href="#students" data-tab="students"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20Q3 14 9 14T15 20M9 4a4 4 0 1 0 .01 0M16 5q6 4 0 7M17 15q4 1 4 5"/></svg>Ученики</a>
+<a href="#calls" data-tab="calls"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15l2 2 4-4"/></svg>Занятия<span class="navcount" id="cCount" hidden></span></a>
+<a href="#tutors" data-tab="tutors"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9 12 4 22 9 12 14ZM6 12v5q6 5 12 0v-5M22 9v8"/></svg>Репетиторы</a>
+<a href="#materials" data-tab="materials"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7Q8 4 3 5V19Q8 18 12 21Q16 18 21 19V5Q16 4 12 7V21"/></svg>Материалы курса</a>
+</details>
+<details open><summary>Результаты<span class="groupSum"></span></summary>
+<a href="#tests" data-tab="tests"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14l3 3 5-6"/></svg>Тесты</a>
+<a href="#episodes" data-tab="episodes"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5H21V19H3ZM10 9l5 3-5 3Z"/></svg>Ответы в сериях<span class="navcount" id="eCount" hidden></span></a>
+</details>
+<details open><summary>Обращения<span class="groupSum"></span></summary>
+<a href="#support" data-tab="support"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V17H10L5 21V17H3ZM8 9H16M8 12H13"/></svg>Вопросы с сайта<span class="navcount" id="sCount" hidden></span></a>
+<a href="#leads" data-tab="leads"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5H21V19H3ZM3 6l9 7 9-7"/></svg>Заявки<span class="navcount" id="lCount" hidden></span></a>
+<a href="#reviews" data-tab="reviews"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg>Отзывы<span class="navcount" id="rCount" hidden></span></a>
+</details>
+<details open><summary>Продажи и выдача<span class="groupSum"></span></summary>
+<a href="#invoices" data-tab="invoices"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3H19V21L15 19 12 21 9 19 5 21ZM9 8H15M9 12H14"/></svg>Счета</a>
+<a href="#goods" data-tab="goods"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8H21V21H3ZM8 10V7a4 4 0 0 1 8 0V10"/></svg>Товары</a>
+<a href="#shop" data-tab="shop"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8H21V12H3ZM5 12V21H19V12M12 8V21M12 8Q1 8 6 3Q10 1 12 8Q14 1 18 3Q23 8 12 8"/></svg>Лавка и призы<span class="navcount" id="pCount" hidden></span></a>
+</details>
+<details open><summary>Сайт и настройки<span class="groupSum"></span></summary>
+<a href="#videos" data-tab="videos"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H15V18H3ZM15 10l6-3v10l-6-3"/></svg>Видео на главной</a>
+<a href="#memo" data-tab="memo"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 7H21V21H9ZM6 17H3V3H15V4"/></svg>Игра «Мемо»<span class="navcount" id="iCount" hidden></span></a>
+<a href="#notify" data-tab="notify"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17H20L18 14V10Q18 4 12 4T6 10V14ZM10 20Q12 23 14 20M12 2V4"/></svg>Уведомления</a>
+</details><p id="noSection" hidden>Раздел не найден</p>
 </aside>
 <main><div class="hint" id="hint" hidden></div><div id="app"><p class="muted">Загрузка…</p></div></main>
 </div>
@@ -226,7 +276,7 @@ async function logout(){await sb.auth.signOut();location.hash='';location.reload
 // одна строка «что здесь делать» над разделом (у отзывов, видео и игры пояснение уже в самом разделе)
 const HINTS={
   invoices:'Счёт со своей ценой (скидкой): выберите курс и что открыть, укажите сумму — скопируйте ссылку и отправьте человеку. После оплаты доступ откроется сам, письмо и чек придут на почту.',
-  queue:'Всё, что ждёт вашего ответа. Нажмите на плитку — откроется нужный раздел; ниже — те же дела списком.',
+  queue:'',
   calls:'Расписание занятий с преподавателем. Назначить занятие — в карточке ученика: тема → «📞 Занятие и видеозапись».',
   tests:'Выберите ученика, чтобы посмотреть историю прохождений или открыть тест без оплаты.',
   students:'Все ученики. Нажмите на ученика — откроется его курс по темам: подтвердить тему, ответить в чате, назначить занятие.',
@@ -238,9 +288,49 @@ const HINTS={
   leads:'Заявки с сайта: консультация по курсу и индивидуальный проект. Свяжитесь с человеком и отметьте, что заявка обработана.',
   materials:'Программа курсов: файлы и ссылки, которые видят все ученики в открытых темах.',
   shop:'Ученики тратят шестерёнки в «Лавке мастера» в курсе. Купленные призы — здесь: вручите и отметьте «Вручён» или отмените (шестерёнки вернутся). Ниже — товары и цены.'};
+const panel=document.getElementById('side'),filterMenu=document.getElementById('sectionFilter')
+function toggleSide(open=!document.body.classList.contains('menu-open')){
+ document.body.classList.toggle('menu-open',open)
+ document.getElementById('navToggle').setAttribute('aria-expanded',String(open))
+}
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.getElementById('top').offsetHeight+'px')).observe(document.getElementById('top'))
+const aliases={tests:'отчеты тест разблокировать',students:'ученик доступ',calls:'расписание встречи',invoices:'оплата платежи',shop:'подарки выдача',support:'чат помощь',goods:'магазин'}
+for(const d of panel.querySelectorAll('details')){
+ const name=d.querySelector('summary').firstChild.textContent
+ const pref='club.admin.menu.'+name
+ let saved=null
+ try{saved=localStorage.getItem(pref)}catch{}
+ d.open=saved===null?name==='Обучение'||name==='Результаты':saved==='1'
+ d.querySelector('summary').addEventListener('click',()=>{if(!filterMenu.value)try{localStorage.setItem(pref,d.open?'0':'1')}catch{}})
+}
+function filterSections(){
+ const clean=t=>t.toLowerCase().replaceAll('ё','е')
+ const q=clean(filterMenu.value.trim())
+ panel.querySelectorAll('a').forEach(el=>{
+  const group=el.closest('details')
+  el.hidden=!clean([el.textContent,aliases[el.dataset.tab],group?.querySelector('summary').firstChild.textContent].join(' ')).includes(q)
+ })
+ panel.querySelectorAll('details').forEach(d=>{
+  d.hidden=!d.querySelector('a:not([hidden])')
+  if(q){if(!d.hasAttribute('data-was'))d.dataset.was=String(d.open);d.open=true}
+  else if(d.hasAttribute('data-was')){d.open=d.dataset.was==='true';delete d.dataset.was}
+ })
+ document.getElementById('noSection').hidden=!!panel.querySelector('a:not([hidden])')
+}
+filterMenu.oninput=filterSections
+filterMenu.onkeydown=e=>{if(e.key==='Enter')panel.querySelector('a:not([hidden])')?.click()}
+panel.addEventListener('click',e=>{if(e.target.closest('a')){toggleSide(false);filterMenu.value='';filterSections()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggleSide(false);filterMenu.value='';filterSections()}})
+function groupBadges(){
+ for(const d of panel.querySelectorAll('details')){
+ const n=[...d.querySelectorAll('.navcount:not([hidden])')].reduce((a,c)=>a+Number(c.textContent||0),0)
+ d.querySelector('.groupSum').textContent=n||''
+ }
+}
+groupBadges();panel.querySelectorAll('.navcount').forEach(el=>new MutationObserver(groupBadges).observe(el,{childList:true,attributes:true,characterData:true,subtree:true}))
 function route(){closeAdminChat();matView=null;const h=location.hash.slice(1)||'queue';const[tab,arg,cid,lid]=h.split('/');
-  const key=tab==='student'?'students':tab;document.body.classList.remove('menu-open');
-  document.querySelectorAll('.side a').forEach(a=>{const on=a.dataset.tab===key;a.classList.toggle('active',on);if(on)navNow.textContent=a.childNodes[1].textContent.trim()});
+  const key=tab==='student'?'students':tab;toggleSide(false);filterMenu.value='';filterSections();
+  document.querySelectorAll('.side a').forEach(a=>{const on=a.dataset.tab===key;a.classList.toggle('active',on);if(on){a.setAttribute('aria-current','page');navNow.textContent=a.childNodes[1].textContent.trim();const d=a.closest('details');if(d)d.open=true}else a.removeAttribute('aria-current')});
   const hint=document.getElementById('hint');hint.textContent=HINTS[tab]||'';hint.hidden=!HINTS[tab];
   if(tab==='episodes')return showEpisodes(arg);
   if(tab==='student'&&arg)return showStudent(arg,cid?+cid:undefined,lid?+lid:undefined);
@@ -278,17 +368,18 @@ async function showQueue(){if(!app.querySelector('#queueView'))app.innerHTML='<p
   const today=todayCalls(cd.calls);setQueueCount(unread.length+subs.length+newLeads+pendRev+newRuns+newSup+prizes);setBadge('pCount',prizes);setBadge('sCount',newSup);setBadge('cCount',today.length);setBadge('lCount',newLeads);setBadge('rCount',pendRev);setBadge('eCount',newRuns);
   // плитка: число и подпись; ноль — зелёная «✓», дел нет
   // to: раздел (#…) или «@id» — список ниже на этой же странице
-  const tile=(n,label,to,doneText)=>`<a class="tile ${n?'todo':'done'}" href="${to[0]==='@'?'#queue':to}"${to[0]==='@'?` onclick="document.getElementById('${to.slice(1)}').scrollIntoView({behavior:'smooth'});return false"`:''}><b>${n||'✓'}</b><span>${n?label:doneText}</span></a>`;
-  const tiles=`<div class="tiles">${tile(unread.length,'новых сообщений','@msgs','сообщения прочитаны')}${tile(subs.length,'тем на проверке','@subs','темы проверены')}${tile(today.length,'занятий сегодня','#calls','сегодня занятий нет')}${tile(newRuns,'новых просмотров серий','#episodes','ответы просмотрены')}${tile(newSup,'вопросов с сайта','#support','вопросы отвечены')}${tile(prizes,'призов вручить','#shop','призы вручены')}${tile(newLeads,'новых заявок','#leads','заявки разобраны')}${tile(pendRev,'отзывов на проверке','#reviews','отзывы проверены')}${tile(newIdeas,'идей для карточек','#memo','идеи разобраны')}</div>`;
+  const tile=(n,label,to,doneText)=>`<a class="tile ${n?'todo':'done'}" href="${to[0]==='@'?'#queue':to}"${to[0]==='@'?` onclick="document.getElementById('${to.slice(1)}').scrollIntoView({behavior:'smooth'});return false"`:''}><b>${n||'✓'}</b><span>${n?label:doneText.charAt(0).toUpperCase()+doneText.slice(1)}</span></a>`;
+  const tiles=`<div class="workGroups"><section><h2>Обучение</h2>${tile(today.length ,'Занятия сегодня','#calls','сегодня занятий нет')}${tile(subs.length ,'Темы на проверке','@subs','темы проверены')}${tile(newRuns ,'Просмотры серий','#episodes','ответы просмотрены')}</section><section><h2>Сообщения и заявки</h2>${tile(unread.length ,'Сообщения','@msgs','сообщения прочитаны')}${tile(newSup ,'Вопросы с сайта','#support','вопросы отвечены')}${tile(newLeads ,'Новые заявки','#leads','заявки разобраны')}</section><section><h2>Проверка и выдача</h2>${tile(pendRev ,'Отзывы на проверке','#reviews','отзывы проверены')}${tile(newIdeas ,'Идеи для карточек','#memo','идеи разобраны')}${tile(prizes ,'Выдача призов','#shop','призы вручены')}</section></div>`;
   if((location.hash.slice(1)||'queue').split('/')[0]!=='queue')return;
   const link=(sid,cid,lid)=>`#student/${sid}/${cid}/${lid}`;
-  app.innerHTML=`<div id="queueView"><h1>Главная</h1>${tiles}
-    ${today.length?`<h2>📞 Занятия сегодня <span class="badge b-acc">${today.length}</span></h2><div class="card qlist">${today.map(callRowHtml).join('')}</div>`:''}
-    ${pendRev?`<h2>💬 Отзывы на проверке <span class="badge b-warn">${pendRev}</span></h2><p><a href="#reviews">Проверить отзывы →</a></p>`:''}
-    ${newLeads?`<h2>📝 Новые заявки <span class="badge b-warn">${newLeads}</span></h2><p><a href="#leads">Открыть заявки →</a></p>`:''}
-    <h2 id="msgs">💬 Новые сообщения ${unread.length?`<span class="badge b-warn">${unread.length}</span>`:''}</h2>
+  app.innerHTML=`<div id="queueView"><div class="deskHead"><h1>Обзор дел</h1><span>${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span></div>${tiles}
+    <nav class="fastLinks" aria-label="Быстрые действия"><a href="#students">Ученики</a><a href="#tests">Отчёты и доступ к тестам</a><a href="#invoices">Счета</a><a href="#calls">Расписание</a></nav>
+    ${today.length?`<h2>Занятия сегодня <span class="badge b-acc">${today.length}</span></h2><div class="card qlist">${today.map(callRowHtml).join('')}</div>`:''}
+    ${pendRev?`<h2>Отзывы на проверке <span class="badge b-warn">${pendRev}</span></h2><p><a href="#reviews">Проверить отзывы →</a></p>`:''}
+    ${newLeads?`<h2>Новые заявки <span class="badge b-warn">${newLeads}</span></h2><p><a href="#leads">Открыть заявки →</a></p>`:''}
+    <h2 id="msgs">Новые сообщения ${unread.length?`<span class="badge b-warn">${unread.length}</span>`:''}</h2>
     ${unread.length?`<div class="card qlist">${unread.map(t=>`<a class="qitem" href="${link(t.student_id,t.course_id,t.lesson_id)}"><div class="t"><b>${esc(studentName(t.student_id))}</b><span class="muted">·</span>${esc(t.lesson_title)}<span class="badge b-warn">${t.unread} нов.</span></div><div class="small muted">${esc(threadPreview(t))} · ${fmtDate(t.last_at)}</div></a>`).join('')}</div>`:'<p class="muted">Новых сообщений нет.</p>'}
-    <h2 id="subs">⏳ Темы на проверке ${subs.length?`<span class="badge b-warn">${subs.length}</span>`:''}</h2>
+    <h2 id="subs">Темы на проверке ${subs.length?`<span class="badge b-warn">${subs.length}</span>`:''}</h2>
     ${subs.length?`<div class="card qlist">${subs.map(p=>`<a class="qitem" href="${link(p.user_id,p.lessons?.modules?.course_id,p.lesson_id)}"><div class="t"><b>${esc(studentName(p.user_id))}</b><span class="muted">·</span>${esc(p.lessons?.title)}</div><div class="small muted">отправлена ${fmtDate(p.submitted_at)}</div></a>`).join('')}</div>`:'<p class="muted">Нет тем, ожидающих проверки.</p>'}
     <h2>Последние переписки</h2>
     ${threads.length?`<div class="card qlist">${threads.slice(0,15).map(t=>`<a class="qitem" href="${link(t.student_id,t.course_id,t.lesson_id)}"><div class="t"><b>${esc(studentName(t.student_id))}</b><span class="muted">·</span>${esc(t.lesson_title)}${t.unread?` <span class="badge b-warn">${t.unread} нов.</span>`:''}</div><div class="small muted">${esc(threadPreview(t))} · ${fmtDate(t.last_at)}</div></a>`).join('')}</div>`:'<p class="muted">Переписок пока нет.</p>'}</div>`}
