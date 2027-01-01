@@ -4,7 +4,7 @@
   const heading = '<div class="eyebrow">Тесты · 9–14 лет</div><h2>Остров изобретателей</h2>'
   const intro='<p>После шторма погас маяк. Чтобы корабль нашёл дорогу домой, школьнику предстоит доставить батарею, расшифровать сигнал и собрать фонарь.</p><p>В пяти мастерских ребёнок пройдёт 13 испытаний с 3D-моделями и отметит, что ему понравилось. В конце родители получат рекомендацию по выбору курса. Итоги можно сохранить в PDF.</p>'
   function explain(user){
-    return action('Оплатить 500 ₽',()=>checkout(user),intro+'<p><b>Разовая покупка.</b> Повторные прохождения без доплаты.</p>')
+    return action('Оплатить',()=>checkout(user),intro+'<p><b>Разовая покупка — 500 ₽.</b> Повторные прохождения без доплаты.</p>')
   }
   function action(label,fn,html=''){
     show(heading+html+'<button id="testAction" class="btn primary">'+label+'</button>')
@@ -46,7 +46,7 @@
     find('#addonBox').remove()
     find('#productBox').remove()
     find('#deliveryBox').remove()
-    find('#planBox').innerHTML='<div class="plan-sum"><span class="plan-badge">Тест</span><b>Остров изобретателей</b><span class="plan-price">500 ₽</span><small>После оплаты откройте «Тесты» в верхнем меню. Повторные прохождения без доплаты.</small></div><p class="plan-total">К оплате: <b>500 ₽</b></p>'
+    find('#planBox').innerHTML='<div class="plan-sum"><span class="plan-badge">Тест</span><b>Остров изобретателей</b><span class="plan-price">500 ₽</span><small>После оплаты тест появится в личном кабинете. Повторные прохождения без доплаты.</small></div><p class="plan-total">К оплате: <b>500 ₽</b></p>'
     const account=find('#accountFields'),accept=find('#payConsent'),buy=find('#payBtn')
     find('#payMsg').textContent=''
     page.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
@@ -62,7 +62,7 @@
       const email=document.createElement('b')
       email.textContent=user.email
       account.firstChild.append(email)
-      buy.textContent='Оплатить 500 ₽'
+      buy.textContent='Оплатить'
       accept.onchange=()=>buy.disabled=!accept.checked
       buy.onclick=()=>{if(accept.checked)open('buy',user.id)}
     }else{
@@ -75,22 +75,52 @@
     source.after(page)
     showPage('testPayment',false)
   }
+  let cabinetVersion=0
+  const notice='Ответы дневника и итоговый выбор будут доступны администратору клуба. Итоги можно сохранить в PDF.'
+  function cabinetCard(state,account){
+    const box=document.getElementById('cabTests')
+    if(!box)return
+    box.hidden=state==='new'
+    box.replaceChildren()
+    if(box.hidden)return
+    const ready=state==='paid'
+    box.innerHTML='<div><div class="eyebrow">Мои тесты</div><h3>Остров изобретателей</h3><p></p></div><button class="btn primary"></button>'
+    box.querySelector('p').textContent=ready?notice:state==='error'?'Не удалось проверить доступ.':'Проверяем оплату. Повторно платить не нужно.'
+    const btn=box.querySelector('button')
+    btn.textContent=ready?'Пройти тест':'Проверить доступ'
+    btn.onclick=()=>ready?open('play',account):open()
+  }
+  window.loadCabinetTests=async account=>{
+    const version=++cabinetVersion
+    cabinetCard('new')
+    try{
+      const {data,error}=await sb.functions.invoke('beacon-access',{body:{action:'status'}})
+      if(version!==cabinetVersion)return
+      cabinetCard(error||!data?'error':data.state,account)
+    }catch{if(version===cabinetVersion)cabinetCard('error',account)}
+  }
   async function open(mode='status',buyerId,fromLogin=false){
     const id=++seq
-    show(heading+'<p>Проверяем доступ…</p>')
-    const live=()=>id===seq&&document.getElementById('modal').classList.contains('open')&&modalContent.innerHTML.includes('Проверяем доступ')
+    const preview=mode==='status'&&!fromLogin
+    show(heading+(preview?intro:'')+'<p id="beaconWait" role="status">'+(mode==='play'?'Открываем игру…':'Проверяем доступ…')+'</p>')
+    const wait=document.getElementById('beaconWait')
+    const live=()=>id===seq&&document.getElementById('modal').classList.contains('open')&&wait.isConnected
     try{
       const {data:{session}}=await sb.auth.getSession()
       if(!live())return
       if(!session)return explain(null)
-      if(mode==='buy'&&buyerId!==session.user.id)return open()
+      if(buyerId&&buyerId!==session.user.id)return open()
       const {data,error}=await sb.functions.invoke('beacon-access',{body:{action:mode,offer:mode==='buy'}})
       if(!live())return
       if(error||!data)throw Error()
+      if(document.getElementById('myCoursesPage')?.style.display==='block'){
+        cabinetVersion++
+        cabinetCard(data.state,session.user.id)
+      }
       if(data.state!=='new'&&document.getElementById('testPaymentPage')?.style.display==='block')showPage('home')
       if(data.state==='paid'){
         if(data.html)return launch(data.html,session.user.id)
-        return action('Пройти тест',()=>open('play'),intro+'<p>Доступ открыт. Проходить можно несколько раз. После завершения администратор клуба увидит ответы дневника и итоги в вашем аккаунте. Свою копию можно сохранить в PDF.</p>')
+        return action('Пройти тест',()=>open('play',session.user.id),'<p><b>Доступ открыт.</b> Пройти игру повторно можно в разделе «Мои тесты» в <a href="/?kabinet">личном кабинете</a>.</p><p>'+notice+'</p>')
       }
       if(data.state==='processing')return action('Проверить оплату',()=>open(),'<p>Платёж обрабатывается. Повторно платить не нужно.</p>')
       if(data.state==='pending'){
@@ -108,5 +138,5 @@
   }
   window.openBeacon=()=>open()
   if(location.hash==='#tests'||new URLSearchParams(location.search).get('beacon')==='return')open()
-  if(typeof sb!=='undefined'&&sb)sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){seq++;player?.close();const page=document.getElementById('testPaymentPage');if(page?.style.display==='block')checkout(null);else page?.remove()}})
+  if(typeof sb!=='undefined'&&sb)sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){seq++;cabinetVersion++;cabinetCard('new');player?.close();const page=document.getElementById('testPaymentPage');if(page?.style.display==='block')checkout(null);else page?.remove()}})
 })()
