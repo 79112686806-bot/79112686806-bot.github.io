@@ -29,17 +29,62 @@
     player.showModal()
     player.querySelector('iframe').srcdoc=html
   }
-  async function open(mode='status'){
+  function checkout(user){
+    closeModal()
+    const source=document.getElementById('paymentPage')
+    const page=source.cloneNode(true)
+    page.id='testPaymentPage'
+    const find=q=>page.querySelector(q)
+    find('#paymentSuccess').remove()
+    find('#paymentForm').style.display='block'
+    find('#paymentH').textContent='Игровой тест'
+    find('#paymentTitle').textContent='«Остров изобретателей»'
+    find('#paymentText').textContent='Пять мастерских, 13 испытаний и рекомендация по выбору курса для родителей.'
+    find('#addonBox').remove()
+    find('#productBox').remove()
+    find('#deliveryBox').remove()
+    find('#planBox').innerHTML='<div class="plan-sum"><span class="plan-badge">Тест</span><b>Остров изобретателей</b><span class="plan-price">500 ₽</span><small>После оплаты откройте «Тесты» в верхнем меню. Повторные прохождения без доплаты.</small></div><p class="plan-total">К оплате: <b>500 ₽</b></p>'
+    const account=find('#accountFields'),accept=find('#payConsent'),buy=find('#payBtn')
+    find('#payMsg').textContent=''
+    page.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
+    account.hidden=false
+    account.innerHTML='<p class="note" style="margin-bottom:14px;overflow-wrap:anywhere"></p>'
+    accept.id='testAccept'
+    accept.checked=false
+    buy.id='testCheckoutButton'
+    buy.removeAttribute('onclick')
+    buy.disabled=!!user
+    if(user){
+      account.firstChild.append('Тест откроется в вашем аккаунте: ')
+      const email=document.createElement('b')
+      email.textContent=user.email
+      account.firstChild.append(email)
+      buy.textContent='Оплатить 500 ₽'
+      accept.onchange=()=>buy.disabled=!accept.checked
+      buy.onclick=()=>{if(accept.checked)open('buy',user.id)}
+    }else{
+      account.firstChild.textContent='Войдите или создайте аккаунт, чтобы проверить доступ и перейти к оплате.'
+      accept.closest('label').remove()
+      buy.textContent='Войти или зарегистрироваться'
+      buy.onclick=()=>{afterLogin=()=>open();showLogin()}
+    }
+    document.getElementById(page.id)?.remove()
+    source.after(page)
+    showPage('testPayment',false)
+  }
+  async function open(mode='status',buyerId){
     const id=++seq
     show(heading+'<p>Проверяем доступ…</p>')
     const live=()=>id===seq&&document.getElementById('modal').classList.contains('open')&&modalContent.innerHTML.includes('Проверяем доступ')
     try{
       const {data:{session}}=await sb.auth.getSession()
       if(!live())return
-      if(!session)return action('Войти или зарегистрироваться',()=>{afterLogin=()=>open();showLogin()},intro+'<p>500 ₽ за доступ. Повторные прохождения входят в стоимость. После входа откройте «Тесты» в верхнем меню.</p>')
+      if(!session)return checkout(null)
+      if(mode==='buy'&&buyerId!==session.user.id)return open()
       const {data,error}=await sb.functions.invoke('beacon-access',{body:{action:mode,offer:mode==='buy'}})
       if(!live())return
       if(error||!data)throw Error()
+      if(data.state!=='new'&&document.getElementById('testPaymentPage')?.style.display==='block')showPage('home')
       if(data.state==='paid'){
         if(data.html)return launch(data.html,session.user.id)
         return action('Пройти тест',()=>open('play'),intro+'<p>Доступ открыт. Проходить можно несколько раз. После завершения администратор клуба увидит ответы дневника и итоги в вашем аккаунте. Свою копию можно сохранить в PDF.</p>')
@@ -54,13 +99,10 @@
         return
       }
       if(data.state!=='new')throw Error()
-      const buy=action('Оплатить 500 ₽',()=>{if(accept.checked)open('buy')},intro+'<p>Разовая покупка для этого аккаунта. Повторные прохождения без доплаты.</p><p><label><input id="testAccept" type="checkbox"> Принимаю условия <a href="/dokumenty/oferta/" target="_blank" rel="noopener">публичной оферты</a></label></p>')
-      const accept=document.getElementById('testAccept')
-      buy.disabled=true
-      accept.onchange=()=>buy.disabled=!accept.checked
+      checkout(session.user)
     }catch{if(live())action('Проверить ещё раз',()=>open(),'<p>Не удалось проверить покупку. Если деньги списаны, не платите повторно. Проверьте доступ позже или обратитесь в поддержку.</p>')}
   }
   window.openBeacon=()=>open()
   if(location.hash==='#tests'||new URLSearchParams(location.search).get('beacon')==='return')open()
-  if(typeof sb!=='undefined'&&sb)sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){seq++;player?.close()}})
+  if(typeof sb!=='undefined'&&sb)sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){seq++;player?.close();const page=document.getElementById('testPaymentPage');if(page?.style.display==='block')checkout(null);else page?.remove()}})
 })()

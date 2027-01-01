@@ -1906,7 +1906,7 @@ body.no-fab .ask-fab{display:none}
 /* активная кнопка правой колонки — без белого текста */
 .rail-btn.active{background:rgba(154,58,27,.10);color:var(--sanguine);border-color:var(--sanguine);box-shadow:inset 0 0 0 1px var(--sanguine)}
 /* оплата без плоской кремовой плашки */
-#paymentForm.pay-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:4px 0 0}
+#paymentForm.pay-card,#testPaymentPage .pay-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:4px 0 0}
 /* меню — та же бумага, что и сайт */
 .nav-menu{background-color:var(--paper-light);background-image:var(--parchment);background-size:260px,700px,100% 100%}
 
@@ -2397,7 +2397,7 @@ if(grid&&!grid.querySelector('.atlas')&&PROGRAMS.length&&typeof programsTreeHtml
 
 // Публичные разделы имеют свои адреса — их индексируют поисковики (готовые HTML-страницы собирает scripts/build.mjs)
 const ROUTES={home:'/',courses:'/programmy/',goods:'/tovary/',how:'/kak-prohodyat-zanyatiya/',help:'/pomoshch/',gorod:'/gorod/'};
-function showPage(p,push=true){if(document.body.classList.contains('nf-pending'))document.body.classList.remove('nf-pending');['home','how','courses','goods','product','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
+function showPage(p,push=true){if(document.body.classList.contains('nf-pending'))document.body.classList.remove('nf-pending');['home','how','courses','goods','product','help','gorod','notFound','course','doc','topic','signup','requestSent','payment','testPayment','myCourses','dashboard'].forEach(x=>{let el=document.getElementById(x==='home'?'homePage':x+'Page');if(el)el.style.display=x===p?'block':'none'});scrollTo(0,0);
   if(ROUTES[p]){if(push&&location.pathname!==ROUTES[p])history.pushState({},'',ROUTES[p]);setMeta(p)}
   if(p==='courses')need('parents-letter').then(()=>window.ParentsLetter&&ParentsLetter.maybe()).catch(()=>{});
   if(p==='goods'){goodsLoaded=false;loadGoods();}if(p==='product')refreshProductDesc();if(p==='home'&&window.homeCompact)homeCompact();
@@ -3999,4 +3999,4 @@ function showNext(b){
  box.querySelector('#modalContent').innerHTML='<div class="eyebrow">Начальная программа</div><h2>'+ (free?'Бесплатный ознакомительный курс':'Тестирование · 500 ₽')+'</h2><p>'+(free?'Школьник познакомится с работой инженера и узнает, как из наблюдения за обычными вещами рождается идея устройства. Курс поможет понять, хочется ли попробовать свои силы.':'В игровых заданиях школьник попробует мыслить как инженер и узнает, какие направления ему ближе. Родители получат рекомендации по выбору курса.')+'</p><p><b>'+(free?'Курс в разработке. Доступ откроется позже.':'Откройте раздел «Тесты».')+'</b></p><button class="btn primary" id="backTree">К курсам</button>';
  box.classList.add('open');box.querySelector('#backTree').focus();box.querySelector('#backTree').onclick=e=>{e.stopPropagation();box.classList.remove('open');b.focus()};
 }
-</script><script src="/tests/access.js?v=reports1"></script></body></html>
+</script><script src="/tests/access.js?v=checkout2"></script></body></html>
