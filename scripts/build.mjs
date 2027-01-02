@@ -614,9 +614,12 @@ function stampVersions() {
   let n = 0;
   // модули кабинета страница грузит сама (need в index.html) — их метки версий кладём в JSV
   const jsv = JSON.stringify(Object.fromEntries(['hero', 'path', 'world', 'chat', 'research', 'episode', 'city', 'brain', 'shop', 'garage', 'parts3d', 'lab-car', 'lab-air', 'lab-air-parts', 'cabinet-tour', 'parents-letter'].map((m) => [m, ver(`${OUT}/${m}.js`)])));
-  for (const page of walk(OUT)) {
+  // Сначала проставляем версии ресурсов самой панели, затем версию ссылки на неё.
+  const adminPage = `${OUT}/admin.html`;
+  const pages = walk(OUT);
+  for (const page of [adminPage, ...pages.filter(path => path !== adminPage)]) {
     const html = readFileSync(page, 'utf8');
-    const out = html.replace('{/*JSV*/}', jsv).replace(/(<(?:script|link)\b[^>]*?\s(?:src|href)=")(\/?[\w./-]+\.(?:js|css))(")/g, (m, a, url, b) => {
+    const out = html.replace('href="/admin.html" id="navAdmin"', () => `href="/admin.html?v=${ver(adminPage)}" id="navAdmin"`).replace('{/*JSV*/}', jsv).replace(/(<(?:script|link)\b[^>]*?\s(?:src|href)=")(\/?[\w./-]+\.(?:js|css))(")/g, (m, a, url, b) => {
       const file = url.startsWith('/') ? OUT + url : page.slice(0, page.lastIndexOf('/') + 1) + url;
       const v = ver(file); if (!v) return m; n++;
       return a + url + '?v=' + v + b;
