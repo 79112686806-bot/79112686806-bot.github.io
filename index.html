@@ -1985,6 +1985,8 @@ body.no-fab .ask-fab{display:none}
 #productBox .cdek-note{margin:7px 0 0}
 /* «незаконченный заказ»: вернуться к оплате в течение 15 минут */
 .draft-chip{position:fixed;left:20px;bottom:20px;z-index:75;display:flex;align-items:center;gap:10px;padding:10px 16px;border:1.5px solid rgba(154,58,27,.55);border-radius:10px;background:linear-gradient(180deg,rgba(255,250,236,.97),rgba(244,226,192,.97));color:var(--sanguine);cursor:pointer;text-align:left;font:600 14px/1.2 Manrope,Arial,sans-serif;box-shadow:0 14px 30px rgba(60,30,10,.28)}
+body:has(#draftChip) .net-toast{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+body:has(#modal.open) .draft-chip{visibility:hidden}
 .draft-chip:hover{border-color:var(--sanguine);box-shadow:0 18px 34px rgba(60,30,10,.32)}
 .draft-chip .dc-ico{display:grid;place-items:center;width:28px;height:28px;flex:none}
 .draft-chip .dc-ico svg{width:24px;height:24px}
@@ -2711,11 +2713,15 @@ function clearDraft(id){
   if(id)writeDrafts(readDrafts().filter(d=>d.id!==id));
   else writeDrafts([]);
   const c=document.getElementById('draftChip');
-  if(readDrafts().length){try{showDraftChip()}catch(e){}}
+  if(cartDrafts().length){try{showDraftChip()}catch(e){}}
   else if(c)c.remove();
 }
+function cartDrafts(){
+  const test=window.beaconDraft?.()
+  return test?[...readDrafts(),test]:readDrafts()
+}
 function showDraftChip(){
-  const drafts=readDrafts();
+  const drafts=cartDrafts();
   const old=document.getElementById('draftChip');
   if(!drafts.length){if(old)old.remove();return}
   const newest=drafts.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
@@ -2725,16 +2731,29 @@ function showDraftChip(){
     const bd=old.querySelector('.dc-badge'),ttl=old.querySelector('b'),sm=old.querySelector('small');
     if(bd)bd.textContent=String(drafts.length);
     if(ttl)ttl.textContent=drafts.length>1?'Незаконченные заказы: '+drafts.length:'Продолжить оформление';
-    if(sm)sm.textContent=drafts.length>1?'вернуться к последнему':`«${newest.title}» · ещё ${left} мин`;
+    if(sm)sm.textContent=drafts.length>1?'продолжить оформление':`«${newest.title}» · ещё ${left} мин`;
     return;
   }
   const b=document.createElement('button');
   b.type='button';b.id='draftChip';b.className='draft-chip';
   b.setAttribute('aria-label','Вернуться к оформлению заказа');
-  b.innerHTML=`<span class="dc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></span><span class="dc-txt"><b>${drafts.length>1?'Незаконченные заказы: '+drafts.length:'Продолжить оформление'}</b><small>${drafts.length>1?'вернуться к последнему':`«${escapeHtml(newest.title)}» · ещё ${left} мин`}</small></span><i class="dc-badge">${drafts.length}</i>`;
+  b.innerHTML=`<span class="dc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></span><span class="dc-txt"><b>${drafts.length>1?'Незаконченные заказы: '+drafts.length:'Продолжить оформление'}</b><small>${drafts.length>1?'продолжить оформление':`«${escapeHtml(newest.title)}» · ещё ${left} мин`}</small></span><i class="dc-badge">${drafts.length}</i>`;
   b.onclick=()=>{
-    const list=readDrafts().sort((a,c)=>(c.ts||0)-(a.ts||0));
-    const d=list[0]; if(!d)return;
+    const list=cartDrafts().sort((a,c)=>(c.ts||0)-(a.ts||0));
+    if(!list.length)return showDraftChip()
+    if(list.length>1&&list.some(d=>d.kind==='beacon')){
+      show('<div class="eyebrow">Корзина</div><h2>Продолжить оформление</h2>'+list.map((d,i)=>'<p><button class="btn" data-draft-index="'+i+'">'+escapeHtml(d.title)+' · '+RUB(d.price)+'</button></p>').join(''))
+      modalContent.querySelectorAll('[data-draft-index]').forEach(btn=>btn.onclick=()=>{
+        closeModal()
+        const selected=list[Number(btn.dataset.draftIndex)]
+        const current=cartDrafts().find(d=>d.id===selected.id&&d.ts===selected.ts)
+        if(current)resume(current);else showDraftChip()
+      })
+      return
+    }
+    resume(list[0])
+    function resume(d){
+    if(d.kind==='beacon')return window.resumeBeacon()
     // черновик не удаляем: пока заказ не оплачен, срок его жизни не начинается заново
     orderProduct(d.id,d.title,d.price,d.weight,d.length,d.width,d.height,d.image||'',d);
     setTimeout(()=>{
@@ -2742,12 +2761,13 @@ function showDraftChip(){
       set('ordName',d.name);set('ordContact',d.contact);set('ordEmail',d.email);set('ordAddress',d.address);
       const city=document.getElementById('ordCity');if(city&&d.city)city.value=d.city;
     },120);
+    }
   };
   document.body.append(b);
   // раз в 20 секунд: обновляем число заказов и остаток, по истечении — убираем
   const tick=setInterval(()=>{
     if(!document.body.contains(b)){clearInterval(tick);return}
-    const cur=readDrafts();
+    const cur=cartDrafts();
     const bd=b.querySelector('.dc-badge');
     const sm=b.querySelector('small');
     const ttl=b.querySelector('b');
@@ -2756,7 +2776,7 @@ function showDraftChip(){
     const m=Math.max(1,Math.round((DRAFT_MS-(Date.now()-n.ts))/60000));
     if(bd)bd.textContent=String(cur.length);
     if(ttl)ttl.textContent=cur.length>1?'Незаконченные заказы: '+cur.length:'Продолжить оформление';
-    if(sm)sm.textContent=cur.length>1?'вернуться к последнему':`«${n.title}» · ещё ${m} мин`;
+    if(sm)sm.textContent=cur.length>1?'продолжить оформление':`«${n.title}» · ещё ${m} мин`;
   },20000);
 }
 
@@ -4004,4 +4024,4 @@ function showNext(b){
  box.querySelector('#modalContent').innerHTML='<div class="eyebrow">Начальная программа</div><h2>'+ (free?'Бесплатный ознакомительный курс':'Тестирование · 500 ₽')+'</h2><p>'+(free?'Школьник познакомится с работой инженера и узнает, как из наблюдения за обычными вещами рождается идея устройства. Курс поможет понять, хочется ли попробовать свои силы.':'В игровых заданиях школьник попробует мыслить как инженер и узнает, какие направления ему ближе. Родители получат рекомендации по выбору курса.')+'</p><p><b>'+(free?'Курс в разработке. Доступ откроется позже.':'Откройте раздел «Тесты».')+'</b></p><button class="btn primary" id="backTree">К курсам</button>';
  box.classList.add('open');box.querySelector('#backTree').focus();box.querySelector('#backTree').onclick=e=>{e.stopPropagation();box.classList.remove('open');b.focus()};
 }
-</script><script src="/tests/access.js?v=reports5"></script></body></html>
+</script><script src="/tests/access.js?v=cart6"></script></body></html>
