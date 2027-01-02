@@ -13,21 +13,28 @@
     b.focus()
     return b
   }
-  function launch(html,account){
-    window.saveBeaconReport=async report=>{
+  function launch(html,account,book){
+    window.beaconBook=book||{}
+    window.saveBeaconReport=async (report,action="report")=>{
       const {data:{session}}=await sb.auth.getSession()
       if(!player?.open||session?.user.id!==account)throw Error()
-      const {data,error}=await sb.functions.invoke('beacon-access',{body:{action:'report',report},headers:{Authorization:'Bearer '+session.access_token}})
-      if(error||!data?.saved)throw Error()
+      const {data,error}=await sb.functions.invoke('beacon-access',{body:{action,report},headers:{Authorization:'Bearer '+session.access_token}})
+      if(error||!data||(action!=='history'&&!data.saved))throw Error()
+      return data
     }
     closeModal()
     player=document.createElement('dialog')
     player.style.cssText='width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#24160c;margin:0'
-    player.innerHTML='<button class="btn" style="display:block;margin:4px auto;padding:5px 16px;min-height:36px;color:#ffe8bc">← Выйти из теста</button><iframe title="Остров изобретателей" style="width:100%;height:calc(100% - 46px);display:block;border:0"></iframe>'
-    const exit=()=>{if(confirm('Выйти из теста? Незавершённое прохождение будет потеряно. Итоги можно сохранить в PDF перед выходом.'))player.close()}
-    player.querySelector('button').onclick=exit
+    player.innerHTML='<iframe title="Остров изобретателей" style="width:100%;height:100%;display:block;border:0"></iframe>'
+    const frame=player.querySelector('iframe')
+    const exit=window.exitBeacon=async()=>{
+      const saved=await frame.contentWindow?.flushBook?.()
+      if(!player?.open)return
+      if(confirm(saved===false?'Запись не сохранилась. Выйти без сохранения?':'Выйти из теста? Записи дневника сохранятся. Незаконченное испытание нужно будет пройти заново.'))player.close()
+    }
+    if(!html.includes('leaveTest'))html=html.replace('</header>','<button class="plain" onclick="window.parent.exitBeacon()">Выйти из теста</button></header>')
     player.oncancel=e=>{e.preventDefault();exit()}
-    player.onclose=()=>{delete window.saveBeaconReport;player.remove();player=null}
+    player.onclose=()=>{delete window.saveBeaconReport;delete window.beaconBook;delete window.exitBeacon;player.remove();player=null}
     document.body.append(player)
     player.showModal()
     player.querySelector('iframe').srcdoc=html
@@ -165,7 +172,7 @@
       if(data.state!=='new'&&document.getElementById('testPaymentPage')?.style.display==='block')showPage('home')
       if(data.state==='paid'){
         forgetDraft()
-        if(data.html)return launch(data.html,session.user.id)
+        if(data.html)return launch(data.html,session.user.id,data.diary)
         return action('Пройти тест',()=>open('play',session.user.id),'<p><b>Доступ открыт.</b> Пройти игру повторно можно в разделе «Мои тесты» в <a href="/?kabinet">личном кабинете</a>.</p><p>'+notice+'</p>')
       }
       if(data.state==='processing')return action('Проверить оплату',()=>open(),'<p>Платёж обрабатывается. Повторно платить не нужно.</p>')
